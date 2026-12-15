@@ -28,6 +28,7 @@ import {
   type Connector,
   type SearchQuery,
 } from "../connector";
+import { throttledFetch, type Clock } from "../rate-limiter";
 
 const BASE = "https://standardebooks.org";
 const USER_AGENT = "GlobalReader/0.1 (personal reading app)";
@@ -69,10 +70,15 @@ type Fetch = (url: string, init?: RequestInit) => Promise<Response>;
 export interface StandardEbooksOptions {
   /** How to reach the site; tests pass a replay of saved responses. */
   fetch?: Fetch;
+  /** The clock the rate limit runs on; tests pass one that doesn't wait. */
+  clock?: Clock;
 }
 
+/** Be gentle: the site is run by volunteers. */
+const RATE_LIMIT = { requests: 2, perMs: 1000 };
+
 export function createStandardEbooksConnector(options: StandardEbooksOptions = {}): Connector {
-  const fetch: Fetch = options.fetch ?? globalThis.fetch;
+  const fetch = throttledFetch(options.fetch ?? globalThis.fetch, RATE_LIMIT, options.clock);
 
   const get = async (url: string, signal?: AbortSignal): Promise<Response> => {
     const response = await fetch(url, {
@@ -102,8 +108,6 @@ export function createStandardEbooksConnector(options: StandardEbooksOptions = {
   return {
     source: SOURCE,
     mediaTypes: MEDIA_TYPES,
-    // Be gentle: the site is run by volunteers.
-    rateLimit: { requests: 2, perMs: 1000 },
 
     async search({ text, mediaTypes, contentRatings }: SearchQuery, signal) {
       if (mediaTypes && !mediaTypes.includes("Book")) return [];

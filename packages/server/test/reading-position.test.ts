@@ -1,6 +1,6 @@
 // Test point 1: the Reading Position, saved and synced through the server API.
 import { afterEach, describe, expect, it } from "vitest";
-import { createStandInConnector, type StandInCatalogue } from "../src/connectors/stand-in";
+import { createStandInConnector, type StandInCatalogue } from "../src/index";
 import { titlePathOf } from "./support/titles";
 import { startTestServer, type TestServer } from "./support/test-server";
 

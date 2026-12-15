@@ -2,7 +2,7 @@
 // through the server, never from MangaDex directly.
 import type { ImageChapterContent } from "@global-reader/domain";
 import { afterEach, describe, expect, it } from "vitest";
-import { createMangaDexConnector } from "../../../src/connectors/mangadex";
+import { createMangaDexConnector } from "../../../src/index";
 import { readSearch } from "../../support/search-stream";
 import { startTestServer, type TestServer } from "../../support/test-server";
 import { replayFetch } from "./replay";

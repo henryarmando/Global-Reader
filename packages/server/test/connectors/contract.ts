@@ -31,14 +31,12 @@ const PUBLICATION_STATUSES = ["Ongoing", "Completed", "Hiatus", "Cancelled", "Un
 
 export function describeConnectorContract(name: string, fixtures: ContractFixtures): void {
   describe(`Connector contract: ${name}`, () => {
-    it("names its Source and declares its Media Types and rate limit", () => {
+    it("names its Source and declares its Media Types", () => {
       const c = fixtures.connector();
       expect(c.source.id).toMatch(/^[a-z0-9-]+$/);
       expect(c.source.name).not.toBe("");
       expect(c.mediaTypes.length).toBeGreaterThan(0);
       for (const type of c.mediaTypes) expect(MEDIA_TYPES).toContain(type);
-      expect(c.rateLimit.requests).toBeGreaterThan(0);
-      expect(c.rateLimit.perMs).toBeGreaterThan(0);
     });
 
     it("finds Listings of its own Source in its declared Media Types", async () => {

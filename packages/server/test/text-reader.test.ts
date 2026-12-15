@@ -1,7 +1,7 @@
 // Test point 1: what the text reader needs from the server API: its settings,
 // synced across devices, and Reading Positions in a Text Chapter.
 import { afterEach, describe, expect, it } from "vitest";
-import { createStandInConnector } from "../src/connectors/stand-in";
+import { createStandInConnector } from "../src/index";
 import { titlePathOf } from "./support/titles";
 import { startTestServer, type TestServer } from "./support/test-server";
 

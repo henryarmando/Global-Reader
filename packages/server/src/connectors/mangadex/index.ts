@@ -19,7 +19,7 @@ import {
   type SearchQuery,
   type SourceImage,
 } from "../connector";
-import { RateLimiter, systemClock, type Clock } from "./rate-limiter";
+import { RateLimiter, systemClock, type Clock } from "../rate-limiter";
 
 export type FetchLike = (url: string, init?: RequestInit) => Promise<Response>;
 
@@ -91,7 +91,6 @@ interface AtHome {
 class MangaDexConnector implements Connector {
   readonly source = { id: "mangadex", name: "MangaDex", homepage: "https://mangadex.org" };
   readonly mediaTypes = MEDIA_TYPES;
-  readonly rateLimit = API_LIMIT;
 
   readonly #fetch: FetchLike;
   readonly #clock: Clock;

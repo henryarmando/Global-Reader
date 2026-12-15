@@ -1,4 +1,4 @@
-import { createMangaDexConnector } from "../../../src/connectors/mangadex";
+import { createMangaDexConnector } from "../../../src/index";
 import { describeConnectorContract } from "../contract";
 import { MAGUS_BRIDE, MAGUS_QUERY } from "./scenario";
 import { replayFetch } from "./replay";

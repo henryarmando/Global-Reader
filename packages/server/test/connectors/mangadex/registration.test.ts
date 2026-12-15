@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { defaultConnectors } from "../../../src/connectors";
+import { defaultConnectors } from "../../../src/index";
 
 describe("MangaDex registration", () => {
   it("is registered by default and can be switched off", () => {

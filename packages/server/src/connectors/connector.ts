@@ -16,22 +16,16 @@ export interface SearchQuery {
   contentRatings?: ContentRating[];
 }
 
-/** How often the server may call a Source: at most `requests` calls per `perMs` milliseconds. */
-export interface RateLimit {
-  requests: number;
-  perMs: number;
-}
-
 /**
  * The part of the app that knows how to search and fetch from one Source.
  * Adding a Source means writing one Connector and registering it.
- * Every Connector must pass the shared contract suite in test/connectors/contract.ts.
+ * Every Connector must pass the shared contract suite in test/connectors/contract.ts,
+ * and keeps to its Source's rate limit itself (see rate-limiter.ts).
  */
 export interface Connector {
   readonly source: Source;
   /** The Media Types this Source offers. */
   readonly mediaTypes: readonly MediaType[];
-  readonly rateLimit: RateLimit;
 
   search(query: SearchQuery, signal?: AbortSignal): Promise<Listing[]>;
   /** Throws ListingNotFoundError for an id the Source does not know. */

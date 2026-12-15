@@ -1,9 +1,8 @@
 // What the MangaDex Connector makes of MangaDex's real answers, beyond the
 // shared contract: mapping, crediting, rate limits and the @Home image rules.
 import { describe, expect, it } from "vitest";
-import { ImageNotAllowedError } from "../../../src/index";
-import { createMangaDexConnector } from "../../../src/connectors/mangadex";
-import type { Clock } from "../../../src/connectors/mangadex/rate-limiter";
+import { createMangaDexConnector, ImageNotAllowedError, type Clock } from "../../../src/index";
+import { fakeClock } from "../../support/fake-clock";
 import { replayFetch, type ReplayOptions } from "./replay";
 import { MAGUS_BRIDE, MAGUS_QUERY, SOLO_LEVELING_QUERY } from "./scenario";
 
@@ -22,19 +21,6 @@ function connect(options: ReplayOptions & { clock?: Clock; excludedGroups?: stri
   return { connector, requests: replay.requests };
 }
 
-/** A clock that only moves when the code sleeps. */
-function fakeClock(): Clock & { sleeps: number[] } {
-  let now = 1_000_000;
-  const sleeps: number[] = [];
-  return {
-    sleeps,
-    now: () => now,
-    sleep: async (ms) => {
-      sleeps.push(ms);
-      now += ms;
-    },
-  };
-}
 
 describe("MangaDex search", () => {
   it("finds Listings with English titles, authors, cover, Media Type, Content Rating and status", async () => {
@@ -225,7 +211,6 @@ describe("MangaDex rate limits", () => {
     expect(started).toHaveLength(12);
     for (let i = 5; i < started.length; i++) expect(started[i]! - started[i - 5]!).toBeGreaterThanOrEqual(1000);
     expect(started.at(-1)! - started[0]!).toBeLessThan(3000);
-    expect(connector.rateLimit).toEqual({ requests: 5, perMs: 1000 });
   });
 
   it("stops calling MangaDex after a 429 until the time it gives", async () => {

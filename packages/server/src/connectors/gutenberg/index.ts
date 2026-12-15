@@ -7,6 +7,7 @@ import type { Listing, ListingDetails, Release, Source } from "@global-reader/do
 import { gunzipSync } from "node:zlib";
 import { ListingNotFoundError, ReleaseNotFoundError, type Connector, type SearchQuery } from "../connector";
 import { normalizeName, searchWords } from "../../text/normalize";
+import { throttledFetch, type Clock } from "../rate-limiter";
 
 /** A generic, honest User-Agent: names the app, never the person running it. */
 export const GUTENBERG_USER_AGENT = "GlobalReader/0.1 (personal reading app)";
@@ -23,7 +24,12 @@ export const gutenbergUrls = {
 export interface GutenbergOptions {
   /** How to reach gutenberg.org; tests pass a replay of saved responses. */
   fetch?: typeof fetch;
+  /** The clock the rate limit runs on; tests pass one that doesn't wait. */
+  clock?: Clock;
 }
+
+/** Gutenberg asks automated tools to wait 2 s between requests. */
+const RATE_LIMIT = { requests: 1, perMs: 2000 };
 
 /** A query as broad as "the" would match most of the catalogue's 78,000 books. */
 const MAX_RESULTS = 100;
@@ -46,7 +52,7 @@ interface Book {
 }
 
 export function createGutenbergConnector(options: GutenbergOptions = {}): Connector {
-  const fetchFn = options.fetch ?? fetch;
+  const fetchFn = throttledFetch(options.fetch ?? fetch, RATE_LIMIT, options.clock);
   // Loaded on first use and kept; Gutenberg rebuilds the file weekly, so reload after a week.
   let catalogue: Promise<Map<string, Book>> | undefined;
   let loadedAt = 0;
@@ -76,8 +82,6 @@ export function createGutenbergConnector(options: GutenbergOptions = {}): Connec
   return {
     source: SOURCE,
     mediaTypes: ["Book"],
-    // Gutenberg asks automated tools to wait 2 s between requests.
-    rateLimit: { requests: 1, perMs: 2000 },
 
     async search({ text, mediaTypes, contentRatings }: SearchQuery, signal) {
       if (mediaTypes && !mediaTypes.includes("Book")) return [];

@@ -1,8 +1,8 @@
 // Test point 1: the server API, started with stand-in Connectors.
 import { afterEach, describe, expect, it } from "vitest";
 import type { Title } from "@global-reader/domain";
-import type { Connector } from "../src/connectors/connector";
-import { createStandInConnector, type StandInCatalogue } from "../src/connectors/stand-in";
+import type { Connector } from "../src/index";
+import { createStandInConnector, type StandInCatalogue } from "../src/index";
 import { readSearch } from "./support/search-stream";
 import { startTestServer, type TestServer } from "./support/test-server";
 

@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { ListingNotFoundError } from "../../src/index";
-import { createStandardEbooksConnector } from "../../src/connectors/standard-ebooks";
+import { createStandardEbooksConnector as create, ListingNotFoundError, type StandardEbooksOptions } from "../../src/index";
+import { fakeClock } from "../support/fake-clock";
 import { describeConnectorContract } from "./contract";
 import { replayFetch } from "./standard-ebooks/replay";
+
+/** The Connector on a clock that costs no time to wait on. */
+const createStandardEbooksConnector = (options: StandardEbooksOptions) => create({ clock: fakeClock(), ...options });
 
 describeConnectorContract("standard-ebooks", {
   connector: () => createStandardEbooksConnector({ fetch: replayFetch() }),
@@ -13,6 +16,22 @@ describeConnectorContract("standard-ebooks", {
 });
 
 describe("Standard Ebooks", () => {
+  it("starts at most 2 requests a second, to be gentle with a volunteer-run site", async () => {
+    const clock = fakeClock();
+    const replay = replayFetch();
+    const started: number[] = [];
+    const connector = create({
+      clock,
+      fetch: (url, init) => {
+        started.push(clock.now());
+        return replay(url, init);
+      },
+    });
+    await Promise.all(Array.from({ length: 6 }, () => connector.search({ text: "dracula" })));
+    expect(started).toHaveLength(6);
+    for (let i = 2; i < started.length; i++) expect(started[i]! - started[i - 2]!).toBeGreaterThanOrEqual(1000);
+  });
+
   it("finds Book Listings with title, authors and cover from its search page", async () => {
     const connector = createStandardEbooksConnector({ fetch: replayFetch() });
     const listings = await connector.search({ text: "jane austen" });

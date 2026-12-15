@@ -16,7 +16,6 @@ import {
   ReleaseNotFoundError,
   searchListing,
   type Connector,
-  type RateLimit,
   type SearchQuery,
 } from "../connector";
 import { crc32, deflateSync } from "node:zlib";
@@ -51,7 +50,6 @@ export interface StandInCatalogue {
 
 export interface StandInOptions {
   catalogue?: StandInCatalogue;
-  rateLimit?: RateLimit;
   /** Extra files by URL, added to (and overriding) the catalogue's. */
   files?: Record<string, Uint8Array | string>;
 }
@@ -126,7 +124,6 @@ export function createStandInConnector(options: StandInOptions = {}): Connector 
   return {
     source,
     mediaTypes: catalogue.mediaTypes,
-    rateLimit: options.rateLimit ?? { requests: 5, perMs: 1000 },
 
     async search({ text, mediaTypes, contentRatings }: SearchQuery) {
       const words = searchWords(text);

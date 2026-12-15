@@ -1,4 +1,4 @@
-import { createStandInConnector } from "../../src/connectors/stand-in";
+import { createStandInConnector } from "../../src/index";
 import { describeConnectorContract } from "./contract";
 
 // The stand-in's catalogue.json plays the part of its saved responses.

@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { createGutenbergConnector } from "../../src/connectors/gutenberg";
+import { createGutenbergConnector } from "../../src/index";
+import { fakeClock, timedFetch } from "../support/fake-clock";
 import { describeConnectorContract } from "./contract";
 import { replayFetch } from "./gutenberg/replay";
 
 // Saved real responses: a trimmed copy of the catalogue and the RDF of book #84 (Frankenstein).
 describeConnectorContract("Project Gutenberg", {
-  connector: () => createGutenbergConnector({ fetch: replayFetch() }),
+  connector: () => createGutenbergConnector({ fetch: replayFetch(), clock: fakeClock() }),
   query: "frankenstein",
   expectedListingId: "84",
   mediaType: "Book",
@@ -13,7 +14,16 @@ describeConnectorContract("Project Gutenberg", {
 });
 
 describe("Project Gutenberg Connector", () => {
-  const connector = () => createGutenbergConnector({ fetch: replayFetch() });
+  const connector = () => createGutenbergConnector({ fetch: replayFetch(), clock: fakeClock() });
+
+  it("waits 2 seconds between requests, as Project Gutenberg asks of automated tools", async () => {
+    const clock = fakeClock();
+    const fetch = timedFetch(clock, replayFetch());
+    const gutenberg = createGutenbergConnector({ fetch, clock });
+    await Promise.all([gutenberg.getListingDetails("84"), gutenberg.getListingDetails("1342")]);
+    expect(fetch.started).toHaveLength(3);
+    for (let i = 1; i < fetch.started.length; i++) expect(fetch.started[i]! - fetch.started[i - 1]!).toBeGreaterThanOrEqual(2000);
+  });
 
   it("names authors first name first, without dates, and leaves out illustrators and translators", async () => {
     const byId = new Map((await connector().search({ text: "frankenstein" })).map((l) => [l.id, l]));

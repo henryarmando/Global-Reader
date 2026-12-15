@@ -1,7 +1,7 @@
 // Test point 1: the Title page and its merged Chapter List, through the server API.
 import { afterEach, describe, expect, it } from "vitest";
 import type { Release } from "@global-reader/domain";
-import { createStandInConnector, type StandInCatalogue } from "../src/connectors/stand-in";
+import { createStandInConnector, type StandInCatalogue } from "../src/index";
 import { titlePathOf } from "./support/titles";
 import { startTestServer, type TestServer } from "./support/test-server";
 
