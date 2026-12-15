@@ -1,7 +1,9 @@
 // Where Swift Reading goes when a Chapter ends: the next row of the Chapter
-// List, in the Release that row shows, when it is a Text Chapter with text.
+// List, in the Release that row shows, when it is a Text Chapter with text
+// (EPUB, plain text, or a PDF with selectable text).
 import type { ChapterListRow, Release, Title } from "@global-reader/domain";
 import { getChapterList, getReleaseContent } from "../api";
+import { openPdf, type PdfDocument } from "../pdf/pdf-document";
 import { openTextDocument, UnreadableTextError, type TextDocument } from "../text/text-document";
 import { chapterName } from "../TitlePage";
 
@@ -35,16 +37,34 @@ export async function loadChapterAfter(
   if (content.kind !== "text") return null;
   const file = await fetch(content.url);
   if (!file.ok) return null;
-  let text: TextDocument;
+  let text: TextDocument | null;
   try {
-    text = openTextDocument(new Uint8Array(await file.arrayBuffer()), content.format);
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    text = content.format === "pdf" ? pdfText(await openPdf(bytes)) : openTextDocument(bytes, content.format);
   } catch (e) {
     if (e instanceof UnreadableTextError) return null;
     throw e;
   }
+  if (!text) return null;
   if (!hasText(text)) {
     text.dispose();
     return null;
   }
   return { release: next.chosen, name: chapterName(next), text };
+}
+
+/** A PDF's selectable text, which frees the whole PDF when disposed; null for a scanned PDF. */
+function pdfText(pdf: PdfDocument): TextDocument | null {
+  if (!pdf.text) {
+    pdf.dispose();
+    return null;
+  }
+  const { sections } = pdf.text;
+  return {
+    sections,
+    dispose() {
+      pdf.text?.dispose();
+      pdf.dispose();
+    },
+  };
 }

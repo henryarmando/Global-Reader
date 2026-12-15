@@ -1,5 +1,6 @@
 // The reader page: loads one Release of a Chapter and hands it to the reader for
-// its kind: the image reader (ImageReader.tsx) or the text reader (TextReader.tsx).
+// its kind: the image reader (ImageReader.tsx), the text reader (TextReader.tsx)
+// or, for PDFs, the PDF reader (PdfReader.tsx), which shows fixed pages.
 import type {
   ChapterListRow,
   ImageChapterContent,
@@ -13,6 +14,7 @@ import type {
 import { useEffect, useState } from "react";
 import { getChapterList, getReadingPosition, getReleaseContent, getTitle, UnauthorizedError } from "./api";
 import { ImageReader } from "./ImageReader";
+import { PdfReader } from "./PdfReader";
 import { followLink, readerHref, titleHref } from "./router";
 import { TextReader } from "./TextReader";
 import { chapterName, Credit } from "./TitlePage";
@@ -106,7 +108,18 @@ export function ReaderPage({
           {state.message}
         </p>
       )}
-      {state.kind === "ready" && state.value.text && (
+      {state.kind === "ready" && state.value.text?.format === "pdf" && (
+        <PdfReader
+          titleId={titleId}
+          release={release}
+          content={state.value.text}
+          position={state.value.position}
+          chapter={{ ...state.value, mediaType: state.value.title.mediaType }}
+          chapterName={state.value.row ? chapterName(state.value.row) : "Chapter"}
+          onLocked={onLocked}
+        />
+      )}
+      {state.kind === "ready" && state.value.text && state.value.text.format !== "pdf" && (
         <TextReader
           titleId={titleId}
           release={release}

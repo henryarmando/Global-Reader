@@ -90,3 +90,5 @@ The app never fetches from a Source. Every file the server hands out (covers, pa
 | `GET /api/sources/:sourceId/covers?url=…&sig=…` | The signature | A Listing's cover. Search results carry these in `coverUrl` (inline `data:` covers are left as they are). |
 
 File URLs are signed with a key derived from the passphrase (`packages/server/src/file-urls.ts`) and are only ever given to device-token holders; the signature is the permission, so a plain `<img src>` (or a download link) works without the token. Use the URLs exactly as the server gives them; never build them. The server fetches images with the Connector's optional `fetchImage` (MangaDex uses it for MangaDex@Home and its reports) and other files with `fetchFile`, falling back to plain `fetch`.
+
+PDF Chapters are drawn in the browser with pdf.js (`packages/app/src/pdf/`) and shown as fixed pages in the image reader. pdf.js's own data files (fonts, character maps, image decoders; never its scripting engine) are copied into the build under `/pdfjs/` by `packages/app/vite.config.ts`. A PDF with selectable text is a Text Chapter; a scanned PDF is not.

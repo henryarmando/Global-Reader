@@ -534,6 +534,17 @@ a.chapter-name {
   text-align: center;
 }
 
+/* ---- PDF reader ---- */
+
+.pdf-text {
+  margin-top: 1.5rem;
+}
+
+.pdf-text p {
+  font-family: var(--font-reading);
+  margin: 0.25rem 0;
+}
+
 /* ---- Text reader ---- */
 
 .text-reader-tools {
@@ -649,7 +660,7 @@ a.chapter-name {
 
 /* ---- Swift Reading: a zoomed panel over the blurred reader ---- */
 
-.text-view.behind-swift,
+.behind-swift,
 .text-view.behind-swift + .reader-controls {
   filter: blur(6px);
 }

@@ -17,9 +17,8 @@ import {
 } from "@global-reader/domain";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { getPreferences, saveReadingPosition, setPreferences, UnauthorizedError } from "./api";
-import { navigate, readerHref } from "./router";
 import { hasText } from "./swift/next-chapter";
-import { SwiftReading, type SwiftStop } from "./swift/SwiftReading";
+import { openWhereStopped, SwiftReading, type SwiftStop } from "./swift/SwiftReading";
 import { openTextDocument, UnreadableTextError, type TextDocument } from "./text/text-document";
 import { FRAME_SKELETON, TextView, THEME_PAPER, type TextWhere } from "./text/text-view";
 import { TextSettingsPanel } from "./TextSettingsPanel";
@@ -35,7 +34,6 @@ type State =
 async function load(
   content: TextChapterContent,
 ): Promise<{ text: TextDocument; settings: TextReaderSettings; swiftReading: SwiftReadingSettings } | string> {
-  if (content.format === "pdf") return "PDF Chapters can't be shown yet.";
   const [file, preferences] = await Promise.all([fetch(content.url), getPreferences()]);
   if (!file.ok) {
     const reason = ((await file.json().catch(() => ({}))) as { error?: string }).error;
@@ -288,13 +286,7 @@ function TextPages({
       save();
       return;
     }
-    // It went on into a later Chapter: open that one there.
-    saveReadingPosition(titleId, stop.release, { kind: "text", locator: formatTextLocator(stop.locator), atEnd: stop.atEnd }).then(
-      () => navigate(readerHref(titleId, stop.release)),
-      (e) => {
-        if (e instanceof UnauthorizedError) onLocked();
-      },
-    );
+    openWhereStopped(titleId, stop, onLocked);
   };
 
   const paged = settings.mode === "paged";

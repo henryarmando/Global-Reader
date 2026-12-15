@@ -15,6 +15,7 @@ import {
 } from "@global-reader/domain";
 import { useEffect, useRef, useState } from "react";
 import { saveReadingPosition, setPreferences, UnauthorizedError } from "../api";
+import { navigate, readerHref } from "../router";
 import type { TextDocument } from "../text/text-document";
 import { loadChapterAfter, type SwiftChapter } from "./next-chapter";
 import { SwiftPlayer, type SwiftPlayerState } from "./swift-player";
@@ -29,6 +30,17 @@ export interface SwiftStop {
 }
 
 const MODE_NAMES: Record<SwiftReadingMode, string> = { word: "Word", sentence: "Sentence" };
+
+/** Opens the reader where Swift Reading stopped in a later Chapter than the one I started in. */
+export function openWhereStopped(titleId: Title["id"], stop: SwiftStop, onLocked: () => void): void {
+  const location = { kind: "text" as const, locator: formatTextLocator(stop.locator), atEnd: stop.atEnd };
+  saveReadingPosition(titleId, stop.release, location).then(
+    () => navigate(readerHref(titleId, stop.release)),
+    (e) => {
+      if (e instanceof UnauthorizedError) onLocked();
+    },
+  );
+}
 
 /** The spot just after a Chapter's last character. */
 function endOf(text: TextDocument): TextLocator {
@@ -168,15 +180,22 @@ export function SwiftReading({
       else return;
       event.preventDefault();
     };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    // Captured before the reader behind sees the key; the dialog keeps its keys from the reader too.
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
   }, []);
 
   const playing = shown?.state.playing ?? true;
   const shownWords = shown ? shown.text.words.slice(shown.state.index, shown.state.to).map((w) => w.text) : [];
 
   return (
-    <div className="swift-reading" role="dialog" aria-modal="true" aria-label="Swift Reading">
+    <div
+      className="swift-reading"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Swift Reading"
+      onKeyDown={(e) => e.stopPropagation()}
+    >
       <div className="swift-panel" ref={panel} tabIndex={-1}>
         <p className="swift-chapter">{shown?.chapter.name ?? first.name}</p>
         <div role="marquee" aria-label="Now showing" className={`swift-shown ${settings.mode}`}>
@@ -187,7 +206,7 @@ export function SwiftReading({
           )}
         </div>
         <p className="swift-note">
-          {ending === "finished" ? "That was the last Chapter so far." : ending === "loading" ? "Opening the next Chapter…" : ""}
+          {ending === "finished" ? "There is no next Chapter to read on into." : ending === "loading" ? "Opening the next Chapter…" : ""}
         </p>
         <div className="swift-controls">
           <button type="button" onClick={back}>

@@ -63,11 +63,14 @@ export function ImageReader({
   titleId,
   release,
   chapter,
+  onPageChange,
   onLocked,
 }: {
   titleId: Title["id"];
   release: Pick<Release, "sourceId" | "id">;
   chapter: ImageChapter;
+  /** Told the page I am on (from 0) whenever it changes. */
+  onPageChange?: (page: number) => void;
   onLocked: () => void;
 }) {
   const [settings, setSettings] = useState<ReaderSettings | null>(null);
@@ -104,7 +107,17 @@ export function ImageReader({
   );
 
   if (!settings) return <p className="status">Loading…</p>;
-  return <Pages titleId={titleId} release={release} chapter={chapter} settings={settings} change={change} onLocked={onLocked} />;
+  return (
+    <Pages
+      titleId={titleId}
+      release={release}
+      chapter={chapter}
+      settings={settings}
+      change={change}
+      onPageChange={onPageChange}
+      onLocked={onLocked}
+    />
+  );
 }
 
 /** True while a touch device is held in landscape. */
@@ -137,6 +150,7 @@ function Pages({
   chapter,
   settings,
   change,
+  onPageChange,
   onLocked,
 }: {
   titleId: Title["id"];
@@ -144,6 +158,7 @@ function Pages({
   chapter: ImageChapter;
   settings: ReaderSettings;
   change: (changes: Partial<ReaderSettings>) => void;
+  onPageChange?: (page: number) => void;
   onLocked: () => void;
 }) {
   const { pages, row, next } = chapter;
@@ -154,6 +169,7 @@ function Pages({
   const direction = readingDirectionFor({ id: titleId, mediaType: chapter.mediaType }, settings.readingDirections);
 
   const [page, setPage] = useState(chapter.startPage);
+  useEffect(() => onPageChange?.(page), [page]);
   const shown = shownWith(page, layout, pages.length);
   /** The last page in view: what my Reading Position records, so reaching the last page ends the Chapter. */
   const furthest = shown[shown.length - 1]!;

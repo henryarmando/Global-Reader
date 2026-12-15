@@ -309,7 +309,7 @@ test("goes on into the next Chapter, and stopping there opens it in the reader",
   while (await nextPage.isEnabled()) await nextPage.click();
   await page.getByRole("button", { name: "Swift Reading" }).click();
   for (let i = 0; i < 80 && (await skip.isEnabled()); i++) await skip.click();
-  await expect(panel(page).getByText("That was the last Chapter so far.")).toBeVisible();
+  await expect(panel(page).getByText("There is no next Chapter to read on into.")).toBeVisible();
   await expect(shown(page)).toHaveText("");
 });
 
@@ -340,4 +340,41 @@ test("never makes a sound", async ({ page }) => {
   // Not a live region either, so a screen reader doesn't read each word aloud.
   await expect(shown(page)).not.toHaveAttribute("aria-live", /polite|assertive/);
   expect(await shown(page).evaluate((e) => e.closest("[aria-live='polite'], [aria-live='assertive']"))).toBeNull();
+});
+
+test("reads a PDF with selectable text from the page I'm on, and never a scanned one", async ({ page }) => {
+  await installClock(page);
+  await page.goto("/");
+  if (await page.getByLabel("Passphrase").isVisible()) {
+    await page.getByLabel("Passphrase").fill(E2E_PASSPHRASE);
+    await page.getByRole("button", { name: "Unlock" }).click();
+  }
+  await page.getByRole("searchbox", { name: "Search" }).fill("harbour pilot");
+  await page.getByRole("button", { name: "Search" }).click();
+  await page.getByRole("list", { name: "Results" }).getByRole("link", { name: "The Harbour Pilot's Notebook" }).click();
+  await page.getByRole("list", { name: "Chapter List" }).getByRole("link", { name: "Chapter 1: Soundings" }).click();
+  await expect(page.getByText(/Page 1 of 3/)).toBeVisible();
+  await andSaved(page, () => page.getByRole("button", { name: "Next page" }).click());
+  await expect(page.getByText(/Page 2 of 3/)).toBeVisible();
+  await stopTime(page);
+
+  // Lines are marked "[p2.1]" for page 2, line 1.
+  await page.getByRole("button", { name: "Swift Reading" }).click();
+  await expect(panel(page).getByText("Chapter 1: Soundings")).toBeVisible();
+  const words: string[] = [];
+  for (let i = 0; i < 12; i++) words.push(await after(page, i === 0 ? 0 : /[.!?]$/.test(words.at(-1)!) ? 400 : 200));
+  expect(words).toContain("[p2.1]");
+  expect(words.join(" ")).not.toContain("[p1.");
+
+  // Stopping on page 3 opens the PDF there.
+  for (let i = 0; i < 40 && !/^\[p3\./.test(await showing(page)); i++) await panel(page).getByRole("button", { name: "Skip ahead" }).click();
+  await expect(shown(page)).toHaveText(/^\[p3\./);
+  await panel(page).getByRole("button", { name: "Stop" }).click();
+  await expect(panel(page)).toHaveCount(0);
+  await expect(page.getByText(/Page 3 of 3/)).toBeVisible();
+
+  await page.getByRole("link", { name: "The Harbour Pilot's Notebook" }).click();
+  await page.getByRole("list", { name: "Chapter List" }).getByRole("link", { name: "Chapter 2: Old Charts" }).click();
+  await expect(page.getByText(/Page 1 of 2/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Swift Reading" })).toHaveCount(0);
 });

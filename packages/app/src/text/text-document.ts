@@ -1,5 +1,5 @@
 // Opens a Text Chapter's file (an EPUB or plain text, as the server's file
-// safety gate passed it) into sections of markup in reading order. The text
+// safety gate passed it; a PDF opens with openPdf in ../pdf/pdf-document.ts) into sections of markup in reading order. The text
 // reader shows them; Swift Reading can read their text. A Reading Position's
 // text locator counts characters of a section's `text` (see @global-reader/domain).
 import type { TextChapterContent } from "@global-reader/domain";
@@ -29,7 +29,8 @@ export class UnreadableTextError extends Error {
 export function openTextDocument(bytes: Uint8Array, format: TextChapterContent["format"]): TextDocument {
   if (format === "text") return plainText(new TextDecoder().decode(bytes));
   if (format === "epub") return epub(bytes);
-  throw new UnreadableTextError("PDF Chapters can't be shown yet.");
+  // A PDF opens asynchronously into the same shape: see openPdf in ../pdf/pdf-document.ts.
+  throw new UnreadableTextError("PDFs open with openPdf, not here.");
 }
 
 function plainText(text: string): TextDocument {

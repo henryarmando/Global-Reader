@@ -21,6 +21,7 @@ import {
 import { crc32, deflateSync } from "node:zlib";
 import { drawEpub } from "./epub";
 import { drawNightFerryChapter } from "./night-ferry";
+import { drawScannedPdf, drawTextPdf } from "./pdf";
 import defaultCatalogue from "./catalogue.json" with { type: "json" };
 
 /** The stand-in's raw catalogue format: what its "Source" would answer with. */
@@ -88,7 +89,8 @@ export function createStandInConnector(options: StandInOptions = {}): Connector 
     return raw;
   };
 
-  /** Files the catalogue names but does not hold are made up: plain pages, short texts and EPUBs. */
+  /** Files the catalogue names but does not hold are made up: plain pages, short texts, EPUBs and PDFs
+   * (scanned pages when the URL ends in ".scanned.pdf", else selectable text). */
   const drawnFile = (url: string): Uint8Array | string | undefined => {
     for (const [releaseId, content] of Object.entries(catalogue.contents)) {
       if (content.kind === "image") {
@@ -105,7 +107,11 @@ export function createStandInConnector(options: StandInOptions = {}): Connector 
             picture: pagePng(0),
           });
         }
-        if (content.format !== "text") return undefined;
+        if (content.format === "pdf") {
+          return url.endsWith(".scanned.pdf")
+            ? drawScannedPdf({ pages: 2 })
+            : drawTextPdf({ title: listing?.title ?? "Untitled", chapter: release?.chapter.number ?? 1, pages: 3 });
+        }
         if (listing?.id === "night-ferry") return drawNightFerryChapter(release?.chapter.number ?? 1);
         const heading = `${listing?.title ?? "Untitled"}, Chapter ${release?.chapter.number ?? ""}`.trim();
         return `${heading}\n\n${listing?.description ?? ""}\n`;
