@@ -1,5 +1,5 @@
 // The Title page: a Title's details and its one Chapter List merged across all its Listings.
-import type { ChapterListRow, Gap, Release, Source, TitleDetails } from "@global-reader/domain";
+import type { ChapterListRow, Gap, Release, Source, Title, TitleDetails } from "@global-reader/domain";
 import { useCallback, useEffect, useState } from "react";
 import {
   getChapterList,
@@ -7,15 +7,14 @@ import {
   getTitle,
   setPreferredGroup,
   UnauthorizedError,
-  updatePreferences,
+  setPreferences,
   type ChapterListAnswer,
-  type ListingRef,
 } from "./api";
 import { followLink } from "./router";
 
 type Load<T> = { kind: "loading" } | { kind: "failed"; message: string } | { kind: "ready"; value: T };
 
-export function TitlePage({ listings, onLocked }: { listings: ListingRef[]; onLocked: () => void }) {
+export function TitlePage({ titleId, onLocked }: { titleId: Title["id"]; onLocked: () => void }) {
   const [title, setTitle] = useState<Load<TitleDetails>>({ kind: "loading" });
   const [languages, setLanguages] = useState<string[] | null>(null);
 
@@ -29,7 +28,7 @@ export function TitlePage({ listings, onLocked }: { listings: ListingRef[]; onLo
 
   useEffect(() => {
     let live = true;
-    getTitle(listings).then(
+    getTitle(titleId).then(
       (value) => live && setTitle({ kind: "ready", value }),
       (e) => live && setTitle(fail(e, "This Title couldn't be loaded.")),
     );
@@ -43,12 +42,12 @@ export function TitlePage({ listings, onLocked }: { listings: ListingRef[]; onLo
     return () => {
       live = false;
     };
-  }, [listings, fail]);
+  }, [titleId, fail]);
 
   async function changeLanguages(next: string[]) {
     setLanguages(next);
     try {
-      await updatePreferences({ languages: next });
+      await setPreferences({ languages: next });
     } catch (e) {
       fail(e, "");
     }
@@ -70,7 +69,7 @@ export function TitlePage({ listings, onLocked }: { listings: ListingRef[]; onLo
       {title.kind === "ready" && <TitleHeader title={title.value} />}
       {title.kind === "ready" && languages && (
         <ChapterListSection
-          listings={listings}
+          titleId={titleId}
           languages={languages}
           onLanguagesChange={changeLanguages}
           onFail={(e) => fail(e, "")}
@@ -121,12 +120,12 @@ function TitleHeader({ title }: { title: TitleDetails }) {
 }
 
 function ChapterListSection({
-  listings,
+  titleId,
   languages,
   onLanguagesChange,
   onFail,
 }: {
-  listings: ListingRef[];
+  titleId: Title["id"];
   languages: string[];
   onLanguagesChange: (languages: string[]) => void;
   onFail: (e: unknown) => void;
@@ -138,7 +137,7 @@ function ChapterListSection({
 
   useEffect(() => {
     let live = true;
-    getChapterList(listings, { languages, scanlationGroupId: groupId || undefined, sort }).then(
+    getChapterList(titleId, { languages, scanlationGroupId: groupId || undefined, sort }).then(
       (value) => live && setList({ kind: "ready", value }),
       (e) => {
         onFail(e);
@@ -148,12 +147,12 @@ function ChapterListSection({
     return () => {
       live = false;
     };
-  }, [listings, languages, groupId, sort, reloads]);
+  }, [titleId, languages, groupId, sort, reloads]);
 
   async function choose(release: Release) {
     if (!release.scanlationGroup) return;
     try {
-      await setPreferredGroup(listings, release.scanlationGroup.id);
+      await setPreferredGroup(titleId, release.scanlationGroup.id);
       setReloads((n) => n + 1);
     } catch (e) {
       onFail(e);

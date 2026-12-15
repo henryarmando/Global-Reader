@@ -58,12 +58,14 @@ body {
 }
 
 input,
+select,
 button {
   font: inherit;
   color: inherit;
 }
 
-input {
+input,
+select {
   background: var(--paper-raised);
   border: 1px solid var(--rule);
   border-radius: 0.5rem;
@@ -72,6 +74,7 @@ input {
 }
 
 input:focus-visible,
+select:focus-visible,
 button:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
@@ -126,6 +129,44 @@ button:disabled {
 
 .search input {
   flex: 1;
+  min-width: 0;
+}
+
+.search {
+  flex-wrap: wrap;
+  margin-bottom: 0.75rem;
+}
+
+.setting input {
+  accent-color: var(--accent);
+}
+
+.setting {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+.source-states {
+  list-style: none;
+  margin: 0 0 1rem;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+}
+
+.source-state-still-searching {
+  font-style: italic;
+}
+
+.source-state-unavailable {
+  color: var(--danger);
 }
 
 .results {

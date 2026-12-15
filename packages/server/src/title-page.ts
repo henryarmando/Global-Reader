@@ -1,16 +1,13 @@
 // The Title page API: a Title's merged details and its Chapter List.
-// A Title is addressed by its Listings: `?listing=<sourceId>:<listingId>`, repeated.
+// A Title is addressed by its id, which names its Listings (see search/title-id).
 import { buildChapterList, type ListingDetails, type Release, type Source, type TitleDetails } from "@global-reader/domain";
 import type { DatabaseSync } from "node:sqlite";
 import type { FastifyInstance, FastifyReply } from "fastify";
 import { ListingNotFoundError } from "./connectors/connector";
 import type { ConnectorRegistry } from "./connectors/registry";
+import type { ImageUrls } from "./images";
 import type { PreferenceStore } from "./preferences";
-
-export interface ListingRef {
-  sourceId: string;
-  listingId: string;
-}
+import { listingRefsOf, type ListingRef } from "./search/title-id";
 
 export class TitleNotFoundError extends Error {
   constructor(message: string) {
@@ -19,14 +16,13 @@ export class TitleNotFoundError extends Error {
   }
 }
 
-/** Parses repeated `listing=<sourceId>:<listingId>` query values. */
-export function parseListingRefs(value: string | string[] | undefined): ListingRef[] {
-  const values = value === undefined ? [] : Array.isArray(value) ? value : [value];
-  return values.flatMap((v) => {
-    const at = v.indexOf(":");
-    if (at <= 0 || at === v.length - 1) return [];
-    return [{ sourceId: v.slice(0, at), listingId: v.slice(at + 1) }];
-  });
+/** The Listings a Title id names; a malformed id is a Title no Source knows. */
+function refsOf(titleId: string): ListingRef[] {
+  try {
+    return listingRefsOf(titleId);
+  } catch {
+    throw new TitleNotFoundError(`no Title ${titleId}`);
+  }
 }
 
 /** Reaches the Sources of one Title's Listings. */
@@ -39,12 +35,16 @@ export class TitleSources {
     return connector;
   }
 
-  async details(refs: ListingRef[]): Promise<{ source: Source; listing: ListingDetails }[]> {
+  async details(
+    refs: ListingRef[],
+    imageUrls: ImageUrls,
+  ): Promise<{ source: Source; listing: ListingDetails }[]> {
     if (refs.length === 0) throw new TitleNotFoundError("no Listings given");
     return Promise.all(
       refs.map(async (ref) => {
         const connector = this.connector(ref);
-        return { source: connector.source, listing: await notFound(connector.getListingDetails(ref.listingId)) };
+        const listing = await notFound(connector.getListingDetails(ref.listingId));
+        return { source: connector.source, listing: imageUrls.listing(connector, listing) };
       }),
     );
   }
@@ -126,26 +126,26 @@ export function mergeTitleDetails(found: { source: Source; listing: ListingDetai
 
 export async function registerTitleRoutes(
   api: FastifyInstance,
-  deps: { registry: ConnectorRegistry; db: DatabaseSync; preferences: PreferenceStore },
+  deps: { registry: ConnectorRegistry; db: DatabaseSync; preferences: PreferenceStore; imageUrls: ImageUrls },
 ): Promise<void> {
   const sources = new TitleSources(deps.registry);
   const preferredGroups = new PreferredGroups(deps.db);
 
-  api.get<{ Querystring: { listing?: string | string[] } }>("/title", async (req, reply) =>
-    answer(reply, async () => mergeTitleDetails(await sources.details(parseListingRefs(req.query.listing)))),
+  api.get<{ Params: { titleId: string } }>("/titles/:titleId", async (req, reply) =>
+    answer(reply, async () => mergeTitleDetails(await sources.details(refsOf(req.params.titleId), deps.imageUrls))),
   );
 
   api.get<{
+    Params: { titleId: string };
     Querystring: {
-      listing?: string | string[];
       language?: string | string[];
       scanlationGroup?: string;
       sort?: string;
     };
-  }>("/title/chapters", async (req, reply) =>
+  }>("/titles/:titleId/chapters", async (req, reply) =>
     answer(reply, async () => {
       const { query } = req;
-      const refs = parseListingRefs(query.listing);
+      const refs = refsOf(req.params.titleId);
       const { sources: credited, releases } = await sources.releases(refs);
       const languages = query.language === undefined ? deps.preferences.get().languages : [query.language].flat();
       const entries = buildChapterList(releases, {
@@ -166,17 +166,18 @@ export async function registerTitleRoutes(
   );
 
   /** Makes a Scanlation Group the Title's preferred group, as when I pick one of its Releases. */
-  api.put<{ Querystring: { listing?: string | string[] }; Body: { scanlationGroupId?: unknown } }>(
-    "/title/preferred-group",
-    async (req, reply) => {
-      const refs = parseListingRefs(req.query.listing);
-      const groupId = req.body?.scanlationGroupId;
-      if (refs.length === 0 || typeof groupId !== "string" || groupId === "") {
-        return reply.code(400).send({ error: "Give the Title's Listings and a scanlationGroupId" });
-      }
-      preferredGroups.set(refs, groupId);
-      return reply.code(204).send();
-    },
+  api.put<{ Params: { titleId: string }; Body: { scanlationGroupId?: unknown } }>(
+    "/titles/:titleId/preferred-group",
+    async (req, reply) =>
+      answer(reply, async () => {
+        const refs = refsOf(req.params.titleId);
+        const groupId = req.body?.scanlationGroupId;
+        if (typeof groupId !== "string" || groupId === "") {
+          return reply.code(400).send({ error: "Give a scanlationGroupId" });
+        }
+        preferredGroups.set(refs, groupId);
+        return reply.code(204).send();
+      }),
   );
 }
 

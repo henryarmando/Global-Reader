@@ -1,20 +1,21 @@
 // The app's few pages live at plain URLs so reloads and the back button work.
 import { useEffect, useState, type MouseEvent } from "react";
-import type { ListingRef } from "./api";
+import type { Title } from "@global-reader/domain";
 
-export type Route = { page: "search" } | { page: "title"; listings: ListingRef[] };
+export type Route = { page: "search" } | { page: "title"; titleId: Title["id"] };
 
-export function titleHref(listings: ListingRef[]): string {
-  const params = new URLSearchParams();
-  for (const ref of listings) params.append("listing", ref);
-  return `/title?${params}`;
+export function titleHref(titleId: Title["id"]): string {
+  return `/titles/${encodeURIComponent(titleId)}`;
 }
 
 function currentRoute(): Route {
-  const { pathname, search } = window.location;
-  if (pathname === "/title") {
-    const listings = new URLSearchParams(search).getAll("listing").filter((v): v is ListingRef => v.includes(":"));
-    if (listings.length > 0) return { page: "title", listings };
+  const match = /^\/titles\/([^/]+)$/.exec(window.location.pathname);
+  if (match) {
+    try {
+      return { page: "title", titleId: decodeURIComponent(match[1]!) };
+    } catch {
+      // A malformed address: fall back to search.
+    }
   }
   return { page: "search" };
 }

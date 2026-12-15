@@ -18,7 +18,7 @@ export function App() {
         {!unlocked ? (
           <UnlockPage onUnlocked={() => setUnlocked(true)} />
         ) : route.page === "title" ? (
-          <TitlePage key={route.listings.join("&")} listings={route.listings} onLocked={lock} />
+          <TitlePage key={route.titleId} titleId={route.titleId} onLocked={lock} />
         ) : (
           <SearchPage onLocked={lock} />
         )}

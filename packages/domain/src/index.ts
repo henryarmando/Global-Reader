@@ -36,6 +36,17 @@ export interface Listing {
   /** URL or data: URL of the cover image, if the Source has one. */
   coverUrl?: string;
   contentRating: ContentRating;
+  /** Other names of the Title on this Source, when its search answer includes them. */
+  alternateTitles?: string[];
+  /** The most recent Chapter this Source has, when its search answer includes it. */
+  latestChapter?: LatestChapter;
+}
+
+/** The most recent Chapter a Listing has a Release for. */
+export interface LatestChapter {
+  number?: ChapterNumber;
+  /** ISO 8601 date-time of its newest Release. */
+  publishedAt: string;
 }
 
 /** A Listing with the full metadata its Source knows. */
@@ -48,13 +59,36 @@ export interface ListingDetails extends Listing {
 
 /** One work in one Media Type, combined from one or more Listings. */
 export interface Title {
+  /** Identifies the Title by its Listings; see the server's title-id module. */
   id: string;
   title: string;
   mediaType: MediaType;
   authors: string[];
   coverUrl?: string;
   contentRating: ContentRating;
+  /** The most recent Chapter any of its Sources has. */
+  latestChapter?: LatestChapter;
+  /** Its Listings, one per Source, the Source with the most recent Chapter first. */
   listings: Listing[];
+}
+
+/** Content Ratings hidden unless the reader's preference shows them. */
+export const ADULT_CONTENT_RATINGS: readonly ContentRating[] = ["Suggestive", "Erotica", "Pornographic"];
+
+// ---- Search ----
+
+/**
+ * Where one Source is in answering a search: "still-searching" once it has
+ * taken longer than about 5 seconds, "unavailable" when it failed.
+ */
+export type SourceSearchState = "searching" | "still-searching" | "answered" | "unavailable";
+
+/** A snapshot of a search in progress, sent each time a Source's state changes. */
+export interface SearchProgress {
+  sources: { source: Source; state: SourceSearchState }[];
+  titles: Title[];
+  /** True once every Source has answered or failed. */
+  done: boolean;
 }
 
 /** What the Title page shows: a Title's details merged across its Listings. */
@@ -144,6 +178,19 @@ export interface ChapterListRow {
 export type ChapterList = (ChapterListRow | Gap)[];
 
 // ---- Reading ----
+
+/** The reader's settings, synced through the server. */
+export interface Preferences {
+  /** Show Titles rated Suggestive, Erotica or Pornographic in search. Off by default. */
+  showAdultContent: boolean;
+  /** The languages I read (BCP 47); the Chapter List shows Releases in these. */
+  languages: string[];
+}
+
+export const DEFAULT_PREFERENCES: Preferences = {
+  showAdultContent: false,
+  languages: ["en"],
+};
 
 export const READING_STATUSES = ["Reading", "Plan to Read", "Completed", "On Hold", "Dropped"] as const;
 /** Your state for a Title in your Library. */

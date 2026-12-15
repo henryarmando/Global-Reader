@@ -1,28 +1,82 @@
-import type { Listing } from "@global-reader/domain";
-import { useState, type FormEvent } from "react";
-import { listingRef, search, UnauthorizedError } from "./api";
+import {
+  MEDIA_TYPES,
+  type LatestChapter,
+  type MediaType,
+  type SearchProgress,
+  type Source,
+  type SourceSearchState,
+  type Title,
+} from "@global-reader/domain";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { getPreferences, search, setPreferences, UnauthorizedError } from "./api";
 import { followLink, titleHref } from "./router";
 
 type State =
   | { kind: "idle" }
-  | { kind: "searching" }
-  | { kind: "done"; listings: Listing[] }
+  | { kind: "searching"; progress?: SearchProgress }
   | { kind: "failed"; message: string };
+
+const STATE_LABELS: Record<SourceSearchState, string> = {
+  searching: "searching…",
+  "still-searching": "still searching…",
+  answered: "done",
+  unavailable: "unavailable",
+};
 
 export function SearchPage({ onLocked }: { onLocked: () => void }) {
   const [text, setText] = useState("");
+  const [mediaType, setMediaType] = useState<MediaType | "">("");
+  const [showAdult, setShowAdult] = useState<boolean | undefined>(undefined);
   const [state, setState] = useState<State>({ kind: "idle" });
+  const running = useRef<AbortController | null>(null);
+
+  const handle = (e: unknown, message: string) => {
+    if (e instanceof UnauthorizedError) return onLocked();
+    if (e instanceof DOMException && e.name === "AbortError") return;
+    setState({ kind: "failed", message });
+  };
+
+  useEffect(() => {
+    getPreferences()
+      .then((p) => setShowAdult(p.showAdultContent))
+      .catch((e: unknown) => {
+        if (e instanceof UnauthorizedError) onLocked();
+      });
+    return () => running.current?.abort();
+  }, [onLocked]);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
+    running.current?.abort();
+    const controller = new AbortController();
+    running.current = controller;
     setState({ kind: "searching" });
     try {
-      setState({ kind: "done", listings: await search(text) });
+      await search(
+        text,
+        mediaType ? [mediaType] : [],
+        (progress) => {
+          if (!controller.signal.aborted) setState({ kind: "searching", progress });
+        },
+        controller.signal,
+      );
     } catch (e) {
-      if (e instanceof UnauthorizedError) return onLocked();
-      setState({ kind: "failed", message: "Search failed. Check your connection and try again." });
+      if (!controller.signal.aborted) handle(e, "Search failed. Check your connection and try again.");
     }
   }
+
+  async function changeShowAdult(show: boolean) {
+    setShowAdult(show);
+    try {
+      setShowAdult((await setPreferences({ showAdultContent: show })).showAdultContent);
+    } catch (e) {
+      setShowAdult(!show);
+      handle(e, "Couldn't save that setting. Check your connection and try again.");
+    }
+  }
+
+  const progress = state.kind === "searching" ? state.progress : undefined;
+  const sourceNames = new Map(progress?.sources.map((s) => [s.source.id, s.source.name]));
 
   return (
     <section>
@@ -34,47 +88,89 @@ export function SearchPage({ onLocked }: { onLocked: () => void }) {
           value={text}
           onChange={(e) => setText(e.target.value)}
         />
+        <select aria-label="Media Type" value={mediaType} onChange={(e) => setMediaType(e.target.value as MediaType | "")}>
+          <option value="">All types</option>
+          {MEDIA_TYPES.map((type) => (
+            <option key={type} value={type}>
+              {type}
+            </option>
+          ))}
+        </select>
         <button type="submit">Search</button>
       </form>
-      {state.kind === "searching" && <p className="status">Searching…</p>}
+      <label className="setting">
+        <input
+          type="checkbox"
+          checked={showAdult ?? false}
+          disabled={showAdult === undefined}
+          onChange={(e) => changeShowAdult(e.target.checked)}
+        />
+        Show Suggestive, Erotica and Pornographic Titles
+      </label>
+      {state.kind === "searching" && !progress && <p className="status">Searching…</p>}
       {state.kind === "failed" && (
         <p role="alert" className="error">
           {state.message}
         </p>
       )}
-      {state.kind === "done" &&
-        (state.listings.length === 0 ? (
-          <p className="status">Nothing found.</p>
-        ) : (
-          <ul className="results" aria-label="Results">
-            {state.listings.map((listing) => (
-              <ResultCard key={`${listing.sourceId}/${listing.id}`} listing={listing} />
-            ))}
-          </ul>
-        ))}
+      {progress && (
+        <>
+          <SourceStates sources={progress.sources} />
+          {progress.titles.length === 0 ? (
+            progress.done && <p className="status">Nothing found.</p>
+          ) : (
+            <ul className="results" aria-label="Results">
+              {progress.titles.map((title) => (
+                <ResultCard key={title.id} title={title} sourceNames={sourceNames} />
+              ))}
+            </ul>
+          )}
+        </>
+      )}
     </section>
   );
 }
 
-function ResultCard({ listing }: { listing: Listing }) {
+function SourceStates({ sources }: { sources: { source: Source; state: SourceSearchState }[] }) {
+  if (sources.length === 0) return null;
+  return (
+    <ul role="status" className="source-states" aria-label="Sources">
+      {sources.map(({ source, state }) => (
+        <li key={source.id} className={`source-state source-state-${state}`}>
+          {source.name}: {STATE_LABELS[state]}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function ResultCard({ title, sourceNames }: { title: Title; sourceNames: Map<string, string> }) {
   return (
     <li className="result">
-      {listing.coverUrl ? (
-        <img className="cover" src={listing.coverUrl} alt={`Cover of ${listing.title}`} loading="lazy" />
+      {title.coverUrl ? (
+        <img className="cover" src={title.coverUrl} alt={`Cover of ${title.title}`} loading="lazy" />
       ) : (
         <div className="cover cover-missing" aria-hidden="true" />
       )}
       <div className="result-text">
         <h2 className="title-name">
-          <a href={titleHref([listingRef(listing)])} onClick={followLink}>
-            {listing.title}
+          <a href={titleHref(title.id)} onClick={followLink}>
+            {title.title}
           </a>
         </h2>
         <p className="meta">
-          <span className="media-type">{listing.mediaType}</span>
-          {listing.authors.length > 0 && <span> · {listing.authors.join(", ")}</span>}
+          <span className="media-type">{title.mediaType}</span>
+          {title.authors.length > 0 && <span> · {title.authors.join(", ")}</span>}
+        </p>
+        {title.latestChapter && <p className="meta">Latest: {chapterLabel(title.latestChapter)}</p>}
+        <p className="meta sources">
+          {title.listings.map((l) => sourceNames.get(l.sourceId) ?? l.sourceId).join(" · ")}
         </p>
       </div>
     </li>
   );
+}
+
+function chapterLabel(latest: LatestChapter): string {
+  return latest.number === undefined ? "a new Chapter" : `Chapter ${latest.number}`;
 }

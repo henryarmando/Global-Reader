@@ -2,6 +2,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import type { Release } from "@global-reader/domain";
 import { createStandInConnector, type StandInCatalogue } from "../src/connectors/stand-in";
+import { titleIdFor } from "../src/search/title-id";
 import { startTestServer, type TestServer } from "./support/test-server";
 
 let server: TestServer | undefined;
@@ -31,6 +32,12 @@ function manga(id: string, overrides: Partial<Listing> = {}): Listing {
     status: "Ongoing",
     ...overrides,
   };
+}
+
+/** The API path of the Title made of these Listings, each "<sourceId>:<listingId>". */
+function titlePath(...listings: string[]): string {
+  const id = titleIdFor(listings.map((l) => ({ sourceId: l.split(":")[0]!, id: l.split(":")[1]! })));
+  return `/api/titles/${encodeURIComponent(id)}`;
 }
 
 let releaseCount = 0;
@@ -72,9 +79,9 @@ interface ChapterListResponse {
   sources: { id: string; name: string }[];
 }
 
-async function chapterList(query: string, listings = "listing=a:hl"): Promise<ChapterListResponse> {
+async function chapterList(query: string, listings = ["a:hl"]): Promise<ChapterListResponse> {
   const token = await server!.logIn();
-  const res = await server!.fetch(`/api/title/chapters?${listings}${query ? `&${query}` : ""}`, { token });
+  const res = await server!.fetch(`${titlePath(...listings)}/chapters?${query}`, { token });
   expect(res.status).toBe(200);
   return (await res.json()) as ChapterListResponse;
 }
@@ -105,7 +112,7 @@ describe("Title page", () => {
     });
     const token = await server.logIn();
 
-    const res = await server.fetch("/api/title?listing=a:hl&listing=b:hl-b", { token });
+    const res = await server.fetch(titlePath("a:hl", "b:hl-b"), { token });
 
     expect(res.status).toBe(200);
     const title = (await res.json()) as { coverUrl?: string };
@@ -128,9 +135,10 @@ describe("Title page", () => {
   it("answers 404 for a Listing no Source knows", async () => {
     server = await startTestServer({ connectors: [source("a", [manga("hl")])] });
     const token = await server.logIn();
-    expect((await server.fetch("/api/title?listing=a:nope", { token })).status).toBe(404);
-    expect((await server.fetch("/api/title?listing=zz:hl", { token })).status).toBe(404);
-    expect((await server.fetch("/api/title/chapters?listing=a:nope", { token })).status).toBe(404);
+    expect((await server.fetch(titlePath("a:nope"), { token })).status).toBe(404);
+    expect((await server.fetch(titlePath("zz:hl"), { token })).status).toBe(404);
+    expect((await server.fetch(`${titlePath("a:nope")}/chapters`, { token })).status).toBe(404);
+    expect((await server.fetch("/api/titles/not-a-title-id", { token })).status).toBe(404);
   });
 });
 
@@ -164,7 +172,7 @@ describe("Chapter List", () => {
       ],
     });
     const token = await server.logIn();
-    const set = await server.fetch("/api/title/preferred-group?listing=a:hl", {
+    const set = await server.fetch(`${titlePath("a:hl")}/preferred-group`, {
       method: "PUT",
       token,
       json: { scanlationGroupId: "old" },
@@ -281,7 +289,7 @@ describe("Chapter List", () => {
         source("b", [manga("hl-b")], [rel(1, "y", 2, { listingId: "hl-b" })]),
       ],
     });
-    const list = await chapterList("", "listing=a:hl&listing=b:hl-b");
+    const list = await chapterList("", ["a:hl", "b:hl-b"]);
     expect(list.entries).toHaveLength(1);
     const row = list.entries[0] as Row;
     expect(row.chosen).toMatchObject({ sourceId: "b", scanlationGroup: { id: "y", name: "Group y" }, language: "en" });
@@ -299,7 +307,7 @@ describe("Chapter List", () => {
         source("b", [manga("hl-b")], [rel(11, "y", 2, { listingId: "hl-b" }), rel(13, "y", 11, { listingId: "hl-b", title: "The Storm" })]),
       ],
     });
-    const list = await chapterList("", "listing=a:hl&listing=b:hl-b");
+    const list = await chapterList("", ["a:hl", "b:hl-b"]);
     expect(summary(list)).toEqual(["11 y", "12 x", "13 y"]);
   });
 
@@ -316,7 +324,7 @@ describe("Chapter List", () => {
     });
     expect(summary(await chapterList(""))).toEqual(["1 y", "2 y"]);
     const token = await server.logIn();
-    await server.fetch("/api/title/preferred-group?listing=a:hl", { method: "PUT", token, json: { scanlationGroupId: "x" } });
+    await server.fetch(`${titlePath("a:hl")}/preferred-group`, { method: "PUT", token, json: { scanlationGroupId: "x" } });
     expect(summary(await chapterList(""))).toEqual(["1 x", "2 x"]);
   });
 });
