@@ -8,12 +8,13 @@
 import {
   CONTENT_RATINGS,
   GENRES,
+  isExternal,
   MEDIA_TYPES,
   type ContentRating,
   type MediaType,
 } from "@global-reader/domain";
 import { describe, expect, it } from "vitest";
-import { ListingNotFoundError, type Connector } from "../../src/index";
+import { ExternalReleaseError, ListingNotFoundError, type Connector } from "../../src/index";
 
 export interface ContractFixtures {
   /** A Connector that answers only from saved responses. */
@@ -118,8 +119,10 @@ export function describeConnectorContract(name: string, fixtures: ContractFixtur
     it("gives the content of a Release as image pages or a text document", async () => {
       const c = fixtures.connector();
       const { listingId, language } = fixtures.releases;
-      const [release] = await c.getReleases(listingId, { languages: [language] });
-      const content = await c.getReleaseContent(release!.id);
+      // A Source that only links out to an official platform has no content to give.
+      const release = (await c.getReleases(listingId, { languages: [language] })).find((r) => !isExternal(r));
+      if (!release) return;
+      const content = await c.getReleaseContent(release.id);
       if (content.kind === "image") {
         expect(content.pages.length).toBeGreaterThan(0);
         for (const page of content.pages) expect(page.url).not.toBe("");
@@ -128,6 +131,24 @@ export function describeConnectorContract(name: string, fixtures: ContractFixtur
         expect(["epub", "pdf", "text"]).toContain(content.format);
         expect(content.url).not.toBe("");
       }
+    });
+
+    it("credits an External Release's official platform, links to it over https, and gives no content for it", async () => {
+      const c = fixtures.connector();
+      const { listingId, language } = fixtures.releases;
+      const external = (await c.getReleases(listingId, { languages: [language] })).filter(isExternal);
+      for (const release of external) {
+        expect(release.external.platform).not.toBe("");
+        expect(new URL(release.external.url).protocol).toBe("https:");
+      }
+      const [first] = external;
+      if (!first) return;
+      const error = await c.getReleaseContent(first.id).then(
+        () => undefined,
+        (e: unknown) => e,
+      );
+      expect(error).toBeInstanceOf(ExternalReleaseError);
+      expect((error as ExternalReleaseError).external).toEqual(first.external);
     });
   });
 }

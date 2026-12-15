@@ -5,7 +5,7 @@
 
 // ---- Works and where they come from ----
 
-export const MEDIA_TYPES = ["Book", "Light Novel", "Manga", "Manhwa", "Manhua"] as const;
+export const MEDIA_TYPES = ["Book", "Light Novel", "Manga", "Manhwa", "Manhua", "Comic"] as const;
 /** The kind of a Title. */
 export type MediaType = (typeof MEDIA_TYPES)[number];
 
@@ -191,6 +191,24 @@ export interface Release {
   scanlationGroup?: ScanlationGroup;
   /** ISO 8601 date-time. */
   publishedAt: string;
+  /**
+   * Set on an External Release: it is read only on this official platform, so
+   * it has no content here, can't be downloaded, and opens the platform's page.
+   */
+  external?: ExternalLink;
+}
+
+/** Where an External Release is read: an official platform's page for the Chapter. */
+export interface ExternalLink {
+  /** The platform's name, credited wherever the Release is shown, e.g. "MANGA Plus". */
+  platform: string;
+  /** The Chapter's page on the platform (https). */
+  url: string;
+}
+
+/** Whether a Release is an External Release, read only on an official platform. */
+export function isExternal(release: Pick<Release, "external">): release is Release & { external: ExternalLink } {
+  return release.external !== undefined;
 }
 
 /** Content of an Image Chapter: ordered page images. */

@@ -1,0 +1,36 @@
+{
+ "result": "ok",
+ "response": "entity",
+ "data": {
+  "id": "6f2b5712-2461-48fd-a519-c2c9cb93f0b1",
+  "type": "chapter",
+  "attributes": {
+   "volume": "1",
+   "chapter": "1",
+   "title": null,
+   "translatedLanguage": "en",
+   "externalUrl": "https://viz.com/shonenjump/-/chapter/17489",
+   "isUnavailable": false,
+   "publishAt": "2024-05-01T15:29:06+00:00",
+   "readableAt": "2024-05-01T15:29:06+00:00",
+   "createdAt": "2024-05-01T15:29:06+00:00",
+   "updatedAt": "2024-05-01T15:29:06+00:00",
+   "version": 2,
+   "pages": 0
+  },
+  "relationships": [
+   {
+    "id": "a38fc704-90ab-452f-9336-59d84997a9ce",
+    "type": "scanlation_group"
+   },
+   {
+    "id": "a77742b1-befd-49a4-bff5-1ad4e6b0ef7b",
+    "type": "manga"
+   },
+   {
+    "id": "74d95af1-7492-4fca-bc44-10c9142703e8",
+    "type": "user"
+   }
+  ]
+ }
+}

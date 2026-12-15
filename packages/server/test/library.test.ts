@@ -125,7 +125,7 @@ describe("Library", () => {
     expect((await server.fetch("/api/library/not-a-title-id", { method: "PUT", token, json: {} })).status).toBe(404);
     expect((await add(token, "m", "Abandoned")).status).toBe(400);
     expect((await server.fetch("/api/library?status=Abandoned", { token })).status).toBe(400);
-    expect((await server.fetch("/api/library?mediaType=Comic", { token })).status).toBe(400);
+    expect((await server.fetch("/api/library?mediaType=Graphic%20Novel", { token })).status).toBe(400);
     expect((await server.fetch("/api/library")).status).toBe(401);
     expect((await server.fetch(await entryPath("m"), { method: "PUT", json: {} })).status).toBe(401);
     expect(await library(token)).toEqual([]);
