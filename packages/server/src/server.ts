@@ -18,6 +18,7 @@ import { FileUrls } from "./file-urls";
 import { releaseContentRoute, sourceFileRoutes } from "./source-files";
 import { InvalidPreferenceError, PreferenceStore } from "./preferences";
 import { searchAllSources, type SearchTiming } from "./search/aggregator";
+import { registerLibraryRoutes } from "./library";
 import { registerTitleRoutes } from "./title-page";
 
 export interface ServerOptions {
@@ -111,6 +112,7 @@ export async function createServer(options: ServerOptions): Promise<FastifyInsta
         });
 
         await registerTitleRoutes(protectedApi, { registry, db, preferences, fileUrls });
+        await registerLibraryRoutes(protectedApi, { registry, db, fileUrls });
       });
 
       api.setNotFoundHandler((_req, reply) => reply.code(404).send({ error: "Not found" }));

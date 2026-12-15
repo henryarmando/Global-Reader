@@ -18,7 +18,7 @@ export class TitleNotFoundError extends Error {
 }
 
 /** The Listings a Title id names; a malformed id is a Title no Source knows. */
-function refsOf(titleId: string): ListingRef[] {
+export function refsOf(titleId: string): ListingRef[] {
   try {
     return listingRefsOf(titleId);
   } catch {
@@ -216,7 +216,7 @@ export async function registerTitleRoutes(
   );
 }
 
-async function answer<T>(reply: FastifyReply, work: () => Promise<T>) {
+export async function answer<T>(reply: FastifyReply, work: () => Promise<T>) {
   try {
     return await work();
   } catch (e) {

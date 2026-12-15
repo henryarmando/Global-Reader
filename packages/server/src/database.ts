@@ -32,6 +32,12 @@ const MIGRATIONS: string[] = [
      chapter_key TEXT NOT NULL,
      PRIMARY KEY (source_id, listing_id, chapter_key)
    )`,
+  `CREATE TABLE library (
+     title_id TEXT PRIMARY KEY,
+     status TEXT NOT NULL,
+     added_at TEXT NOT NULL,
+     title TEXT NOT NULL
+   )`,
 ];
 
 /** Opens (creating if needed) the server's SQLite database in `dataDir`. */
