@@ -42,6 +42,13 @@
       "source": "mattpocock/skills",
       "sourceType": "github"
     },
+    "grilling": {
+      "commit": "665a2d04a818b88e57e5f535f958794134857c25",
+      "computedHash": "d5a97de4772ce8bd340be2870235fe94a0c97ec19cfb33f1d9459d59a9dbbd40",
+      "skillPath": "skills/productivity/grilling/SKILL.md",
+      "source": "mattpocock/skills",
+      "sourceType": "github"
+    },
     "implement": {
       "commit": "665a2d04a818b88e57e5f535f958794134857c25",
       "computedHash": "317f803d6c930c75f90f332c17fa841f6484b1b4e7b533c3a18bb04e4ce488bc",
