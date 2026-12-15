@@ -9,6 +9,8 @@ try {
       Show-Message "Global Reader isn't set up yet. Run setup.cmd in $PSScriptRoot first."
       exit 1
     }
+    # Only while the server is stopped, so a running server is never swapped out underneath you.
+    [void](Update-FromGitHub)
     $node = Get-Command node -ErrorAction SilentlyContinue
     if (-not $node) {
       Update-PathFromRegistry
