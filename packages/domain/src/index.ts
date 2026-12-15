@@ -320,6 +320,8 @@ export interface Preferences {
   spreadInLandscape: boolean;
   /** Page order chosen for a Title, by Title id; Titles not listed follow their Media Type. */
   readingDirections: Record<string, ReadingDirection>;
+  /** Going on past a Chapter's last page in the image reader opens the next Chapter. On by default. */
+  carryOnToNextChapter: boolean;
   /** How Text Chapters are shown. */
   textReader: TextReaderSettings;
   /** Swift Reading's pace and mode. */
@@ -338,6 +340,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   pageFit: "height",
   spreadInLandscape: true,
   readingDirections: {},
+  carryOnToNextChapter: true,
   textReader: DEFAULT_TEXT_READER_SETTINGS,
   swiftReading: DEFAULT_SWIFT_READING_SETTINGS,
   autoDownloadNext: 0,
@@ -405,6 +408,6 @@ export interface ReadingPosition {
   /** ISO 8601 date-time of the reading that set it, as the reading device saw it. */
   updatedAt: string;
 }
-export { buildChapterList, chapterKey, rowOf, type ChapterListOptions } from "./chapter-list";
+export { buildChapterList, chapterKey, nextChapter, rowOf, type ChapterListOptions } from "./chapter-list";
 export { pageToResume } from "./resume";
 export { formatTextLocator, parseTextLocator, type TextLocator } from "./text-locator";

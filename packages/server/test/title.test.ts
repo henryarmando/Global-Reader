@@ -425,3 +425,82 @@ describe("Chapter List", () => {
     expect(summary(await chapterList(""))).toEqual(["1 x", "2 x"]);
   });
 });
+
+describe("asking Sources for a Title's Releases", () => {
+  /** Source "a" with listing "hl", counting its Release requests; `fail` makes the next ones throw. */
+  function counted(releases: RawRelease[]) {
+    const a = source("a", [manga("hl")], releases);
+    const calls = { count: 0, fail: false };
+    const connector = {
+      ...a,
+      getReleases: (id: string, options?: { languages?: string[] }, signal?: AbortSignal) => {
+        calls.count++;
+        // Answers a little later, as a Source over the network does.
+        const answer = new Promise((resolve) => setTimeout(resolve, 20));
+        return answer.then(() => (calls.fail ? Promise.reject(new Error("MangaDex took too long")) : a.getReleases(id, options, signal)));
+      },
+    };
+    return { connector, calls };
+  }
+
+  it("asks once while I change languages, Scanlation Group and sort", async () => {
+    const { connector, calls } = counted([rel(1, "x", 1), rel(2, "y", 2), rel(2, "x", 3, { language: "es" })]);
+    server = await startTestServer({ connectors: [connector] });
+
+    expect(summary(await chapterList("language=en"))).toEqual(["1 x", "2 y"]);
+    expect(summary(await chapterList("language=en&scanlationGroup=x"))).toEqual(["1 x"]);
+    expect(summary(await chapterList("language=es&sort=newest"))).toEqual(["2 x"]);
+    expect(calls.count).toBe(1);
+  });
+
+  /** A clock the test moves by hand. */
+  function handClock() {
+    let now = Date.UTC(2025, 0, 1);
+    return { now: () => now, sleep: async () => {}, pass: (ms: number) => (now += ms) };
+  }
+
+  it("asks again after a few minutes, so new Chapters show up", async () => {
+    const releases = [rel(1, "x", 1)];
+    const { connector, calls } = counted(releases);
+    const clock = handClock();
+    server = await startTestServer({ connectors: [connector], clock });
+    expect(summary(await chapterList("language=en"))).toEqual(["1 x"]);
+
+    releases.push(rel(2, "x", 2));
+    clock.pass(60_000);
+    expect(summary(await chapterList("language=en"))).toEqual(["1 x"]);
+    clock.pass(10 * 60_000);
+    expect(summary(await chapterList("language=en"))).toEqual(["1 x", "2 x"]);
+    expect(calls.count).toBe(2);
+  });
+
+  it("keeps the Chapter List it has, filters and all, when asking again fails", async () => {
+    const { connector, calls } = counted([rel(1, "x", 1), rel(2, "y", 2), rel(3, "x", 3, { language: "es" })]);
+    const clock = handClock();
+    server = await startTestServer({ connectors: [connector], clock });
+    await chapterList("language=en");
+
+    calls.fail = true;
+    clock.pass(10 * 60_000);
+    const list = await chapterList("language=en&scanlationGroup=x");
+    expect(summary(list)).toEqual(["1 x"]);
+    expect(list).toMatchObject({
+      unavailableSources: [],
+      languages: ["en", "es"],
+      scanlationGroups: [{ id: "x" }, { id: "y" }],
+    });
+    expect(calls.count).toBe(2);
+  });
+
+  it("asks a Source once for requests that arrive together", async () => {
+    const { connector, calls } = counted([rel(1, "x", 1)]);
+    server = await startTestServer({ connectors: [connector] });
+    const path = await titlePath();
+    const token = await server.logIn();
+    const answers = await Promise.all(
+      ["language=en", "language=en&sort=newest", "language=en&scanlationGroup=x"].map((q) => server!.fetch(`${path}/chapters?${q}`, { token })),
+    );
+    expect(answers.map((a) => a.status)).toEqual([200, 200, 200]);
+    expect(calls.count).toBe(1);
+  });
+});

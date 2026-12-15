@@ -194,6 +194,18 @@
       "description": "A made-up book with two editions on one Source.",
       "genres": ["Adventure"],
       "status": "Completed"
+    },
+    {
+      "id": "many-rivers",
+      "title": "Many Rivers",
+      "alternateTitles": [],
+      "mediaType": "Manga",
+      "authors": ["Suki Arai"],
+      "coverColour": "#3e5a6b",
+      "contentRating": "Safe",
+      "description": "A made-up Manga released in many languages by several groups, for the Chapter List filters.",
+      "genres": ["Slice of Life"],
+      "status": "Ongoing"
     }
   ],
   "releases": [
@@ -229,7 +241,29 @@
     { "id": "pilot-1-en", "listingId": "pilot-notebook", "chapter": { "number": 1, "title": "Soundings" }, "language": "en", "publishedAt": "1934-04-01T00:00:00Z" },
     { "id": "pilot-2-en", "listingId": "pilot-notebook", "chapter": { "number": 2, "title": "Old Charts" }, "language": "en", "publishedAt": "1934-10-01T00:00:00Z" },
     { "id": "salt-road-1-en", "listingId": "salt-road", "chapter": { "number": 1 }, "language": "en", "publishedAt": "1902-05-01T00:00:00Z" },
-    { "id": "salt-road-illustrated-1-en", "listingId": "salt-road-illustrated", "chapter": { "number": 1 }, "language": "en", "publishedAt": "1911-05-01T00:00:00Z" }
+    { "id": "salt-road-illustrated-1-en", "listingId": "salt-road-illustrated", "chapter": { "number": 1 }, "language": "en", "publishedAt": "1911-05-01T00:00:00Z" },
+    { "id": "rivers-1-en-g-ferry", "listingId": "many-rivers", "chapter": { "number": 1, "volume": 1 }, "language": "en", "scanlationGroup": { "id": "g-ferry", "name": "Ferry Scans" }, "publishedAt": "2024-03-01T00:00:00Z" },
+    { "id": "rivers-2-en-g-ferry", "listingId": "many-rivers", "chapter": { "number": 2, "volume": 1 }, "language": "en", "scanlationGroup": { "id": "g-ferry", "name": "Ferry Scans" }, "publishedAt": "2024-03-02T00:00:00Z" },
+    { "id": "rivers-3-en-g-ferry", "listingId": "many-rivers", "chapter": { "number": 3, "volume": 1 }, "language": "en", "scanlationGroup": { "id": "g-ferry", "name": "Ferry Scans" }, "publishedAt": "2024-03-03T00:00:00Z" },
+    { "id": "rivers-1-en-g-reed", "listingId": "many-rivers", "chapter": { "number": 1, "volume": 1 }, "language": "en", "scanlationGroup": { "id": "g-reed", "name": "Reed Group" }, "publishedAt": "2024-03-11T00:00:00Z" },
+    { "id": "rivers-2-en-g-reed", "listingId": "many-rivers", "chapter": { "number": 2, "volume": 1 }, "language": "en", "scanlationGroup": { "id": "g-reed", "name": "Reed Group" }, "publishedAt": "2024-03-12T00:00:00Z" },
+    { "id": "rivers-4-en-g-reed", "listingId": "many-rivers", "chapter": { "number": 4, "volume": 1 }, "language": "en", "scanlationGroup": { "id": "g-reed", "name": "Reed Group" }, "publishedAt": "2024-03-14T00:00:00Z" },
+    { "id": "rivers-1-ar-g-world", "listingId": "many-rivers", "chapter": { "number": 1, "volume": 1 }, "language": "ar", "scanlationGroup": { "id": "g-world", "name": "World Ink" }, "publishedAt": "2024-04-01T00:00:00Z" },
+    { "id": "rivers-1-bg-g-world", "listingId": "many-rivers", "chapter": { "number": 1, "volume": 1 }, "language": "bg", "scanlationGroup": { "id": "g-world", "name": "World Ink" }, "publishedAt": "2024-04-02T00:00:00Z" },
+    { "id": "rivers-1-cs-g-world", "listingId": "many-rivers", "chapter": { "number": 1, "volume": 1 }, "language": "cs", "scanlationGroup": { "id": "g-world", "name": "World Ink" }, "publishedAt": "2024-04-03T00:00:00Z" },
+    { "id": "rivers-1-de-g-world", "listingId": "many-rivers", "chapter": { "number": 1, "volume": 1 }, "language": "de", "scanlationGroup": { "id": "g-world", "name": "World Ink" }, "publishedAt": "2024-04-04T00:00:00Z" },
+    { "id": "rivers-1-el-g-world", "listingId": "many-rivers", "chapter": { "number": 1, "volume": 1 }, "language": "el", "scanlationGroup": { "id": "g-world", "name": "World Ink" }, "publishedAt": "2024-04-05T00:00:00Z" },
+    { "id": "rivers-1-es-g-world", "listingId": "many-rivers", "chapter": { "number": 1, "volume": 1 }, "language": "es", "scanlationGroup": { "id": "g-world", "name": "World Ink" }, "publishedAt": "2024-04-06T00:00:00Z" },
+    { "id": "rivers-1-es-la-g-world", "listingId": "many-rivers", "chapter": { "number": 1, "volume": 1 }, "language": "es-la", "scanlationGroup": { "id": "g-world", "name": "World Ink" }, "publishedAt": "2024-04-07T00:00:00Z" },
+    { "id": "rivers-1-fr-g-world", "listingId": "many-rivers", "chapter": { "number": 1, "volume": 1 }, "language": "fr", "scanlationGroup": { "id": "g-world", "name": "World Ink" }, "publishedAt": "2024-04-08T00:00:00Z" },
+    { "id": "rivers-1-id-g-world", "listingId": "many-rivers", "chapter": { "number": 1, "volume": 1 }, "language": "id", "scanlationGroup": { "id": "g-world", "name": "World Ink" }, "publishedAt": "2024-04-09T00:00:00Z" },
+    { "id": "rivers-1-it-g-world", "listingId": "many-rivers", "chapter": { "number": 1, "volume": 1 }, "language": "it", "scanlationGroup": { "id": "g-world", "name": "World Ink" }, "publishedAt": "2024-04-10T00:00:00Z" },
+    { "id": "rivers-1-pl-g-world", "listingId": "many-rivers", "chapter": { "number": 1, "volume": 1 }, "language": "pl", "scanlationGroup": { "id": "g-world", "name": "World Ink" }, "publishedAt": "2024-04-11T00:00:00Z" },
+    { "id": "rivers-1-pt-br-g-world", "listingId": "many-rivers", "chapter": { "number": 1, "volume": 1 }, "language": "pt-br", "scanlationGroup": { "id": "g-world", "name": "World Ink" }, "publishedAt": "2024-04-12T00:00:00Z" },
+    { "id": "rivers-1-ru-g-world", "listingId": "many-rivers", "chapter": { "number": 1, "volume": 1 }, "language": "ru", "scanlationGroup": { "id": "g-world", "name": "World Ink" }, "publishedAt": "2024-04-13T00:00:00Z" },
+    { "id": "rivers-1-sv-g-world", "listingId": "many-rivers", "chapter": { "number": 1, "volume": 1 }, "language": "sv", "scanlationGroup": { "id": "g-world", "name": "World Ink" }, "publishedAt": "2024-04-14T00:00:00Z" },
+    { "id": "rivers-1-vi-g-world", "listingId": "many-rivers", "chapter": { "number": 1, "volume": 1 }, "language": "vi", "scanlationGroup": { "id": "g-world", "name": "World Ink" }, "publishedAt": "2024-04-15T00:00:00Z" },
+    { "id": "rivers-1-zh-hk-g-world", "listingId": "many-rivers", "chapter": { "number": 1, "volume": 1 }, "language": "zh-hk", "scanlationGroup": { "id": "g-world", "name": "World Ink" }, "publishedAt": "2024-04-16T00:00:00Z" }
   ],
   "contents": {
     "magus-1-en": { "kind": "image", "pages": [{ "url": "stand-in:magus-1-en/1" }, { "url": "stand-in:magus-1-en/2" }] },

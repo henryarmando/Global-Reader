@@ -47,9 +47,9 @@ test("opening a search result shows the Title page and its Chapter List", async 
 
 test("filters by language and picks another Release, which makes its group preferred", async ({ page }) => {
   await openMagusManga(page);
-  const spanish = page.getByRole("checkbox", { name: "es" });
-
-  await spanish.check();
+  await page.getByRole("button", { name: "Add language" }).click();
+  await page.getByRole("checkbox", { name: "Spanish", exact: true }).check();
+  await page.keyboard.press("Escape");
   const first = chapterRows(page).first();
   await expect(first).toContainText("Lumbre");
   // Chapter 2 is only in Hearth Scans, so the chosen group changes there.
@@ -67,7 +67,7 @@ test("filters by language and picks another Release, which makes its group prefe
 
   // My languages are synced: a reload keeps Spanish selected.
   await page.reload();
-  await expect(page.getByRole("checkbox", { name: "es" })).toBeChecked();
+  await expect(page.getByRole("group", { name: "My languages" }).getByText("Spanish", { exact: true })).toBeVisible();
 });
 
 test("names each Source once, even when a Title has two Listings on it", async ({ page }) => {
@@ -85,4 +85,82 @@ test("names each Source once, even when a Title has two Listings on it", async (
   await result.getByRole("link", { name: "The Salt Road" }).click();
   const facts = page.getByRole("region", { name: "About this Title" });
   await expect(facts.getByText("Stand-in Library", { exact: true })).toBeVisible();
+});
+
+// Stand-in Manga "Many Rivers": Chapters 1-4 in English by Ferry Scans and Reed Group,
+// Chapter 1 in sixteen more languages by World Ink. Reserved for these filter tests.
+async function openManyRivers(page: Page) {
+  await page.goto("/");
+  await page.getByLabel("Passphrase").fill(E2E_PASSPHRASE);
+  await page.getByRole("button", { name: "Unlock" }).click();
+  await page.getByRole("searchbox", { name: "Search" }).fill("many rivers");
+  await page.getByRole("button", { name: "Search" }).click();
+  await page.getByRole("list", { name: "Titles found" }).getByRole("link", { name: "Many Rivers" }).click();
+  await expect(page.getByRole("heading", { level: 2, name: "Many Rivers" })).toBeVisible();
+}
+
+for (const { device, width, height } of [
+  { device: "desktop", width: 1280, height: 800 },
+  { device: "phone", width: 375, height: 740 },
+]) {
+  test(`keeps the language filter compact on a ${device}, naming languages in words`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await openManyRivers(page);
+    const languages = page.getByRole("group", { name: "My languages" });
+    await expect(languages.getByText("English", { exact: true })).toBeVisible();
+    // Only my languages show until I ask for the others.
+    await expect(page.getByRole("checkbox", { name: "Swedish" })).toBeHidden();
+
+    await languages.getByRole("button", { name: "Add language" }).click();
+    await page.getByRole("checkbox", { name: "Latin American Spanish" }).check();
+    await expect(page.getByRole("checkbox", { name: "Bulgarian" })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("checkbox", { name: "Bulgarian" })).toBeHidden();
+
+    await expect(languages.getByText("Latin American Spanish", { exact: true })).toBeVisible();
+    await expect(chapterRows(page).first()).toContainText("World Ink");
+    // Nothing runs off the side of the page.
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+
+    await languages.getByRole("button", { name: "Remove Latin American Spanish" }).click();
+    await expect(languages.getByText("Latin American Spanish", { exact: true })).toHaveCount(0);
+    await expect(chapterRows(page).first()).not.toContainText("World Ink");
+  });
+}
+
+test("choosing a Scanlation Group shows that group's Chapters and keeps every filter option", async ({ page }) => {
+  await openManyRivers(page);
+  const group = page.getByRole("combobox", { name: "Scanlation Group" });
+
+  await group.selectOption({ label: "Reed Group" });
+  await expect(chapterRows(page)).toHaveCount(3);
+  await expect(chapterRows(page).nth(2)).toContainText("Chapter 4");
+  for (const row of await chapterRows(page).all()) await expect(row).toContainText("Reed Group");
+  await expect(group).toHaveValue("g-reed");
+  await expect(group.getByRole("option")).toHaveText(["All groups", "Ferry Scans", "Reed Group", "World Ink"]);
+  await expect(page.getByText("didn't answer")).toHaveCount(0);
+
+  await group.selectOption({ label: "Ferry Scans" });
+  await expect(chapterRows(page)).toHaveCount(3);
+  await expect(chapterRows(page).nth(2)).toContainText("Chapter 3");
+  await expect(group).toHaveValue("g-ferry");
+});
+
+test("a Chapter List that fails to refresh keeps the list and filter options it had", async ({ page }) => {
+  await openManyRivers(page);
+  const group = page.getByRole("combobox", { name: "Scanlation Group" });
+  await expect(chapterRows(page)).toHaveCount(4);
+
+  await page.route("**/chapters?**", (route) => route.fulfill({ status: 502, json: { error: "No Source of this Title answered; try again later" } }));
+  await group.selectOption({ label: "Reed Group" });
+  await expect(page.getByRole("alert")).toContainText("couldn't be updated");
+  await expect(chapterRows(page)).toHaveCount(4);
+  await expect(group).toHaveValue("g-reed");
+  await expect(group.getByRole("option")).toHaveText(["All groups", "Ferry Scans", "Reed Group", "World Ink"]);
+  await expect(page.getByRole("group", { name: "My languages" }).getByText("English", { exact: true })).toBeVisible();
+
+  await page.unroute("**/chapters?**");
+  await group.selectOption({ label: "Ferry Scans" });
+  await expect(chapterRows(page)).toHaveCount(3);
+  await expect(page.getByRole("alert")).toHaveCount(0);
 });

@@ -2,6 +2,7 @@
 // its kind: the image reader (ImageReader.tsx), the text reader (TextReader.tsx)
 // or, for PDFs, the PDF reader (PdfReader.tsx), which shows fixed pages.
 import type {
+  Chapter,
   ChapterListRow,
   ImageChapterContent,
   ReadingPosition,
@@ -12,15 +13,15 @@ import type {
   TitleDetails,
   ReleaseRef,
 } from "@global-reader/domain";
-import { pageToResume, rowOf, sameRelease } from "@global-reader/domain";
-import { useEffect, useState } from "react";
-import { getChapterList, getReadingPosition, getReleaseContent, getTitle, keptPosition, UnauthorizedError } from "./api";
+import { nextChapter, pageToResume, rowOf, sameRelease } from "@global-reader/domain";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { getChapterList, type ChapterListAnswer, getReadingPosition, getReleaseContent, getTitle, keptPosition, UnauthorizedError } from "./api";
 import { autoDownloadAfter, openDownload, type OpenedDownload } from "./downloads/downloads";
 import { ImageReader } from "./ImageReader";
 import { PdfReader } from "./PdfReader";
 import { followLink, readerHref, titleHref } from "./router";
 import { TextReader } from "./TextReader";
-import { chapterName, Credit } from "./chapter-display";
+import { chapterName, Credit, NextChapter } from "./chapter-display";
 
 interface Loaded {
   title: TitleDetails;
@@ -30,7 +31,11 @@ interface Loaded {
   /** Every Chapter List row, oldest first. */
   rows: ChapterListRow[];
   release?: Release;
+  /** The Chapter this Release is of, when known without the Chapter List. */
+  chapter?: Chapter;
   next?: ChapterListRow;
+  /** No next Chapter was found, but a Source didn't answer, so this may not be the last one. */
+  nextUnsure: boolean;
   sources: Map<string, Source>;
   startPage: number;
   /** A Text Chapter's document, for the text reader. */
@@ -58,6 +63,22 @@ function keptPositionIn(titleId: Title["id"], row: ChapterListRow): ReadingPosit
   return release ? { ...kept, chapter: row.chapter } : null;
 }
 
+/** How long to wait before asking again for a Chapter List that came back without some Source. */
+const CHAPTER_LIST_RETRIES_MS = [500, 1500];
+
+/** Where the open Release sits in a Chapter List, and the Chapter after it. */
+function place(list: ChapterListAnswer, release: ReleaseRef, chapter: Chapter | undefined) {
+  const rows = list.chapters.filter((e): e is ChapterListRow => e.kind === "chapter");
+  const at = rowOf(rows, release);
+  const row = at >= 0 ? rows[at] : undefined;
+  const next = nextChapter(rows, { release, chapter: row?.chapter ?? chapter });
+  // A Source that didn't answer may hold this Release, or Chapters after it.
+  const nextUnsure = !next && list.unavailableSources.length > 0;
+  return { rows, row, next, nextUnsure };
+}
+
+const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
+
 async function load(titleId: Title["id"], release: ReleaseRef): Promise<Loaded | string> {
   // A downloaded Release is read from this device's storage, so it opens with no connection.
   const download = await openDownload(release);
@@ -80,16 +101,20 @@ async function load(titleId: Title["id"], release: ReleaseRef): Promise<Loaded |
     throw e;
   });
   if (content.kind === "image" && content.pages.length === 0) return "This Chapter has no pages.";
-  const rows = list.chapters.filter((e): e is ChapterListRow => e.kind === "chapter");
-  const at = rowOf(rows, release);
-  const row = at >= 0 ? rows[at] : undefined;
+  // The Chapter this Release is of, for placing it when the Chapter List doesn't show it.
+  const known = position && sameRelease({ sourceId: position.sourceId, id: position.releaseId }, release)
+    ? position.chapter
+    : kept?.row.chapter;
+  const { rows, row, next, nextUnsure } = place(list, release, known);
   return {
     title,
     pages: content.kind === "image" ? content.pages : [],
     row,
     rows,
     release: row && [row.chosen, ...row.alternatives].find((x) => sameRelease(x, release)),
-    next: at >= 0 ? rows[at + 1] : undefined,
+    chapter: known,
+    next,
+    nextUnsure,
     sources: new Map(list.sources.map((s) => [s.id, s])),
     startPage: content.kind === "image" ? pageToResume(position, release, content.pages.length) : 0,
     text: content.kind === "text" ? content : undefined,
@@ -108,6 +133,26 @@ export function ReaderPage({
   onLocked: () => void;
 }) {
   const [state, setState] = useState<State>({ kind: "loading" });
+  const loaded = useRef<Loaded | undefined>(undefined);
+  loaded.current = state.kind === "ready" ? state.value : undefined;
+
+  /** Asks for the Chapter List again to find the next Chapter; true while it stays unsure. */
+  const findNext = useCallback(async (): Promise<boolean> => {
+    let list: ChapterListAnswer;
+    try {
+      list = await getChapterList(titleId, { sort: "oldest" });
+    } catch (e) {
+      if (e instanceof UnauthorizedError) onLocked();
+      return true;
+    }
+    const shown = loaded.current;
+    if (!shown) return true;
+    const placed = place(list, release, shown.row?.chapter ?? shown.chapter);
+    const row = shown.row ?? placed.row;
+    const found = row && [row.chosen, ...row.alternatives].find((x) => sameRelease(x, release));
+    setState({ kind: "ready", value: { ...shown, ...placed, row, release: shown.release ?? found } });
+    return placed.nextUnsure;
+  }, []);
 
   useEffect(() => {
     let live = true;
@@ -117,6 +162,16 @@ export function ReaderPage({
         if (typeof value !== "string") opened = value.download;
         if (!live) return opened?.close();
         setState(typeof value === "string" ? { kind: "failed", message: value } : { kind: "ready", value });
+        // A Source failing one request (as MangaDex does now and then deep into a long
+        // feed) mustn't make this look like the last Chapter: ask again a few times.
+        if (typeof value !== "string" && value.nextUnsure) {
+          void (async () => {
+            for (const delay of CHAPTER_LIST_RETRIES_MS) {
+              await wait(delay);
+              if (!live || !(await findNext())) return;
+            }
+          })();
+        }
         if (typeof value !== "string" && value.row) {
           void autoDownloadAfter({ titleId, title: value.title, rows: value.rows, sources: [...value.sources.values()] }, value.row);
         }
@@ -152,7 +207,7 @@ export function ReaderPage({
           release={release}
           content={state.value.text}
           position={state.value.position}
-          chapter={{ ...state.value, mediaType: state.value.title.mediaType }}
+          chapter={{ ...state.value, mediaType: state.value.title.mediaType, findNext }}
           chapterName={state.value.row ? chapterName(state.value.row) : "Chapter"}
           onLocked={onLocked}
         />
@@ -165,7 +220,9 @@ export function ReaderPage({
           position={state.value.position}
           chapterName={state.value.row ? chapterName(state.value.row) : "Chapter"}
           header={<ChapterHeading loaded={state.value} />}
-          chapterEnd={<NextChapter titleId={titleId} next={state.value.next} />}
+          chapterEnd={
+            <NextChapter titleId={titleId} next={state.value.next} unsure={state.value.nextUnsure} onRetry={findNext} />
+          }
           onLocked={onLocked}
         />
       )}
@@ -173,7 +230,7 @@ export function ReaderPage({
         <ImageReader
           titleId={titleId}
           release={release}
-          chapter={{ ...state.value, mediaType: state.value.title.mediaType }}
+          chapter={{ ...state.value, mediaType: state.value.title.mediaType, findNext }}
           onLocked={onLocked}
         />
       )}
@@ -187,15 +244,5 @@ function ChapterHeading({ loaded }: { loaded: Loaded }) {
       <h2>{loaded.row ? chapterName(loaded.row) : "Chapter"}</h2>
       {loaded.release && <Credit release={loaded.release} sources={loaded.sources} />}
     </>
-  );
-}
-
-function NextChapter({ titleId, next }: { titleId: Title["id"]; next?: ChapterListRow }) {
-  return next ? (
-    <a href={readerHref(titleId, next.chosen)} onClick={followLink} className="next-chapter">
-      Next Chapter
-    </a>
-  ) : (
-    <>This is the last Chapter so far.</>
   );
 }

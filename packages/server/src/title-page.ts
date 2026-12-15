@@ -9,6 +9,7 @@ import type { FileUrls } from "./file-urls";
 import type { PreferenceStore } from "./preferences";
 import { isAtEnd, parseUpdate, ReadChapters, ReadingPositions } from "./reading-position";
 import type { KnownTitles, ListingRef } from "./known-titles";
+import { ReleaseCache } from "./release-cache";
 
 export class TitleNotFoundError extends Error {
   constructor(message: string) {
@@ -22,6 +23,7 @@ export class TitleSources {
   constructor(
     private readonly registry: ConnectorRegistry,
     private readonly titles: KnownTitles,
+    private readonly releaseCache: ReleaseCache = new ReleaseCache(),
   ) {}
 
   /** The Listings of a Title; throws TitleNotFoundError for an id search never gave out. */
@@ -43,9 +45,12 @@ export class TitleSources {
     };
   }
 
-  /** Every Release of the Title's Listings, from the Sources that answer. */
+  /**
+   * Every Release of the Title's Listings, from the Sources that answer. Releases
+   * are kept for a while (see ReleaseCache), so filtering them asks no Source.
+   */
   async releases(refs: ListingRef[]): Promise<{ sources: Source[]; releases: Release[]; unavailable: Source[] }> {
-    const { answers, unavailable } = await this.fromEach(refs, (connector, ref) => connector.getReleases(ref.listingId));
+    const { answers, unavailable } = await this.fromEach(refs, (connector, ref) => this.releaseCache.releases(connector, ref.listingId));
     const sources = [...new Map(answers.map((a) => [a.connector.source.id, a.connector.source])).values()];
     return { sources, releases: answers.flatMap((a) => a.value), unavailable };
   }
@@ -165,9 +170,16 @@ export function mergeTitleDetails({
 
 export async function registerTitleRoutes(
   api: FastifyInstance,
-  deps: { registry: ConnectorRegistry; db: DatabaseSync; preferences: PreferenceStore; fileUrls: FileUrls; titles: KnownTitles },
+  deps: {
+    registry: ConnectorRegistry;
+    db: DatabaseSync;
+    preferences: PreferenceStore;
+    fileUrls: FileUrls;
+    titles: KnownTitles;
+    releaseCache: ReleaseCache;
+  },
 ): Promise<void> {
-  const sources = new TitleSources(deps.registry, deps.titles);
+  const sources = new TitleSources(deps.registry, deps.titles, deps.releaseCache);
   const refsOf = (titleId: string) => sources.refs(titleId);
   const preferredGroups = new PreferredGroups(deps.db);
   const positions = new ReadingPositions(deps.db);

@@ -1,5 +1,15 @@
 // The Title page: a Title's details and its one Chapter List merged across all its Listings.
-import type { ChapterListRow, Gap, LibraryItem, ReadingPosition, Release, Source, Title, TitleDetails } from "@global-reader/domain";
+import type {
+  ChapterListRow,
+  Gap,
+  LibraryItem,
+  ReadingPosition,
+  Release,
+  ScanlationGroup,
+  Source,
+  Title,
+  TitleDetails,
+} from "@global-reader/domain";
 import { useCallback, useEffect, useState } from "react";
 import {
   getChapterList,
@@ -18,6 +28,7 @@ import { ChapterDownload, TitleDownloads, VolumeDownload } from "./downloads/Dow
 import { useDownloads, type DownloadRecord, type TitleSnapshot } from "./downloads/downloads";
 import { downloadedTitles, OfflineChapterList, OfflineNotice } from "./downloads/OfflineViews";
 import { chapterName, Credit } from "./chapter-display";
+import { LanguageFilter } from "./language-filter";
 import { LibraryToggle, positionLabel, StatusSelect } from "./library-controls";
 import { followLink, readerHref } from "./router";
 
@@ -148,6 +159,7 @@ function OnlineTitlePage({
       {title.kind === "ready" && position && <ContinueReading titleId={titleId} position={position} />}
       {title.kind === "ready" && languages && (
         <ChapterListSection
+          key={titleId}
           titleId={titleId}
           title={title.value}
           languages={languages}
@@ -232,15 +244,34 @@ function ChapterListSection({
   const [sort, setSort] = useState<"oldest" | "newest">("oldest");
   const [groupId, setGroupId] = useState("");
   const [list, setList] = useState<Load<ChapterListAnswer>>({ kind: "loading" });
+  /** The last list that loaded stays up while a change of filters fails to load. */
+  const [refreshFailed, setRefreshFailed] = useState(false);
+  /**
+   * Every language and group any answer offered. An answer missing a Source
+   * offers fewer; the filters keep them all, so a choice is never dropped.
+   */
+  const [offered, setOffered] = useState<{ languages: string[]; groups: ScanlationGroup[] }>({ languages: [], groups: [] });
   const [reloads, setReloads] = useState(0);
 
   useEffect(() => {
     let live = true;
     getChapterList(titleId, { languages, scanlationGroupId: groupId || undefined, sort }).then(
-      (value) => live && setList({ kind: "ready", value }),
+      (value) => {
+        if (!live) return;
+        setList({ kind: "ready", value });
+        setRefreshFailed(false);
+        setOffered((before) => ({
+          languages: [...new Set([...before.languages, ...value.languages])],
+          groups: [...new Map([...before.groups, ...value.scanlationGroups].map((g) => [g.id, g])).values()].sort((a, b) =>
+            a.name.localeCompare(b.name),
+          ),
+        }));
+      },
       (e) => {
         onFail(e);
-        if (live) setList({ kind: "failed", message: "The Chapter List couldn't be loaded." });
+        if (!live) return;
+        setList((before) => (before.kind === "ready" ? before : { kind: "failed", message: "The Chapter List couldn't be loaded." }));
+        setRefreshFailed(true);
       },
     );
     return () => {
@@ -259,7 +290,6 @@ function ChapterListSection({
   }
 
   const answer = list.kind === "ready" ? list.value : undefined;
-  const allLanguages = [...new Set([...(answer?.languages ?? []), ...languages])].sort();
   const sources = new Map((answer?.sources ?? []).map((s) => [s.id, s]));
   const downloads = useDownloads();
   const snapshot = answer && downloadSnapshot(titleId, title, answer, sort);
@@ -268,28 +298,12 @@ function ChapterListSection({
     <section className="chapters" aria-labelledby="chapters-heading">
       <h3 id="chapters-heading">Chapters</h3>
       <div className="chapter-controls">
-        <fieldset className="languages">
-          <legend>My languages</legend>
-          {allLanguages.map((language) => (
-            <label key={language}>
-              <input
-                type="checkbox"
-                checked={languages.includes(language)}
-                onChange={(e) =>
-                  onLanguagesChange(
-                    e.target.checked ? [...languages, language] : languages.filter((l) => l !== language),
-                  )
-                }
-              />
-              {language}
-            </label>
-          ))}
-        </fieldset>
+        <LanguageFilter available={offered.languages} chosen={languages} onChange={onLanguagesChange} />
         <label>
           Scanlation Group{" "}
           <select aria-label="Scanlation Group" value={groupId} onChange={(e) => setGroupId(e.target.value)}>
             <option value="">All groups</option>
-            {answer?.scanlationGroups.map((g) => (
+            {offered.groups.map((g) => (
               <option key={g.id} value={g.id}>
                 {g.name}
               </option>
@@ -306,6 +320,11 @@ function ChapterListSection({
       </div>
 
       {list.kind === "loading" && <p className="status">Loading Chapters…</p>}
+      {refreshFailed && list.kind === "ready" && (
+        <p role="alert" className="error">
+          The Chapter List couldn't be updated just now, so it shows what loaded before. Try again in a moment.
+        </p>
+      )}
       {list.kind === "failed" && (
         <p role="alert" className="error">
           {list.message}
