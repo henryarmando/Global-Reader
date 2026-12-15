@@ -41,7 +41,6 @@ Server settings (environment variables):
 | `GLOBAL_READER_APP_DIR` | `packages/app/dist` | Built app to serve. |
 | `HOST`, `PORT` | `127.0.0.1`, `8787` | Where to listen. |
 | `GLOBAL_READER_STAND_IN` | on | Set to `0` to drop the made-up stand-in Source. |
-| `GLOBAL_READER_GUTENBERG` | on | Set to `0` to drop Project Gutenberg. It downloads Gutenberg's catalogue (about 5 MB) on the first search and searches that copy. |
 
 For development with live reload, run the server and the app's dev server side by side; the dev server forwards `/api` to the server:
 
@@ -63,6 +62,12 @@ The three test points (see the spec, issue #1):
 1. **Server API** — `packages/server/test/api.test.ts`. Starts the real server with stand-in Connectors (`test/support/test-server.ts`) and calls the API over HTTP.
 2. **Connector contract** — `packages/server/test/connectors/contract.ts`. Every Connector runs this suite from its own `<source>.test.ts`, answering from saved copies of its Source's responses, never the live site. The stand-in passes it too.
 3. **Browser** — `e2e/`. Drives the built app against the server with stand-in Connectors.
+
+## Sources
+
+| Source | How the Connector reaches it |
+| --- | --- |
+| Standard Ebooks (`standard-ebooks`) | Its full OPDS/Atom catalogue feeds are for Patrons Circle members only (HTTP 401 without a login; only the 15-book New Releases feed is open), so the Connector uses the open pages instead: the search page `/ebooks?query=` and each book's page, both annotated with schema.org RDFa. A book is one EPUB Text Chapter; its download link answers with an interstitial page whose refresh link carries a short-lived `download-token`, which the Connector resolves each time content is requested. Saved responses: `packages/server/test/connectors/standard-ebooks/`. |
 
 ## Adding a Source
 

@@ -4,3 +4,4 @@ export { ListingNotFoundError, ReleaseNotFoundError } from "./connectors/connect
 export { ConnectorRegistry } from "./connectors/registry";
 export { createStandInConnector, type StandInCatalogue, type StandInOptions } from "./connectors/stand-in";
 export { createGutenbergConnector, type GutenbergOptions } from "./connectors/gutenberg";
+export { createStandardEbooksConnector, type StandardEbooksOptions } from "./connectors/standard-ebooks";
