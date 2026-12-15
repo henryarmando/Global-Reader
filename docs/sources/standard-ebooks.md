@@ -25,6 +25,8 @@ specific crawlers only.
 | The site is run by volunteers. | At most 2 requests a second (a throttled fetch), a plain `User-Agent: GlobalReader/0.1 (personal reading app)`, nothing fetched ahead of need. |
 | The "compatible epub" download answers with a "Your Download Has Started!" page whose `<meta http-equiv="refresh">` points at the same file with a short-lived `?download-token=<expiry>.<hmac>`. | Resolves the token link each time a Release's content is asked for and never stores it; the file it gives passes the file safety gate like any other. |
 | Standard Ebooks publishes finished, public-domain books only. | Every Listing is a Book, Content Rating Safe, Publication Status Completed. |
+| Search results and `/ebooks/{author}/{title}` also answer for **placeholders**: books not produced yet, e.g. ones not yet in the U.S. public domain (`<li class="ribbon not-pd">` with a `placeholder-cover`; book page `<article class="ebook ebook-placeholder">` with no download or date). | A placeholder is not a Listing: search leaves it out and its page counts as no such book. |
+| A book page gives its release date as `schema:datePublished`. | That is the Release's date; with no date, the Connector offers no Release rather than make one up. |
 
 ## Mapping onto the glossary
 
@@ -36,8 +38,9 @@ specific crawlers only.
 
 ## Saved responses for tests
 
-`packages/server/test/connectors/standard-ebooks/responses/` holds real pages (two searches, a search with no match,
-the Dracula book page, its download interstitial, a 404), replayed by `replay.ts`; tests never call the live site.
+`packages/server/test/connectors/standard-ebooks/responses/` holds real pages (searches, a search with no match,
+a search listing a not-public-domain placeholder and that placeholder's page, the Dracula book page, its download
+interstitial, a 404), replayed by `replay.ts`; tests never call the live site.
 
 ## Not used, and why
 

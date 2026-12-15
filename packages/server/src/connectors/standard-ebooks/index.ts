@@ -12,6 +12,9 @@
 //              the same file with a short-lived ?download-token=. That token
 //              URL is the Release content; it is resolved on each request and
 //              must not be stored.
+// Search results and book URLs also include placeholders: books Standard
+// Ebooks hasn't produced, such as ones not yet in the U.S. public domain
+// ("not-pd"). They have no cover, date or download, so they are not Listings.
 import type {
   Genre,
   Listing,
@@ -91,12 +94,15 @@ export function createStandardEbooksConnector(options: StandardEbooksOptions = {
     return response;
   };
 
-  /** The book's page, or undefined when Standard Ebooks has no such book. */
+  /** The book's page, or undefined when Standard Ebooks has no such ebook (only, at most, a placeholder). */
   const bookPage = async (listingId: string, signal?: AbortSignal) => {
     if (!LISTING_ID.test(listingId)) return undefined;
     const response = await get(`${BASE}/ebooks/${listingId}`, signal);
     if (response.status === 404) return undefined;
-    return parse(await response.text());
+    const page = parse(await response.text());
+    const book = page.querySelector('article.ebook[typeof="schema:Book"]');
+    if (!book || book.classList.contains("ebook-placeholder")) return undefined;
+    return page;
   };
 
   const details = async (listingId: string, signal?: AbortSignal) => {
@@ -129,16 +135,22 @@ export function createStandardEbooksConnector(options: StandardEbooksOptions = {
     async getReleases(listingId, { languages } = {}, signal) {
       const { page, details: book } = await details(listingId, signal);
       const release = readRelease(book, page);
+      // Without a publication date there is no honest Release to offer.
+      if (!release) return [];
       if (languages && !languages.some((l) => sameLanguage(l, release.language))) return [];
       return [release];
     },
 
     async getReleaseContent(releaseId, signal): Promise<ReleaseContent> {
       const page = await bookPage(releaseId, signal);
-      const href = page?.querySelector('a.epub[property="schema:contentUrl"]')?.getAttribute("href");
-      if (!href) throw new ReleaseNotFoundError(SOURCE.id, releaseId);
+      if (!page) throw new ReleaseNotFoundError(SOURCE.id, releaseId);
+      const href = page.querySelector('a.epub[property="schema:contentUrl"]')?.getAttribute("href");
+      if (!href) throw new Error(`Standard Ebooks' page for ${releaseId} has no EPUB download link`);
       const downloadUrl = new URL(href, BASE).href;
       const response = await get(downloadUrl, signal);
+      if (response.status === 404) {
+        throw new Error(`Standard Ebooks answered 404 for ${releaseId}'s EPUB download ${downloadUrl}`);
+      }
       if (response.headers.get("content-type")?.startsWith("application/epub+zip")) {
         await response.body?.cancel();
         return { kind: "text", format: "epub", url: downloadUrl };
@@ -147,7 +159,9 @@ export function createStandardEbooksConnector(options: StandardEbooksOptions = {
         .querySelector('meta[http-equiv="refresh"]')
         ?.getAttribute("content");
       const target = refresh?.match(/url=(.+)$/i)?.[1]?.trim();
-      if (!target) throw new Error(`Standard Ebooks gave no EPUB link for ${releaseId}`);
+      if (!target) {
+        throw new Error(`Standard Ebooks' download page for ${releaseId} gave no link to the EPUB file (${downloadUrl})`);
+      }
       return { kind: "text", format: "epub", url: new URL(target, BASE).href };
     },
   };
@@ -155,6 +169,7 @@ export function createStandardEbooksConnector(options: StandardEbooksOptions = {
 
 function readSearchResults(page: HTMLElement): Listing[] {
   return page.querySelectorAll('ol.ebooks-list > li[typeof="schema:Book"]').flatMap((item) => {
+    if (isPlaceholder(item)) return [];
     const id = item.getAttribute("about")?.replace(/^\/ebooks\//, "");
     const title = item.querySelector('p > a[property="schema:url"] > [property="schema:name"]')?.text.trim();
     if (!id || !LISTING_ID.test(id) || !title) return [];
@@ -175,6 +190,11 @@ function readSearchResults(page: HTMLElement): Listing[] {
       },
     ];
   });
+}
+
+/** A search result for a book Standard Ebooks hasn't produced: it has a placeholder in place of a cover. */
+function isPlaceholder(item: HTMLElement): boolean {
+  return item.classList.contains("not-pd") || !!item.querySelector(".placeholder-cover");
 }
 
 function readDetails(listingId: string, page: HTMLElement): ListingDetails {
@@ -202,19 +222,20 @@ function readDetails(listingId: string, page: HTMLElement): ListingDetails {
   };
 }
 
-/** A book is one Text Chapter, released once, in its own language. */
-function readRelease(book: ListingDetails, page: HTMLElement): Release {
+/** A book is one Text Chapter, released once, in its own language; undefined when the page gives no date. */
+function readRelease(book: ListingDetails, page: HTMLElement): Release | undefined {
   const meta = (property: string) =>
     page.querySelector(`meta[property="${property}"]`)?.getAttribute("content")?.trim();
   const language = (meta("schema:inLanguage") ?? "en").split("-")[0]!.toLowerCase();
-  const published = meta("schema:datePublished");
+  const published = Date.parse(meta("schema:datePublished") ?? "");
+  if (Number.isNaN(published)) return undefined;
   return {
     id: book.id,
     sourceId: SOURCE.id,
     listingId: book.id,
     chapter: { number: 1, title: book.title },
     language,
-    publishedAt: new Date(published ?? 0).toISOString(),
+    publishedAt: new Date(published).toISOString(),
   };
 }
 
