@@ -42,7 +42,7 @@ Server settings (environment variables):
 | `HOST`, `PORT` | `127.0.0.1`, `8787` | Where to listen. |
 | `GLOBAL_READER_STAND_IN` | on | Set to `0` to drop the made-up stand-in Source. |
 | `GLOBAL_READER_MANGADEX` | on | Set to `0` to drop MangaDex. |
-| `GLOBAL_READER_MANGADEX_EXCLUDED_GROUPS` | (none) | Comma-separated MangaDex Scanlation Group ids whose Releases are hidden, for honouring removal requests. |
+| `GLOBAL_READER_MANGADEX_EXCLUDED_GROUPS` | (none) | Comma-separated MangaDex Scanlation Group ids whose Releases are hidden. MangaDex's usage rules require honouring Scanlation Groups' removal requests ([docs/sources/mangadex.md](docs/sources/mangadex.md)); this is how. |
 
 
 For development with live reload, run the server and the app's dev server side by side; the dev server forwards `/api` to the server:
@@ -72,12 +72,21 @@ The browser tests serve the app on port 4173. Set `E2E_PORT` to use another port
 
 | Source | How the Connector reaches it |
 | --- | --- |
-| Standard Ebooks (`standard-ebooks`) | Its full OPDS/Atom catalogue feeds are for Patrons Circle members only (HTTP 401 without a login; only the 15-book New Releases feed is open), so the Connector uses the open pages instead: the search page `/ebooks?query=` and each book's page, both annotated with schema.org RDFa. A book is one EPUB Text Chapter; its download link answers with an interstitial page whose refresh link carries a short-lived `download-token`, which the Connector resolves each time content is requested. Saved responses: `packages/server/test/connectors/standard-ebooks/`. |
+| Standard Ebooks (`standard-ebooks`) | Its open search page and book pages, not its catalogue feed, which is for Patrons Circle members only (ADR 0004). Findings and rules: [docs/sources/standard-ebooks.md](docs/sources/standard-ebooks.md). Saved responses: `packages/server/test/connectors/standard-ebooks/`. |
 | MangaDex (`mangadex`) | Its official public API, following the usage rules checked and written down in [docs/sources/mangadex.md](docs/sources/mangadex.md): crediting MangaDex and each Scanlation Group, 5 requests per second and 40 @Home lookups per minute, pages from MangaDex@Home with the required reports. Saved responses: `packages/server/test/connectors/mangadex/saved/`. |
+
+## Search, Titles and reading: rules beyond the spec
+
+- **Titles keep their ids.** The server stores every Title it shows, with the Listings combined into it, and gives it a stable id (ADR 0005). Search answers are the only place ids come from.
+- **A Source that never answers is given up on.** Search marks a Source "still searching" after 5 s and, after 60 s, stops waiting and shows it as unavailable, so a search always finishes; searching again asks it afresh. (The spec only says late results are added: they are, for up to a minute.) Timings: `packages/server/src/search/aggregator.ts`.
+- **One failing Source doesn't hide a Title.** The Title page, Chapter List and Library use the Sources that answer and name the ones that didn't (`unavailableSources`); only when none answers is it an error (502).
+- **The most mature Content Rating wins.** When a Title's Listings disagree, the Title takes the most mature rating any of its Sources gives, so a Title is never shown as safer than one Source says.
+- **A Text Chapter is read at its end.** An Image Chapter counts as read when its last page is reached; a Text Chapter when the reader reports reaching its end (`atEnd` on the text location), since text has no fixed last page.
+- **The preferred group** follows the last Release read until I pick a Release's group myself; from then on reading doesn't change it.
 
 ## Adding a Source
 
-Write a Connector (`packages/server/src/connectors/connector.ts`), add saved responses and a contract test for it, and register it in `packages/server/src/connectors/index.ts`. Only Sources that may legally distribute their content get Connectors (ADR 0001).
+Write a Connector (`packages/server/src/connectors/connector.ts`) that keeps to its Source's rate limit (`connectors/rate-limiter.ts`) and maps its tags onto the shared Genre list (`GENRES` in the domain package), add saved responses and a contract test for it, and register it in `packages/server/src/connectors/index.ts`. Only Sources that may legally distribute their content get Connectors (ADR 0001).
 
 ## Files from Sources
 
