@@ -24,9 +24,14 @@ export async function searchAllSources(
   connectors: Connector[],
   query: SearchQuery,
   onProgress: (progress: SearchProgress) => void,
-  options: SearchTiming & { signal?: AbortSignal } = {},
+  options: SearchTiming & {
+    signal?: AbortSignal;
+    /** Adjusts each Listing a Source gives before it is combined, e.g. to swap in server image URLs. */
+    prepareListing?: (connector: Connector, listing: Listing) => Listing;
+  } = {},
 ): Promise<void> {
-  const timing = { ...DEFAULT_SEARCH_TIMING, ...withoutUndefined(options) };
+  const { signal: _signal, prepareListing, ...timingOptions } = options;
+  const timing = { ...DEFAULT_SEARCH_TIMING, ...withoutUndefined(timingOptions) };
   const states = new Map<string, SourceSearchState>(connectors.map((c) => [c.source.id, "searching"]));
   const listings = new Map<string, Listing[]>();
   const finished = (state: SourceSearchState | undefined) => state === "answered" || state === "unavailable";
@@ -61,7 +66,8 @@ export async function searchAllSources(
       try {
         const answer = await Promise.race([connector.search(query, controller.signal), gaveUp]);
         // Hold every Source to the query, in case one ignores part of it.
-        listings.set(id, answer.filter((listing) => matchesQuery(listing, query)));
+        const matching = answer.filter((listing) => matchesQuery(listing, query));
+        listings.set(id, prepareListing ? matching.map((listing) => prepareListing(connector, listing)) : matching);
         states.set(id, "answered");
       } catch {
         states.set(id, "unavailable");
