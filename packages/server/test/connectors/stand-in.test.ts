@@ -9,3 +9,12 @@ describeConnectorContract("stand-in", {
   mediaType: "Manga",
   releases: { listingId: "magus-manga", language: "en" },
 });
+
+// A Title whose Chapters come as comic book archives (CBZ).
+describeConnectorContract("stand-in (CBZ Chapters)", {
+  connector: () => createStandInConnector(),
+  query: "lamplight gazette",
+  expectedListingId: "lamplight-gazette",
+  mediaType: "Manga",
+  releases: { listingId: "lamplight-gazette", language: "en" },
+});

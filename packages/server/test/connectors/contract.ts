@@ -115,7 +115,7 @@ export function describeConnectorContract(name: string, fixtures: ContractFixtur
       expect(releases[0]!.chapter.number).toBe(1);
     });
 
-    it("gives the content of a Release as image pages or a text document", async () => {
+    it("gives the content of a Release as image pages, one comic book archive or a text document", async () => {
       const c = fixtures.connector();
       const { listingId, language } = fixtures.releases;
       const [release] = await c.getReleases(listingId, { languages: [language] });
@@ -123,6 +123,10 @@ export function describeConnectorContract(name: string, fixtures: ContractFixtur
       if (content.kind === "image") {
         expect(content.pages.length).toBeGreaterThan(0);
         for (const page of content.pages) expect(page.url).not.toBe("");
+      } else if (content.kind === "archive") {
+        // An Image Chapter as one archive file; only CBZ is accepted.
+        expect(content.format).toBe("cbz");
+        expect(content.url).not.toBe("");
       } else {
         expect(content.kind).toBe("text");
         expect(["epub", "pdf", "text"]).toContain(content.format);

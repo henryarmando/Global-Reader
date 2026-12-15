@@ -360,6 +360,7 @@ describe("the built-in stand-in Source", () => {
   it.each([
     ["magus-1-en", "image/png"],
     ["pride-1-en", "text/plain; charset=utf-8"],
+    ["lamplight-1-en", "image/png"],
   ])("serves Release %s through the gate", async (releaseId, mimeType) => {
     server = await startTestServer();
     const token = await server.logIn();

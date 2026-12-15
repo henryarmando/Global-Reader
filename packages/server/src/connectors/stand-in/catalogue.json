@@ -3,6 +3,18 @@
   "mediaTypes": ["Book", "Light Novel", "Manga", "Manhwa"],
   "listings": [
     {
+      "id": "lamplight-gazette",
+      "title": "Lamplight Gazette",
+      "alternateTitles": [],
+      "mediaType": "Manga",
+      "authors": ["Mara Quill"],
+      "coverColour": "#24506b",
+      "contentRating": "Safe",
+      "description": "A made-up Title whose Chapters come as comic book archives (CBZ).",
+      "genres": ["Adventure"],
+      "status": "Ongoing"
+    },
+    {
       "id": "magus-manga",
       "title": "The Ancient Magus' Bride",
       "alternateTitles": ["Mahou Tsukai no Yome"],
@@ -232,6 +244,7 @@
     }
   ],
   "releases": [
+    { "id": "lamplight-1-en", "listingId": "lamplight-gazette", "chapter": { "number": 1 }, "language": "en", "scanlationGroup": { "id": "g-lamplight", "name": "Lamplight Archive" }, "publishedAt": "2024-06-01T00:00:00Z" },
     { "id": "magus-1-en", "listingId": "magus-manga", "chapter": { "number": 1, "volume": 1 }, "language": "en", "scanlationGroup": { "id": "g-hearth", "name": "Hearth Scans" }, "publishedAt": "2024-01-01T00:00:00Z" },
     { "id": "magus-2-en", "listingId": "magus-manga", "chapter": { "number": 2, "volume": 1 }, "language": "en", "scanlationGroup": { "id": "g-hearth", "name": "Hearth Scans" }, "publishedAt": "2024-01-08T00:00:00Z" },
     { "id": "magus-1-es", "listingId": "magus-manga", "chapter": { "number": 1, "volume": 1 }, "language": "es", "scanlationGroup": { "id": "g-lumbre", "name": "Lumbre" }, "publishedAt": "2024-02-01T00:00:00Z" },
@@ -296,6 +309,7 @@
     { "id": "glass-1-es", "listingId": "glass-archive", "chapter": { "number": 1, "volume": 1, "title": "La aprendiz" }, "language": "es", "scanlationGroup": { "id": "g-tinta", "name": "Tinta Clara" }, "publishedAt": "2024-02-15T00:00:00Z" }
   ],
   "contents": {
+    "lamplight-1-en": { "kind": "archive", "format": "cbz", "url": "stand-in:lamplight-1-en.cbz" },
     "magus-1-en": { "kind": "image", "pages": [{ "url": "stand-in:magus-1-en/1" }, { "url": "stand-in:magus-1-en/2" }] },
     "magus-2-en": { "kind": "image", "pages": [{ "url": "stand-in:magus-2-en/1" }] },
     "magus-1-es": { "kind": "image", "pages": [{ "url": "stand-in:magus-1-es/1" }] },
