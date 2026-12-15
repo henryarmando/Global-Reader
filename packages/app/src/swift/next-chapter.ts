@@ -56,7 +56,7 @@ export async function loadChapterAfter(
 async function rowAfter(titleId: Title["id"], release: ReleaseRef): Promise<ChapterListRow | undefined> {
   try {
     const list = await getChapterList(titleId, { sort: "oldest" });
-    const rows = list.entries.filter((e): e is ChapterListRow => e.kind === "chapter");
+    const rows = list.chapters.filter((e): e is ChapterListRow => e.kind === "chapter");
     const at = rowOf(rows, release);
     return at >= 0 ? rows[at + 1] : undefined;
   } catch (e) {

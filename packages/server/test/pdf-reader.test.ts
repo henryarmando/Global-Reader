@@ -45,8 +45,8 @@ describe("PDF Chapters", () => {
       });
     const read = async () => {
       const res = await server!.fetch(`${await titlePath()}/chapters?sort=oldest`, { token });
-      const { entries } = (await res.json()) as { entries: { chapter: { number: number }; read: boolean }[] };
-      return entries.filter((e) => e.read).map((e) => e.chapter.number);
+      const { chapters } = (await res.json()) as { chapters: { chapter: { number: number }; read: boolean }[] };
+      return chapters.filter((e) => e.read).map((e) => e.chapter.number);
     };
 
     expect((await save(1, 0)).status).toBe(200);

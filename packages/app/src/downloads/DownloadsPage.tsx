@@ -7,11 +7,12 @@ import { followLink, readerHref, titleHref } from "../router";
 import { Credit, shortChapterName } from "../chapter-display";
 import { DownloadState } from "./DownloadControls";
 import { removeDownload, useDownloads, type DownloadRecord } from "./downloads";
+import { inReadingOrder } from "./OfflineViews";
 
 export function DownloadsPage({ onLocked }: { onLocked: () => void }) {
   const downloads = useDownloads();
   const byTitle = new Map<Title["id"], DownloadRecord[]>();
-  for (const record of [...downloads.values()].sort(inReadingOrder)) {
+  for (const record of [...downloads.values()].sort(byTitleThenReadingOrder)) {
     byTitle.set(record.titleId, [...(byTitle.get(record.titleId) ?? []), record]);
   }
   return (
@@ -39,9 +40,8 @@ export function DownloadsPage({ onLocked }: { onLocked: () => void }) {
   );
 }
 
-function inReadingOrder(a: DownloadRecord, b: DownloadRecord): number {
-  const n = (r: DownloadRecord) => r.row.chapter.number ?? Number.POSITIVE_INFINITY;
-  return a.title.title.localeCompare(b.title.title) || n(a) - n(b) || a.addedAt.localeCompare(b.addedAt);
+function byTitleThenReadingOrder(a: DownloadRecord, b: DownloadRecord): number {
+  return a.title.title.localeCompare(b.title.title) || inReadingOrder(a, b);
 }
 
 function DownloadRow({ record }: { record: DownloadRecord }) {

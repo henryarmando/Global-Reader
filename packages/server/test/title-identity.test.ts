@@ -79,7 +79,7 @@ describe("Title identity", () => {
     b.state.up = false;
     expect(await lanternIds(token)).toEqual([alone]);
     const list = await (await server.fetch(`/api/titles/${encodeURIComponent(alone!)}/chapters`, { token })).json();
-    expect((list as { entries: { chosen: { id: string } }[] }).entries.map((e) => e.chosen.id)).toEqual(["a1", "b2"]);
+    expect((list as { chapters: { chosen: { id: string } }[] }).chapters.map((e) => e.chosen.id)).toEqual(["a1", "b2"]);
   });
 
   it("joins two Titles first found apart, keeping the older id working", async () => {
@@ -107,6 +107,15 @@ describe("Title identity", () => {
     }
     const library = (await (await server.fetch("/api/library", { token })).json()) as { items: unknown[] };
     expect(library.items).toHaveLength(1);
+
+    // What a device keeps under either id (its downloads) can learn the id the Title has now.
+    const query = [fromA!, fromB!, "never-given-out"].map((id) => `id=${encodeURIComponent(id)}`).join("&");
+    const ids = await server.fetch(`/api/title-ids?${query}`, { token });
+    expect(ids.status).toBe(200);
+    expect(await ids.json()).toEqual({
+      titleIds: { [fromA!]: joined[0], [fromB!]: joined[0], "never-given-out": null },
+    });
+    expect((await server.fetch(`/api/title-ids?${query}`)).status).toBe(401);
   });
 
   it("keeps Title ids across a restart and answers 404 for ids it never gave out", async () => {

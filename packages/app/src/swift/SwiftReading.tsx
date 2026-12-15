@@ -14,7 +14,7 @@ import {
   type ReleaseRef,
 } from "@global-reader/domain";
 import { useEffect, useRef, useState } from "react";
-import { saveReadingPosition, setPreferences, UnauthorizedError } from "../api";
+import { isOffline, saveReadingPosition, setPreferences, UnauthorizedError } from "../api";
 import { navigate, readerHref } from "../router";
 import type { TextDocument } from "../text/text-document";
 import { loadChapterAfter, type SwiftChapter } from "./next-chapter";
@@ -38,6 +38,8 @@ export function openWhereStopped(titleId: Title["id"], stop: SwiftStop, onLocked
     () => navigate(readerHref(titleId, stop.release)),
     (e) => {
       if (e instanceof UnauthorizedError) onLocked();
+      // With no connection the position is kept to send later, and the reader opens there from it.
+      else if (isOffline(e)) navigate(readerHref(titleId, stop.release));
     },
   );
 }
