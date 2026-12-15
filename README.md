@@ -41,6 +41,7 @@ Server settings (environment variables):
 | `GLOBAL_READER_APP_DIR` | `packages/app/dist` | Built app to serve. |
 | `HOST`, `PORT` | `127.0.0.1`, `8787` | Where to listen. |
 | `GLOBAL_READER_STAND_IN` | on | Set to `0` to drop the made-up stand-in Source. |
+| `GLOBAL_READER_GUTENBERG` | on | Set to `0` to drop Project Gutenberg. It downloads Gutenberg's catalogue (about 5 MB) on the first search and searches that copy. |
 
 For development with live reload, run the server and the app's dev server side by side; the dev server forwards `/api` to the server:
 
