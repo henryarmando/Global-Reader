@@ -18,6 +18,7 @@ import {
   type RateLimit,
   type SearchQuery,
 } from "../connector";
+import { crc32, deflateSync } from "node:zlib";
 import defaultCatalogue from "./catalogue.json" with { type: "json" };
 
 /** The stand-in's raw catalogue format: what its "Source" would answer with. */
@@ -77,6 +78,22 @@ export function createStandInConnector(options: StandInOptions = {}): Connector 
     return raw;
   };
 
+  /** Files the catalogue names but does not hold are made up: plain pages and short texts. */
+  const drawnFile = (url: string): Uint8Array | string | undefined => {
+    for (const [releaseId, content] of Object.entries(catalogue.contents)) {
+      if (content.kind === "image") {
+        const index = content.pages.findIndex((page) => page.url === url);
+        if (index >= 0) return pagePng(index);
+      } else if (content.url === url && content.format === "text") {
+        const release = catalogue.releases.find((r) => r.id === releaseId);
+        const listing = catalogue.listings.find((l) => l.id === release?.listingId);
+        const heading = `${listing?.title ?? "Untitled"}, Chapter ${release?.chapter.number ?? ""}`.trim();
+        return `${heading}\n\n${listing?.description ?? ""}\n`;
+      }
+    }
+    return undefined;
+  };
+
   return {
     source,
     mediaTypes: catalogue.mediaTypes,
@@ -117,7 +134,11 @@ export function createStandInConnector(options: StandInOptions = {}): Connector 
       const saved = catalogue.files?.[url];
       const body =
         extra ?? (saved ? ("text" in saved ? saved.text : Buffer.from(saved.base64, "base64")) : undefined);
-      if (body === undefined) return new Response("Not found", { status: 404 });
+      if (body === undefined) {
+        const drawn = drawnFile(url);
+        if (drawn) return new Response(drawn);
+        return new Response("Not found", { status: 404 });
+      }
       return new Response(typeof body === "string" ? body : new Uint8Array(body));
     },
   };
@@ -139,4 +160,33 @@ function coverDataUrl(title: string, colour: string): string {
     `<text x="100" y="175" font-family="serif" font-size="96" fill="#fbf7ef" text-anchor="middle">${initial}</text>` +
     `</svg>`;
   return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+}
+
+/** A plain page as a real PNG, 300×450, a little darker for each later page. */
+function pagePng(index: number): Uint8Array {
+  const width = 300;
+  const height = 450;
+  const shade = Math.max(160, 240 - index * 20);
+  const row = Buffer.alloc(1 + width * 3, shade);
+  row[0] = 0; // no filter
+  const pixels = deflateSync(Buffer.concat(new Array(height).fill(row)));
+  const chunk = (type: string, data: Buffer) => {
+    const head = Buffer.alloc(8);
+    head.writeUInt32BE(data.byteLength, 0);
+    head.write(type, 4, "ascii");
+    const crc = Buffer.alloc(4);
+    crc.writeUInt32BE(crc32(Buffer.concat([head.subarray(4), data])), 0);
+    return Buffer.concat([head, data, crc]);
+  };
+  const header = Buffer.alloc(13);
+  header.writeUInt32BE(width, 0);
+  header.writeUInt32BE(height, 4);
+  header.writeUInt8(8, 8); // bit depth
+  header.writeUInt8(2, 9); // truecolour
+  return Buffer.concat([
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    chunk("IHDR", header),
+    chunk("IDAT", pixels),
+    chunk("IEND", Buffer.alloc(0)),
+  ]);
 }

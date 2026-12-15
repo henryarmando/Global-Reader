@@ -2,6 +2,9 @@
 // `checkFile` before the server hands it to the app. A file is identified by
 // its actual bytes, never by its name or the type its Source declared.
 
+import { sanitizeEpub } from "./epub";
+import { ArchiveRefused } from "./zip";
+
 /** What the app expects a file to be. */
 export type ExpectedFile = "image" | "epub" | "pdf" | "text";
 
@@ -43,6 +46,14 @@ export function checkFile(bytes: Uint8Array, expected: ExpectedFile, limits: Fil
   }
   if (kind.expected !== expected) {
     return refuse(`Expected ${EXPECTED_NAMES[expected]} but the file is ${kind.name}.`);
+  }
+  if (kind === EPUB) {
+    try {
+      return { ok: true, mimeType: kind.mimeType, bytes: sanitizeEpub(bytes, limits) };
+    } catch (err) {
+      if (err instanceof ArchiveRefused) return refuse(err.message);
+      throw err;
+    }
   }
   return { ok: true, mimeType: kind.mimeType, bytes };
 }
