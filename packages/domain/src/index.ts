@@ -226,6 +226,14 @@ export interface Preferences {
   showAdultContent: boolean;
   /** The languages I read (BCP 47); the Chapter List shows Releases in these. */
   languages: string[];
+  /** How the image reader lays out pages. */
+  imageLayout: ImageLayout;
+  /** Whether pages fill the reader's width or its height. */
+  pageFit: PageFit;
+  /** Turning a touch device to landscape shows a two-page spread in place of single pages. */
+  spreadInLandscape: boolean;
+  /** Page order chosen for a Title, by Title id; Titles not listed follow their Media Type. */
+  readingDirections: Record<string, ReadingDirection>;
   /** How Text Chapters are shown. */
   textReader: TextReaderSettings;
 }
@@ -233,8 +241,33 @@ export interface Preferences {
 export const DEFAULT_PREFERENCES: Preferences = {
   showAdultContent: false,
   languages: ["en"],
+  imageLayout: "single",
+  pageFit: "height",
+  spreadInLandscape: true,
+  readingDirections: {},
   textReader: DEFAULT_TEXT_READER_SETTINGS,
 };
+
+// ---- Image reader ----
+
+export const IMAGE_LAYOUTS = ["single", "spread", "scroll"] as const;
+/** Single page, two-page spread, or vertical scroll. */
+export type ImageLayout = (typeof IMAGE_LAYOUTS)[number];
+
+export const PAGE_FITS = ["width", "height"] as const;
+export type PageFit = (typeof PAGE_FITS)[number];
+
+export const READING_DIRECTIONS = ["rtl", "ltr"] as const;
+/** The order pages turn in: right-to-left or left-to-right. */
+export type ReadingDirection = (typeof READING_DIRECTIONS)[number];
+
+/** The page order a Title reads in: my choice for it, else right-to-left for Manga and left-to-right otherwise. */
+export function readingDirectionFor(
+  title: { id: string; mediaType: MediaType },
+  chosen: Preferences["readingDirections"],
+): ReadingDirection {
+  return chosen[title.id] ?? (title.mediaType === "Manga" ? "rtl" : "ltr");
+}
 
 export const READING_STATUSES = ["Reading", "Plan to Read", "Completed", "On Hold", "Dropped"] as const;
 /** Your state for a Title in your Library. */
@@ -244,8 +277,16 @@ export type ReadingStatus = (typeof READING_STATUSES)[number];
 export interface LibraryEntry {
   titleId: Title["id"];
   status: ReadingStatus;
+  /** ISO 8601 date-time it was added. */
   addedAt: string;
+  /** What the Title looked like when added, so the Library shows without asking every Source. */
+  title: LibraryTitle;
+  /** Where I am in the Title, when I have started it. */
+  position: ReadingPosition | null;
 }
+
+/** The parts of a Title the Library shows. */
+export type LibraryTitle = Pick<TitleDetails, "title" | "mediaType" | "authors" | "coverUrl">;
 
 /** Where you are in a Chapter: the page in an Image Chapter, a spot in the text of a Text Chapter. */
 export type ReadingLocation =

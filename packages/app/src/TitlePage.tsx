@@ -1,16 +1,19 @@
 // The Title page: a Title's details and its one Chapter List merged across all its Listings.
-import type { ChapterListRow, Gap, ReadingPosition, Release, Source, Title, TitleDetails } from "@global-reader/domain";
+import type { ChapterListRow, Gap, LibraryEntry, ReadingPosition, Release, Source, Title, TitleDetails } from "@global-reader/domain";
 import { useCallback, useEffect, useState } from "react";
 import {
   getChapterList,
+  getLibraryEntry,
   getPreferences,
   getReadingPosition,
   getTitle,
+  saveToLibrary,
   setPreferredGroup,
   UnauthorizedError,
   setPreferences,
   type ChapterListAnswer,
 } from "./api";
+import { LibraryToggle, positionLabel, StatusSelect } from "./LibraryPage";
 import { followLink, readerHref } from "./router";
 
 type Load<T> = { kind: "loading" } | { kind: "failed"; message: string } | { kind: "ready"; value: T };
@@ -19,6 +22,8 @@ export function TitlePage({ titleId, onLocked }: { titleId: Title["id"]; onLocke
   const [title, setTitle] = useState<Load<TitleDetails>>({ kind: "loading" });
   const [languages, setLanguages] = useState<string[] | null>(null);
   const [position, setPosition] = useState<ReadingPosition | null>(null);
+  /** My Library entry for this Title: null when it isn't in my Library, undefined until known. */
+  const [entry, setEntry] = useState<LibraryEntry | null | undefined>(undefined);
 
   const fail = useCallback(
     (e: unknown, message: string) => {
@@ -36,6 +41,10 @@ export function TitlePage({ titleId, onLocked }: { titleId: Title["id"]; onLocke
     );
     getReadingPosition(titleId).then(
       (value) => live && setPosition(value),
+      (e) => fail(e, ""),
+    );
+    getLibraryEntry(titleId).then(
+      (value) => live && setEntry(value),
       (e) => fail(e, ""),
     );
     getPreferences().then(
@@ -73,6 +82,20 @@ export function TitlePage({ titleId, onLocked }: { titleId: Title["id"]; onLocke
         </p>
       )}
       {title.kind === "ready" && <TitleHeader title={title.value} />}
+      {title.kind === "ready" && (
+        <div className="library-actions" role="group" aria-label="Library">
+          {entry && (
+            <StatusSelect
+              status={entry.status}
+              onChange={(status) => {
+                setEntry({ ...entry, status });
+                saveToLibrary(titleId, status).then(setEntry, (e) => fail(e, ""));
+              }}
+            />
+          )}
+          <LibraryToggle titleId={titleId} inLibrary={entry === undefined ? undefined : entry !== null} onChange={setEntry} onFail={(e) => fail(e, "")} />
+        </div>
+      )}
       {title.kind === "ready" && position && <ContinueReading titleId={titleId} position={position} />}
       {title.kind === "ready" && languages && (
         <ChapterListSection
@@ -88,9 +111,6 @@ export function TitlePage({ titleId, onLocked }: { titleId: Title["id"]; onLocke
 
 /** Takes me back to my Reading Position. */
 function ContinueReading({ titleId, position }: { titleId: Title["id"]; position: ReadingPosition }) {
-  const { number, title } = position.chapter;
-  const chapter = number === undefined ? (title ?? "Extra") : `Chapter ${number}`;
-  const where = position.location.kind === "page" ? `, page ${position.location.index + 1}` : "";
   return (
     <p className="continue">
       <a
@@ -98,8 +118,7 @@ function ContinueReading({ titleId, position }: { titleId: Title["id"]; position
         onClick={followLink}
         className="button"
       >
-        Continue reading: {chapter}
-        {where}
+        Continue reading: {positionLabel(position)}
       </a>
     </p>
   );

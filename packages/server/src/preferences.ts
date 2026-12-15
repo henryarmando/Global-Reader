@@ -3,6 +3,9 @@
 // the domain package and a check below, never a schema change.
 import {
   DEFAULT_PREFERENCES,
+  IMAGE_LAYOUTS,
+  PAGE_FITS,
+  READING_DIRECTIONS,
   TEXT_READER_FONTS,
   TEXT_READER_LIMITS,
   TEXT_READER_MODES,
@@ -10,12 +13,22 @@ import {
   type Preferences,
   type TextReaderSettings,
 } from "@global-reader/domain";
+
+const oneOf =
+  <T extends string>(values: readonly T[]) =>
+  (v: unknown): v is T =>
+    (values as readonly unknown[]).includes(v);
 import type { DatabaseSync } from "node:sqlite";
 
 /** How to tell a valid value for each preference. */
 const VALID: { [K in keyof Preferences]: (value: unknown) => value is Preferences[K] } = {
   showAdultContent: (v): v is boolean => typeof v === "boolean",
   languages: (v): v is string[] => Array.isArray(v) && v.every((l) => typeof l === "string" && l.trim() !== ""),
+  imageLayout: oneOf(IMAGE_LAYOUTS),
+  pageFit: oneOf(PAGE_FITS),
+  spreadInLandscape: (v): v is boolean => typeof v === "boolean",
+  readingDirections: (v): v is Preferences["readingDirections"] =>
+    typeof v === "object" && v !== null && !Array.isArray(v) && Object.values(v).every(oneOf(READING_DIRECTIONS)),
   textReader: isTextReaderSettings,
 };
 

@@ -1,6 +1,6 @@
 {
   "source": { "id": "stand-in", "name": "Stand-in Library", "homepage": "https://example.org/stand-in" },
-  "mediaTypes": ["Book", "Light Novel", "Manga"],
+  "mediaTypes": ["Book", "Light Novel", "Manga", "Manhwa"],
   "listings": [
     {
       "id": "magus-manga",
@@ -63,6 +63,42 @@
       "status": "Ongoing"
     },
     {
+      "id": "ink-garden",
+      "title": "Ink Garden",
+      "alternateTitles": [],
+      "mediaType": "Manga",
+      "authors": ["Hana Mori"],
+      "coverColour": "#2f5d50",
+      "contentRating": "Safe",
+      "description": "A made-up Manga for trying the reader's layouts and zoom.",
+      "genres": ["Slice of Life"],
+      "status": "Ongoing"
+    },
+    {
+      "id": "rooftop-strip",
+      "title": "Rooftop Strip",
+      "alternateTitles": [],
+      "mediaType": "Manhwa",
+      "authors": ["Jun Seo"],
+      "coverColour": "#4a5d8c",
+      "contentRating": "Safe",
+      "description": "A made-up Manhwa long strip.",
+      "genres": ["Slice of Life"],
+      "status": "Ongoing"
+    },
+    {
+      "id": "kettle-hill",
+      "title": "Kettle Hill",
+      "alternateTitles": [],
+      "mediaType": "Manga",
+      "authors": ["Rin Sato"],
+      "coverColour": "#3d6b5a",
+      "contentRating": "Safe",
+      "description": "A made-up Title for keeping in the Library.",
+      "genres": ["Slice of Life"],
+      "status": "Ongoing"
+    },
+    {
       "id": "lighthouse-almanac",
       "title": "The Lighthouse Keeper's Almanac",
       "alternateTitles": [],
@@ -84,6 +120,9 @@
     { "id": "masquerade-1-en", "listingId": "midnight-masquerade", "chapter": { "number": 1 }, "language": "en", "scanlationGroup": { "id": "g-hearth", "name": "Hearth Scans" }, "publishedAt": "2024-03-01T00:00:00Z" },
     { "id": "lanterns-1-en", "listingId": "paper-lanterns", "chapter": { "number": 1, "volume": 1 }, "language": "en", "scanlationGroup": { "id": "g-wick", "name": "Wick Scans" }, "publishedAt": "2024-04-01T00:00:00Z" },
     { "id": "lanterns-2-en", "listingId": "paper-lanterns", "chapter": { "number": 2, "volume": 1 }, "language": "en", "scanlationGroup": { "id": "g-wick", "name": "Wick Scans" }, "publishedAt": "2024-04-08T00:00:00Z" },
+    { "id": "garden-1-en", "listingId": "ink-garden", "chapter": { "number": 1 }, "language": "en", "scanlationGroup": { "id": "g-moss", "name": "Moss Scans" }, "publishedAt": "2024-05-01T00:00:00Z" },
+    { "id": "rooftop-1-en", "listingId": "rooftop-strip", "chapter": { "number": 1 }, "language": "en", "scanlationGroup": { "id": "g-moss", "name": "Moss Scans" }, "publishedAt": "2024-05-02T00:00:00Z" },
+    { "id": "kettle-1-en", "listingId": "kettle-hill", "chapter": { "number": 1, "volume": 1 }, "language": "en", "scanlationGroup": { "id": "g-steam", "name": "Steam Scans" }, "publishedAt": "2024-05-01T00:00:00Z" },
     { "id": "almanac-1-en", "listingId": "lighthouse-almanac", "chapter": { "number": 1, "title": "Spring Tides" }, "language": "en", "publishedAt": "1921-03-01T00:00:00Z" },
     { "id": "almanac-2-en", "listingId": "lighthouse-almanac", "chapter": { "number": 2, "title": "Autumn Fogs" }, "language": "en", "publishedAt": "1921-09-01T00:00:00Z" }
   ],
@@ -96,6 +135,9 @@
     "masquerade-1-en": { "kind": "image", "pages": [{ "url": "stand-in:masquerade-1-en/1" }] },
     "lanterns-1-en": { "kind": "image", "pages": [{ "url": "stand-in:lanterns-1-en/1" }, { "url": "stand-in:lanterns-1-en/2" }, { "url": "stand-in:lanterns-1-en/3" }, { "url": "stand-in:lanterns-1-en/4" }, { "url": "stand-in:lanterns-1-en/5" }] },
     "lanterns-2-en": { "kind": "image", "pages": [{ "url": "stand-in:lanterns-2-en/1" }, { "url": "stand-in:lanterns-2-en/2" }] },
+    "garden-1-en": { "kind": "image", "pages": [{ "url": "stand-in:garden-1-en/1" }, { "url": "stand-in:garden-1-en/2" }, { "url": "stand-in:garden-1-en/3" }, { "url": "stand-in:garden-1-en/4" }, { "url": "stand-in:garden-1-en/5" }, { "url": "stand-in:garden-1-en/6" }] },
+    "rooftop-1-en": { "kind": "image", "pages": [{ "url": "stand-in:rooftop-1-en/1" }, { "url": "stand-in:rooftop-1-en/2" }, { "url": "stand-in:rooftop-1-en/3" }, { "url": "stand-in:rooftop-1-en/4" }] },
+    "kettle-1-en": { "kind": "image", "pages": [{ "url": "stand-in:kettle-1-en/1" }, { "url": "stand-in:kettle-1-en/2" }, { "url": "stand-in:kettle-1-en/3" }] },
     "almanac-1-en": { "kind": "text", "format": "epub", "url": "stand-in:almanac-1-en.epub" },
     "almanac-2-en": { "kind": "text", "format": "epub", "url": "stand-in:almanac-2-en.epub" }
   }
