@@ -7,6 +7,7 @@ import {
   getPreferences,
   getReadingPosition,
   getTitle,
+  isOffline,
   saveToLibrary,
   setPreferredGroup,
   UnauthorizedError,
@@ -15,13 +16,55 @@ import {
 } from "./api";
 import { ChapterDownload, TitleDownloads, VolumeDownload } from "./downloads/DownloadControls";
 import { useDownloads, type DownloadRecord, type TitleSnapshot } from "./downloads/downloads";
+import { downloadedTitles, OfflineChapterList, OfflineNotice } from "./downloads/OfflineViews";
 import { chapterName, Credit } from "./chapter-display";
 import { LibraryToggle, positionLabel, StatusSelect } from "./library-controls";
 import { followLink, readerHref } from "./router";
 
 type Load<T> = { kind: "loading" } | { kind: "failed"; message: string } | { kind: "ready"; value: T };
 
+/** The Title page: from the server, or from what this device's downloads kept when the server can't be reached. */
 export function TitlePage({ titleId, onLocked }: { titleId: Title["id"]; onLocked: () => void }) {
+  const [offline, setOffline] = useState(false);
+  return offline ? (
+    <OfflineTitlePage titleId={titleId} />
+  ) : (
+    <OnlineTitlePage titleId={titleId} onLocked={onLocked} onOffline={() => setOffline(true)} />
+  );
+}
+
+function OfflineTitlePage({ titleId }: { titleId: Title["id"] }) {
+  const downloaded = downloadedTitles(useDownloads()).find((t) => t.titleId === titleId);
+  return (
+    <article className="title-page">
+      <p>
+        <a href="/library" onClick={followLink} className="back">
+          ← Library
+        </a>
+      </p>
+      {downloaded ? (
+        <>
+          {/* Covers come from the server, so none is shown offline. */}
+          <TitleHeader title={{ ...downloaded.title, coverUrl: undefined, unavailableSources: [] }} />
+          <OfflineNotice>Showing the Chapters downloaded to this device.</OfflineNotice>
+          <OfflineChapterList titleId={titleId} records={downloaded.records} />
+        </>
+      ) : (
+        <OfflineNotice>Nothing of this Title is downloaded to this device, so it can't be shown.</OfflineNotice>
+      )}
+    </article>
+  );
+}
+
+function OnlineTitlePage({
+  titleId,
+  onLocked,
+  onOffline,
+}: {
+  titleId: Title["id"];
+  onLocked: () => void;
+  onOffline: () => void;
+}) {
   const [title, setTitle] = useState<Load<TitleDetails>>({ kind: "loading" });
   const [languages, setLanguages] = useState<string[] | null>(null);
   const [position, setPosition] = useState<ReadingPosition | null>(null);
@@ -40,7 +83,10 @@ export function TitlePage({ titleId, onLocked }: { titleId: Title["id"]; onLocke
     let live = true;
     getTitle(titleId).then(
       (value) => live && setTitle({ kind: "ready", value }),
-      (e) => live && setTitle(fail(e, "This Title couldn't be loaded.")),
+      (e) => {
+        if (live && isOffline(e)) onOffline();
+        else if (live) setTitle(fail(e, "This Title couldn't be loaded."));
+      },
     );
     getReadingPosition(titleId).then(
       (value) => live && setPosition(value),
@@ -60,7 +106,7 @@ export function TitlePage({ titleId, onLocked }: { titleId: Title["id"]; onLocke
     return () => {
       live = false;
     };
-  }, [titleId, fail]);
+  }, [titleId, fail, onOffline]);
 
   async function changeLanguages(next: string[]) {
     setLanguages(next);

@@ -294,3 +294,31 @@ test("reads a downloaded PDF Chapter with no connection", async ({ page, context
   await expect(page.getByText(/Page 1 of \d+/)).toBeVisible();
   await expectPageShown(page, "Page 1");
 });
+
+test("shows downloaded Titles in the Library and on their Title page with no connection", async ({ page, context }) => {
+  await start(page);
+  await openTitle(page, "Night Ferry");
+  for (const chapter of ["Chapter 4", "Chapter 2"]) {
+    await chapterRow(page, chapter).getByRole("button", { name: `Download ${chapter}` }).click();
+    await expect(chapterRow(page, chapter).getByText("Downloaded", { exact: true })).toBeVisible();
+  }
+
+  await goOffline(context);
+  await page.reload();
+  await page.getByRole("link", { name: "Library", exact: true }).click();
+  await expect(page.getByRole("status").filter({ hasText: /offline/i })).toBeVisible();
+  const downloaded = page.getByRole("list", { name: "Downloaded Titles" }).getByRole("listitem");
+  await expect(downloaded).toHaveCount(1);
+  await downloaded.getByRole("link", { name: "Night Ferry" }).click();
+
+  await expect(page.getByRole("heading", { level: 2, name: "Night Ferry" })).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: /offline/i })).toBeVisible();
+  await expect(page.getByRole("region", { name: "About this Title" })).toContainText("Manga");
+  const rows = page.getByRole("list", { name: "Chapter List" }).getByRole("listitem");
+  await expect(rows).toHaveCount(2);
+  await expect(rows.nth(0)).toContainText("Chapter 2");
+  await expect(rows.nth(1)).toContainText("Chapter 4");
+  await rows.nth(1).getByRole("link", { name: "Chapter 4" }).click();
+  await expect(page.getByText("Page 1 of 1")).toBeVisible();
+  await expectPageShown(page, "Page 1");
+});
