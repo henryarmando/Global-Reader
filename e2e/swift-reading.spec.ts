@@ -3,19 +3,20 @@
 // stand-in Book "Crossing at Dusk" (plain-text Chapters 1 "Crossing" and
 // 2 "Fog"; their opening and closing sentences are fixed, see
 // packages/server/src/connectors/stand-in/dusk-crossing.ts). Time in the page
-// is a controllable clock, so pace and pauses are checked exactly.
-import { expect, test, type Page } from "@playwright/test";
+// is a controllable clock, so pace and pauses are checked exactly. Each test
+// has a server of its own, so it starts with nothing read, no Reading Positions
+// and the default Swift Reading settings, however often it runs.
+import type { Page } from "@playwright/test";
+import { expect, test } from "./support/own-server";
 import { E2E_PASSPHRASE } from "./support/passphrase";
 
 test.use({ viewport: { width: 1000, height: 800 } });
 
-// Each test's clock starts a day after the previous one's, so the Reading
-// Positions it saves are always the newest.
 let clockTime = Date.now();
 
 /** Installs a controllable clock; time runs normally until `stopTime`. */
 async function installClock(page: Page) {
-  clockTime += 24 * 3_600_000;
+  clockTime = Date.now();
   await page.clock.install({ time: clockTime });
 }
 
@@ -229,12 +230,6 @@ test("shows whole sentences at my pace, from 100 to 1,000 words per minute, reme
   await expect(panel(other).getByRole("radio", { name: "Sentence" })).toBeChecked();
   await expect(panel(other).getByRole("slider", { name: "Pace" })).toHaveValue("700");
   await otherDevice.close();
-
-  // Back to the defaults for the tests that follow.
-  await panel(page).getByRole("radio", { name: "Word" }).check();
-  const reset = page.waitForResponse((r) => r.url().includes("/api/preferences") && r.request().method() === "PATCH");
-  await pace.fill("300");
-  await reset;
 });
 
 /** The text of the paragraphs I can see in the reader now, as one line. */
@@ -268,10 +263,7 @@ async function andSaved(page: Page, action: () => Promise<void>) {
 test("starts at my Reading Position, and stopping moves my Reading Position to where I stopped", async ({ page }) => {
   await installClock(page);
   await openChapter(page, "Chapter 1: Crossing");
-  // From the first page, wherever an earlier run of this test stopped.
-  await expect(status(page)).toHaveText(/Page \d+ of \d+/);
-  const previousPage = page.getByRole("button", { name: "Previous page" });
-  while (await previousPage.isEnabled()) await andSaved(page, () => previousPage.click());
+  await expect(status(page)).toHaveText(/Page 1 of \d+/);
   for (let i = 0; i < 2; i++) await andSaved(page, () => page.getByRole("button", { name: "Next page" }).click());
   await expect(status(page)).toHaveText(/Page 3 of/);
   await stopTime(page);
@@ -426,10 +418,8 @@ test("reads a PDF with selectable text from the page I'm on, and never a scanned
   await page.getByRole("button", { name: "Search" }).click();
   await page.getByRole("list", { name: "Titles found" }).getByRole("link", { name: "The Harbour Pilot's Notebook" }).click();
   await page.getByRole("list", { name: "Chapter List" }).getByRole("link", { name: "Chapter 1: Soundings" }).click();
-  // Wherever the PDF opens (other tests read it too), go to page 2.
-  await expect(page.getByText(/Page \d of 3/)).toBeVisible();
-  if (await page.getByText(/Page 1 of 3/).isVisible()) await andSaved(page, () => page.getByRole("button", { name: "Next page" }).click());
-  if (await page.getByText(/Page 3 of 3/).isVisible()) await andSaved(page, () => page.getByRole("button", { name: "Previous page" }).click());
+  await expect(page.getByText(/Page 1 of 3/)).toBeVisible();
+  await andSaved(page, () => page.getByRole("button", { name: "Next page" }).click());
   await expect(page.getByText(/Page 2 of 3/)).toBeVisible();
   await stopTime(page);
 
