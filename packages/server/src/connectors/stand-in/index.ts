@@ -19,6 +19,7 @@ import {
   type SearchQuery,
 } from "../connector";
 import { crc32, deflateSync } from "node:zlib";
+import { drawEpub } from "./epub";
 import defaultCatalogue from "./catalogue.json" with { type: "json" };
 
 /** The stand-in's raw catalogue format: what its "Source" would answer with. */
@@ -86,15 +87,24 @@ export function createStandInConnector(options: StandInOptions = {}): Connector 
     return raw;
   };
 
-  /** Files the catalogue names but does not hold are made up: plain pages and short texts. */
+  /** Files the catalogue names but does not hold are made up: plain pages, short texts and EPUBs. */
   const drawnFile = (url: string): Uint8Array | string | undefined => {
     for (const [releaseId, content] of Object.entries(catalogue.contents)) {
       if (content.kind === "image") {
         const index = content.pages.findIndex((page) => page.url === url);
         if (index >= 0) return pagePng(index);
-      } else if (content.url === url && content.format === "text") {
+      } else if (content.url === url) {
         const release = catalogue.releases.find((r) => r.id === releaseId);
         const listing = catalogue.listings.find((l) => l.id === release?.listingId);
+        if (content.format === "epub") {
+          return drawEpub({
+            title: listing?.title ?? "Untitled",
+            author: listing?.authors[0] ?? "Anonymous",
+            chapter: release?.chapter.number ?? 1,
+            picture: pagePng(0),
+          });
+        }
+        if (content.format !== "text") return undefined;
         const heading = `${listing?.title ?? "Untitled"}, Chapter ${release?.chapter.number ?? ""}`.trim();
         return `${heading}\n\n${listing?.description ?? ""}\n`;
       }

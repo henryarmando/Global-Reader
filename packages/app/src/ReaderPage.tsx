@@ -1,11 +1,13 @@
-// The image reader: one Release of a Chapter, one page at a time. Saves my
-// Reading Position as I turn pages and offers the next Chapter at the end.
+// The reader for one Release of a Chapter. Image Chapters are read one page at
+// a time here; Text Chapters go to the text reader (TextReader.tsx). Saves my
+// Reading Position as I read and offers the next Chapter at the end.
 import type {
   ChapterListRow,
   ImageChapterContent,
   ReadingPosition,
   Release,
   Source,
+  TextChapterContent,
   Title,
   TitleDetails,
 } from "@global-reader/domain";
@@ -19,6 +21,7 @@ import {
   UnauthorizedError,
 } from "./api";
 import { followLink, readerHref, titleHref } from "./router";
+import { TextReader } from "./TextReader";
 import { chapterName, Credit } from "./TitlePage";
 
 /** How many pages after the current one are fetched ahead. */
@@ -33,6 +36,9 @@ interface Loaded {
   next?: ChapterListRow;
   sources: Map<string, Source>;
   startPage: number;
+  /** A Text Chapter's document, for the text reader. */
+  text?: TextChapterContent;
+  position: ReadingPosition | null;
 }
 
 type State = { kind: "loading" } | { kind: "failed"; message: string } | { kind: "ready"; value: Loaded };
@@ -47,19 +53,20 @@ async function load(titleId: Title["id"], release: Pick<Release, "sourceId" | "i
     getChapterList(titleId, { sort: "oldest" }),
     getReadingPosition(titleId),
   ]);
-  if (content.kind !== "image") return "This Chapter is text; the text reader isn't here yet.";
-  if (content.pages.length === 0) return "This Chapter has no pages.";
+  if (content.kind === "image" && content.pages.length === 0) return "This Chapter has no pages.";
   const rows = list.entries.filter((e): e is ChapterListRow => e.kind === "chapter");
   const at = rows.findIndex((r) => [r.chosen, ...r.alternatives].some((x) => sameRelease(x, release)));
   const row = at >= 0 ? rows[at] : undefined;
   return {
     title,
-    pages: content.pages,
+    pages: content.kind === "image" ? content.pages : [],
     row,
     release: row && [row.chosen, ...row.alternatives].find((x) => sameRelease(x, release)),
     next: at >= 0 ? rows[at + 1] : undefined,
     sources: new Map(list.sources.map((s) => [s.id, s])),
-    startPage: resumePage(position, release, content.pages.length),
+    startPage: content.kind === "image" ? resumePage(position, release, content.pages.length) : 0,
+    text: content.kind === "text" ? content : undefined,
+    position,
   };
 }
 
@@ -109,7 +116,18 @@ export function ReaderPage({
           {state.message}
         </p>
       )}
-      {state.kind === "ready" && (
+      {state.kind === "ready" && state.value.text && (
+        <TextReader
+          titleId={titleId}
+          release={release}
+          content={state.value.text}
+          position={state.value.position}
+          header={<ChapterHeading loaded={state.value} />}
+          chapterEnd={<NextChapter titleId={titleId} next={state.value.next} />}
+          onLocked={onLocked}
+        />
+      )}
+      {state.kind === "ready" && !state.value.text && (
         <PageReader titleId={titleId} release={release} loaded={state.value} onLocked={onLocked} />
       )}
     </article>
@@ -194,5 +212,24 @@ function PageReader({
         </p>
       )}
     </section>
+  );
+}
+
+function ChapterHeading({ loaded }: { loaded: Loaded }) {
+  return (
+    <>
+      <h2>{loaded.row ? chapterName(loaded.row) : "Chapter"}</h2>
+      {loaded.release && <Credit release={loaded.release} sources={loaded.sources} />}
+    </>
+  );
+}
+
+function NextChapter({ titleId, next }: { titleId: Title["id"]; next?: ChapterListRow }) {
+  return next ? (
+    <a href={readerHref(titleId, next.chosen)} onClick={followLink} className="next-chapter">
+      Next Chapter
+    </a>
+  ) : (
+    <>This is the last Chapter so far.</>
   );
 }
