@@ -59,7 +59,7 @@ const GENRES: Record<string, Genre | null> = {
   Philosophy: "Philosophical",
   Poetry: "Poetry",
   Satire: "Comedy",
-  "Science Fiction": "Sci-Fi",
+  "Science Fiction": "Science Fiction",
   Shorts: "Short Stories",
   Spirituality: "Spirituality",
   Travel: "Travel",
@@ -182,8 +182,8 @@ function readDetails(listingId: string, page: HTMLElement): ListingDetails {
     page.querySelector(`meta[property="${property}"]`)?.getAttribute("content")?.trim();
   const genres = page
     .querySelectorAll("ul.tags a")
-    .map((tag) => GENRES[tag.text.trim()] ?? (tag.text.trim() in GENRES ? null : tag.text.trim()))
-    .filter((genre): genre is Genre => genre !== null && genre !== "");
+    .map((tag) => GENRES[tag.text.trim()])
+    .filter((genre): genre is Genre => !!genre);
   return {
     id: listingId,
     sourceId: SOURCE.id,

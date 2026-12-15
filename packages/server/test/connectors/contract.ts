@@ -7,6 +7,7 @@
 // have Releases.
 import {
   CONTENT_RATINGS,
+  GENRES,
   MEDIA_TYPES,
   type ContentRating,
   type MediaType,
@@ -81,6 +82,8 @@ export function describeConnectorContract(name: string, fixtures: ContractFixtur
       });
       expect(Array.isArray(details.alternateTitles)).toBe(true);
       expect(Array.isArray(details.genres)).toBe(true);
+      // Each Source's own tags are mapped onto the app's one Genre list.
+      for (const genre of details.genres) expect(GENRES).toContain(genre);
       expect(PUBLICATION_STATUSES).toContain(details.status);
     });
 

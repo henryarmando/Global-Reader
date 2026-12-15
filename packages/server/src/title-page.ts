@@ -144,7 +144,7 @@ export function mergeTitleDetails({
 }): TitleDetails {
   const listings = found.map((f) => f.listing);
   const lead = listings[0]!;
-  const union = (pick: (l: ListingDetails) => string[]) => [...new Set(listings.flatMap(pick))];
+  const union = <T extends string>(pick: (l: ListingDetails) => T[]) => [...new Set(listings.flatMap(pick))];
   return {
     title: lead.title,
     mediaType: lead.mediaType,

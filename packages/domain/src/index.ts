@@ -20,8 +20,50 @@ export interface Source {
   homepage?: string;
 }
 
+/** The app's one shared list of Genres. Each Connector maps its Source's own tags onto it and drops the rest. */
+export const GENRES = [
+  "Action",
+  "Adventure",
+  "Biography",
+  "Boys' Love",
+  "Children's",
+  "Comedy",
+  "Crime",
+  "Drama",
+  "Fantasy",
+  "Girls' Love",
+  "Historical",
+  "Horror",
+  "Isekai",
+  "Literary Fiction",
+  "Magical Girls",
+  "Mecha",
+  "Medical",
+  "Mystery",
+  "Mythology",
+  "Nonfiction",
+  "Philosophical",
+  "Poetry",
+  "Psychological",
+  "Romance",
+  "Science Fiction",
+  "Short Stories",
+  "Slice of Life",
+  "Spirituality",
+  "Sports",
+  "Superhero",
+  "Thriller",
+  "Tragedy",
+  "Travel",
+  "Wuxia",
+] as const;
 /** A label from the app's one shared list; each Source's own tags are mapped onto it. */
-export type Genre = string;
+export type Genre = (typeof GENRES)[number];
+
+/** Whether a label is on the shared Genre list. */
+export function isGenre(label: string): label is Genre {
+  return (GENRES as readonly string[]).includes(label);
+}
 
 export type PublicationStatus = "Ongoing" | "Completed" | "Hiatus" | "Cancelled" | "Unknown";
 

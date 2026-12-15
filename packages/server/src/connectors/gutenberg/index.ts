@@ -3,7 +3,7 @@
 // /ebooks/search) and to use its machine-readable catalogue instead. So this Connector
 // downloads the catalogue file and searches its own copy; per-book requests are only
 // the book's RDF metadata (when a Listing is opened) under /cache/epub/, which is allowed.
-import type { Listing, ListingDetails, Release, Source } from "@global-reader/domain";
+import type { Genre, Listing, ListingDetails, Release, Source } from "@global-reader/domain";
 import { gunzipSync } from "node:zlib";
 import { ListingNotFoundError, ReleaseNotFoundError, type Connector, type SearchQuery } from "../connector";
 import { normalizeName, searchWords } from "../../text/normalize";
@@ -46,7 +46,7 @@ interface Book {
   shortTitle: string;
   languages: string[];
   authors: string[];
-  genres: string[];
+  genres: Genre[];
   /** Normalized title and authors, the text a search matches. */
   searchText: string;
 }
@@ -185,7 +185,7 @@ function parseCatalogue(csv: string): Map<string, Book> {
 }
 
 /** Library of Congress subject headings (matched at the start) mapped onto Genres. */
-const SUBJECT_GENRES: [prefix: string, genre: string][] = [
+const SUBJECT_GENRES: [prefix: string, genre: Genre][] = [
   ["science fiction", "Science Fiction"],
   ["fantasy fiction", "Fantasy"],
   ["horror tales", "Horror"],
@@ -201,7 +201,7 @@ const SUBJECT_GENRES: [prefix: string, genre: string][] = [
 ];
 
 /** Gutenberg's own "Category: ..." bookshelves mapped onto Genres. */
-const CATEGORY_GENRES: Record<string, string> = {
+const CATEGORY_GENRES: Record<string, Genre> = {
   "Category: Romance": "Romance",
   "Category: Crime, Thrillers and Mystery": "Mystery",
   "Category: Adventure": "Adventure",
@@ -212,8 +212,8 @@ const CATEGORY_GENRES: Record<string, string> = {
   "Category: Mythology, Legends & Folklore": "Mythology",
 };
 
-function genresOf(subjects: string[], bookshelves: string[]): string[] {
-  const genres = new Set<string>();
+function genresOf(subjects: string[], bookshelves: string[]): Genre[] {
+  const genres = new Set<Genre>();
   for (const subject of subjects) {
     const heading = subject.toLowerCase();
     for (const [prefix, genre] of SUBJECT_GENRES) if (heading.startsWith(prefix)) genres.add(genre);

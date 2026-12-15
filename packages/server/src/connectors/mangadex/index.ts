@@ -1,14 +1,16 @@
 // MangaDex through its official public API (https://api.mangadex.org/docs/).
 // The usage rules this follows are written down in docs/sources/mangadex.md.
-import type {
-  ContentRating,
-  Listing,
-  ListingDetails,
-  MediaType,
-  PublicationStatus,
-  Release,
-  ReleaseContent,
-  ScanlationGroup,
+import {
+  isGenre,
+  type ContentRating,
+  type Genre,
+  type Listing,
+  type ListingDetails,
+  type MediaType,
+  type PublicationStatus,
+  type Release,
+  type ReleaseContent,
+  type ScanlationGroup,
 } from "@global-reader/domain";
 import {
   ImageNotAllowedError,
@@ -63,8 +65,8 @@ const STATUSES: Record<string, PublicationStatus> = {
 };
 /** MangaDex has no Media Type field; the original language decides it. */
 const LANGUAGES_OF: Partial<Record<MediaType, string[]>> = { Manhwa: ["ko"], Manhua: ["zh", "zh-hk"] };
-/** MangaDex genre tag names that differ from the app's Genre names. */
-const GENRE_NAMES: Record<string, string> = { "Sci-Fi": "Science Fiction" };
+/** MangaDex genre tag names that differ from the app's Genre names; tags not on the Genre list are dropped. */
+const GENRE_NAMES: Record<string, Genre> = { "Sci-Fi": "Science Fiction" };
 const MEDIA_TYPES: MediaType[] = ["Manga", "Manhwa", "Manhua"];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -362,8 +364,8 @@ function toDetails(manga: MangaEntity): ListingDetails {
     genres: a.tags
       .filter((t) => t.attributes.group === "genre")
       .map((t) => t.attributes.name.en ?? "")
-      .filter(Boolean)
-      .map((name) => GENRE_NAMES[name] ?? name),
+      .map((name) => GENRE_NAMES[name] ?? name)
+      .filter(isGenre),
     status: (a.status && STATUSES[a.status]) || "Unknown",
   };
 }

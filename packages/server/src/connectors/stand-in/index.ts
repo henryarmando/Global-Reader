@@ -11,6 +11,7 @@ import type {
   ReleaseContent,
   Source,
 } from "@global-reader/domain";
+import { isGenre } from "@global-reader/domain";
 import {
   ListingNotFoundError,
   ReleaseNotFoundError,
@@ -39,6 +40,7 @@ export interface StandInCatalogue {
     coverColour?: string;
     contentRating: ContentRating;
     description?: string;
+    /** Labels from the shared Genre list; any other is dropped, as a real Source's tags would be. */
     genres: string[];
     status: PublicationStatus;
   }[];
@@ -68,7 +70,7 @@ export function createStandInConnector(options: StandInOptions = {}): Connector 
     contentRating: raw.contentRating,
     alternateTitles: raw.alternateTitles,
     description: raw.description,
-    genres: raw.genres,
+    genres: raw.genres.filter(isGenre),
     status: raw.status,
   });
 
