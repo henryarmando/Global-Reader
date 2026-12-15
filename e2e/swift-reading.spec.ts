@@ -80,6 +80,21 @@ test("flashes a Text Chapter word by word at my pace, in a panel over the blurre
   expect(await after(page, 200)).toBe("at");
 });
 
+test("opens already showing the first word, never blank", async ({ page }) => {
+  await installClock(page);
+  await openChapter(page, "Chapter 1: Crossing");
+  await stopTime(page);
+  // What the panel shows the moment it is on the page, before the browser does anything else.
+  const firstSeen = await page.evaluate(async () => {
+    [...document.querySelectorAll("button")].find((b) => b.textContent === "Swift Reading")!.click();
+    while (!document.querySelector('[aria-label="Now showing"]')) await Promise.resolve();
+    return document.querySelector('[aria-label="Now showing"]')!.textContent;
+  });
+  // Time is stopped, so it still shows that word.
+  await expect(shown(page)).not.toHaveText("");
+  expect(firstSeen).toBe(await showing(page));
+});
+
 test("is offered only on Text Chapters", async ({ page }) => {
   await page.goto("/");
   if (await page.getByLabel("Passphrase").isVisible()) {
@@ -253,6 +268,10 @@ async function andSaved(page: Page, action: () => Promise<void>) {
 test("starts at my Reading Position, and stopping moves my Reading Position to where I stopped", async ({ page }) => {
   await installClock(page);
   await openChapter(page, "Chapter 1: Crossing");
+  // From the first page, wherever an earlier run of this test stopped.
+  await expect(status(page)).toHaveText(/Page \d+ of \d+/);
+  const previousPage = page.getByRole("button", { name: "Previous page" });
+  while (await previousPage.isEnabled()) await andSaved(page, () => previousPage.click());
   for (let i = 0; i < 2; i++) await andSaved(page, () => page.getByRole("button", { name: "Next page" }).click());
   await expect(status(page)).toHaveText(/Page 3 of/);
   await stopTime(page);
