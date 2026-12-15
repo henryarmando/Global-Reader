@@ -2,6 +2,7 @@
 // Each preference is one row, so adding a preference needs only a default in
 // the domain package and a check below, never a schema change.
 import {
+  AUTO_DOWNLOAD_MAX,
   DEFAULT_PREFERENCES,
   IMAGE_LAYOUTS,
   PAGE_FITS,
@@ -30,6 +31,7 @@ const VALID: { [K in keyof Preferences]: (value: unknown) => value is Preference
   readingDirections: (v): v is Preferences["readingDirections"] =>
     typeof v === "object" && v !== null && !Array.isArray(v) && Object.values(v).every(oneOf(READING_DIRECTIONS)),
   textReader: isTextReaderSettings,
+  autoDownloadNext: (v): v is number => Number.isInteger(v) && (v as number) >= 0 && (v as number) <= AUTO_DOWNLOAD_MAX,
 };
 
 function isTextReaderSettings(value: unknown): value is TextReaderSettings {
