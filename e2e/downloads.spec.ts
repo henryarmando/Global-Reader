@@ -67,3 +67,18 @@ test("downloads one Chapter, using the Release its row shows, and reads it with 
   await page.getByRole("button", { name: "Next page" }).click();
   await expectPageShown(page, "Page 2");
 });
+
+test("reads a downloaded Text Chapter with no connection", async ({ page, context }) => {
+  await start(page);
+  await openTitle(page, "The Cartographer's Letters");
+  const row = chapterRow(page, "Chapter 1");
+  await row.getByRole("button", { name: "Download Chapter 1" }).click();
+  await expect(row.getByText("Downloaded", { exact: true })).toBeVisible();
+  const address = await readerAddress(page, "Chapter 1");
+
+  await goOffline(context);
+  await page.goto(address);
+  await expect(page.getByRole("heading", { name: "Chapter 1" })).toBeVisible();
+  await expect(page.frameLocator('iframe[title="Chapter text"]').getByText(/^\[1\.1\]/)).toBeVisible();
+  await expect(page.getByText(/Page 1 of \d+/)).toBeVisible();
+});

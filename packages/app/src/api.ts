@@ -1,19 +1,20 @@
 // The app's only way to reach the server. Holds this device's token.
-import type {
-  ChapterList,
-  LibraryEntry,
-  MediaType,
-  Preferences,
-  ReadingLocation,
-  ReadingPosition,
-  ReadingStatus,
-  Release,
-  ReleaseContent,
-  ScanlationGroup,
-  SearchProgress,
-  Source,
-  Title,
-  TitleDetails,
+import {
+  DEFAULT_PREFERENCES,
+  type ChapterList,
+  type LibraryEntry,
+  type MediaType,
+  type Preferences,
+  type ReadingLocation,
+  type ReadingPosition,
+  type ReadingStatus,
+  type Release,
+  type ReleaseContent,
+  type ScanlationGroup,
+  type SearchProgress,
+  type Source,
+  type Title,
+  type TitleDetails,
 } from "@global-reader/domain";
 
 const TOKEN_KEY = "global-reader.device-token";
@@ -100,16 +101,51 @@ export async function search(
   if (buffered.trim()) onProgress(JSON.parse(buffered) as SearchProgress);
 }
 
-export function getPreferences(): Promise<Preferences> {
-  return call<Preferences>("/api/preferences");
+const PREFERENCES_KEY = "global-reader.preferences";
+
+/** The preferences last heard from the server, kept so readers can open with no connection. */
+function keepPreferences(preferences: Preferences): Preferences {
+  try {
+    localStorage.setItem(PREFERENCES_KEY, JSON.stringify(preferences));
+  } catch {
+    // Storage unavailable: nothing kept.
+  }
+  return preferences;
 }
 
-export function setPreferences(changes: Partial<Preferences>): Promise<Preferences> {
-  return call<Preferences>("/api/preferences", {
-    method: "PATCH",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify(changes),
-  });
+function keptPreferences(): Preferences {
+  try {
+    const kept = localStorage.getItem(PREFERENCES_KEY);
+    if (kept) return { ...DEFAULT_PREFERENCES, ...(JSON.parse(kept) as Partial<Preferences>) };
+  } catch {
+    // Storage unavailable or unreadable: use the defaults.
+  }
+  return DEFAULT_PREFERENCES;
+}
+
+/** True when a request failed because the server couldn't be reached (fetch rejects with a TypeError). */
+export function isOffline(e: unknown): boolean {
+  return e instanceof TypeError;
+}
+
+/** My preferences; with no connection, the ones last heard from the server. */
+export async function getPreferences(): Promise<Preferences> {
+  try {
+    return keepPreferences(await call<Preferences>("/api/preferences"));
+  } catch (e) {
+    if (isOffline(e)) return keptPreferences();
+    throw e;
+  }
+}
+
+export async function setPreferences(changes: Partial<Preferences>): Promise<Preferences> {
+  return keepPreferences(
+    await call<Preferences>("/api/preferences", {
+      method: "PATCH",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(changes),
+    }),
+  );
 }
 
 function titlePath(titleId: Title["id"]): string {
