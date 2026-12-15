@@ -91,6 +91,8 @@ The app never fetches from a Source. Every file the server hands out (covers, pa
 
 File URLs are signed with a key derived from the passphrase (`packages/server/src/file-urls.ts`) and are only ever given to device-token holders; the signature is the permission, so a plain `<img src>` (or a download link) works without the token. Use the URLs exactly as the server gives them; never build them. The server fetches images with the Connector's optional `fetchImage` (MangaDex uses it for MangaDex@Home and its reports) and other files with `fetchFile`, falling back to plain `fetch`.
 
+PDF Chapters are drawn in the browser with pdf.js (`packages/app/src/pdf/`) and shown as fixed pages in the image reader. pdf.js's own data files (fonts, character maps, image decoders; never its scripting engine) are copied into the build under `/pdfjs/` by `packages/app/vite.config.ts`. A PDF with selectable text is a Text Chapter; a scanned PDF is not.
+
 ## Downloads
 
 Downloads live in each browser's own storage (IndexedDB), not on the server: `packages/app/src/downloads/`. A download takes the Release its Chapter List row shows, asks the server for that Release's content and stores every file at its signed URL, one Release at a time. The reader opens a downloaded Release from storage before trying the server, so it reads with no connection; the Title, Chapter List and Reading Position come from the server when it answers and from what the download kept when it doesn't. Reading Positions saved with no connection are kept and sent when the device is back online. The service worker keeps the app shell available offline. Auto-download of the next Chapters is the `autoDownloadNext` preference (0, off, by default).

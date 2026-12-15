@@ -223,3 +223,18 @@ test("opens downloads from the Downloads page with no connection and syncs my pl
   await page.getByRole("link", { name: "← Harbor Lights" }).click();
   await expect(page.getByRole("link", { name: /Continue reading.*Chapter 4.*page 2/ })).toBeVisible();
 });
+
+test("reads a downloaded PDF Chapter with no connection", async ({ page, context }) => {
+  await start(page);
+  await openTitle(page, "The Cartographer's Letters");
+  const row = chapterRow(page, "Chapter 3");
+  await row.getByRole("button", { name: "Download Chapter 3" }).click();
+  await expect(row.getByText("Downloaded", { exact: true })).toBeVisible();
+  const address = await readerAddress(page, "Chapter 3");
+
+  await goOffline(context);
+  await page.goto(address);
+  await expect(page.getByRole("heading", { name: "Chapter 3" })).toBeVisible();
+  await expect(page.getByText(/Page 1 of \d+/)).toBeVisible();
+  await expectPageShown(page, "Page 1");
+});

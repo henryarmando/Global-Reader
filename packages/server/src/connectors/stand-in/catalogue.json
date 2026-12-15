@@ -145,6 +145,18 @@
       "description": "A made-up book in EPUB Text Chapters, for reading text offline.",
       "genres": ["Literary Fiction"],
       "status": "Completed"
+    },
+    {
+      "id": "pilot-notebook",
+      "title": "The Harbour Pilot's Notebook",
+      "alternateTitles": [],
+      "mediaType": "Book",
+      "authors": ["Tamsin Hale"],
+      "coverColour": "#6b4f33",
+      "contentRating": "Safe",
+      "description": "A made-up book in PDF Chapters: the first has selectable text, the second is scanned pages.",
+      "genres": ["Literary Fiction"],
+      "status": "Completed"
     }
   ],
   "releases": [
@@ -173,7 +185,10 @@
     { "id": "ferry-4-en", "listingId": "night-ferry", "chapter": {"number": 4}, "language": "en", "scanlationGroup": { "id": "g-oar", "name": "Oar Scans"}, "publishedAt": "2024-07-04T00:00:00Z" },
     { "id": "ferry-5-en", "listingId": "night-ferry", "chapter": {"number": 5}, "language": "en", "scanlationGroup": { "id": "g-oar", "name": "Oar Scans"}, "publishedAt": "2024-07-05T00:00:00Z" },
     { "id": "letters-1-en", "listingId": "cartographer-letters", "chapter": {"number": 1}, "language": "en", "publishedAt": "1890-01-01T00:00:00Z" },
-    { "id": "letters-2-en", "listingId": "cartographer-letters", "chapter": {"number": 2}, "language": "en", "publishedAt": "1890-02-01T00:00:00Z" }
+    { "id": "letters-2-en", "listingId": "cartographer-letters", "chapter": {"number": 2}, "language": "en", "publishedAt": "1890-02-01T00:00:00Z" },
+    { "id": "letters-3-en", "listingId": "cartographer-letters", "chapter": { "number": 3 }, "language": "en", "publishedAt": "1890-03-01T00:00:00Z" },
+    { "id": "pilot-1-en", "listingId": "pilot-notebook", "chapter": { "number": 1, "title": "Soundings" }, "language": "en", "publishedAt": "1934-04-01T00:00:00Z" },
+    { "id": "pilot-2-en", "listingId": "pilot-notebook", "chapter": { "number": 2, "title": "Old Charts" }, "language": "en", "publishedAt": "1934-10-01T00:00:00Z" }
   ],
   "contents": {
     "magus-1-en": { "kind": "image", "pages": [{ "url": "stand-in:magus-1-en/1" }, { "url": "stand-in:magus-1-en/2" }] },
@@ -201,6 +216,9 @@
     "ferry-4-en": {"kind": "image", "pages": [{"url": "stand-in:ferry-4-en/1"}]},
     "ferry-5-en": {"kind": "image", "pages": [{"url": "stand-in:ferry-5-en/1"}]},
     "letters-1-en": {"kind": "text", "format": "epub", "url": "stand-in:letters-1-en.epub"},
-    "letters-2-en": {"kind": "text", "format": "epub", "url": "stand-in:letters-2-en.epub"}
+    "letters-2-en": {"kind": "text", "format": "epub", "url": "stand-in:letters-2-en.epub"},
+    "letters-3-en": { "kind": "text", "format": "pdf", "url": "stand-in:letters-3-en.pdf" },
+    "pilot-1-en": { "kind": "text", "format": "pdf", "url": "stand-in:pilot-1-en.pdf" },
+    "pilot-2-en": { "kind": "text", "format": "pdf", "url": "stand-in:pilot-2-en.scanned.pdf" }
   }
 }
