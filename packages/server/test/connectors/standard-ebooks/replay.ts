@@ -16,8 +16,16 @@ const SAVED: Record<string, { file: string; status?: number; contentType?: strin
   "https://standardebooks.org/ebooks?query=jane+austen&per-page=48": { file: "search-jane-austen.xhtml" },
   "https://standardebooks.org/ebooks?query=frankenstein&per-page=48": { file: "search-frankenstein.xhtml" },
   "https://standardebooks.org/ebooks?query=zzqxnomatch&per-page=48": { file: "search-no-match.xhtml" },
+  // Lists a placeholder for a book not yet in the U.S. public domain next to a real ebook.
+  "https://standardebooks.org/ebooks?query=to+kill+a+mockingbird&per-page=48": {
+    file: "search-to-kill-a-mockingbird.xhtml",
+  },
   "https://standardebooks.org/ebooks/bram-stoker/dracula": { file: "book-bram-stoker-dracula.xhtml" },
   "https://standardebooks.org/ebooks/mary-shelley/frankenstein": { file: "book-mary-shelley-frankenstein.xhtml" },
+  // A placeholder page (200, but no ebook): the book enters the U.S. public domain in 2057.
+  "https://standardebooks.org/ebooks/harper-lee/to-kill-a-mockingbird": {
+    file: "book-harper-lee-to-kill-a-mockingbird.xhtml",
+  },
   "https://standardebooks.org/ebooks/bram-stoker/dracula/downloads/bram-stoker_dracula.epub": {
     file: "download-bram-stoker-dracula-epub.xhtml",
   },
