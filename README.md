@@ -41,6 +41,16 @@ Server settings (environment variables):
 | `GLOBAL_READER_APP_DIR` | `packages/app/dist` | Built app to serve. |
 | `HOST`, `PORT` | `127.0.0.1`, `8787` | Where to listen. |
 | `GLOBAL_READER_STAND_IN` | on | Set to `0` to drop the made-up stand-in Source. |
+| `GLOBAL_READER_MANGADEX` | on | Set to `0` to drop MangaDex. |
+| `GLOBAL_READER_MANGADEX_EXCLUDED_GROUPS` | (none) | Comma-separated MangaDex Scanlation Group ids whose Releases are hidden, for honouring removal requests. |
+
+## Sources
+
+| Source | Connector | Rules it follows |
+| --- | --- | --- |
+| [MangaDex](https://mangadex.org) | `packages/server/src/connectors/mangadex/` | [docs/sources/mangadex.md](docs/sources/mangadex.md) |
+
+Covers and pages reach the app only through the server, at signed `/api/images/<source>` URLs.
 
 For development with live reload, run the server and the app's dev server side by side; the dev server forwards `/api` to the server:
 

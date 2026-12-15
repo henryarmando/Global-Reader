@@ -43,6 +43,25 @@ export interface Connector {
     signal?: AbortSignal,
   ): Promise<Release[]>;
   getReleaseContent(releaseId: string, signal?: AbortSignal): Promise<ReleaseContent>;
+  /**
+   * Fetches an image (cover or page) this Connector handed out as a URL, so the
+   * server can pass it through and the app never calls a Source directly.
+   * Connectors whose image URLs need no special handling may leave it out.
+   * Throws ImageNotAllowedError for a URL the Connector would not hand out.
+   */
+  fetchImage?(url: string, signal?: AbortSignal): Promise<SourceImage>;
+}
+
+export interface SourceImage {
+  contentType: string;
+  body: Uint8Array;
+}
+
+export class ImageNotAllowedError extends Error {
+  constructor(sourceId: string, url: string) {
+    super(`${sourceId} does not serve images from ${url}`);
+    this.name = "ImageNotAllowedError";
+  }
 }
 
 export class ListingNotFoundError extends Error {

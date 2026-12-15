@@ -1,0 +1,95 @@
+[
+  {
+    "method": "GET",
+    "url": "https://api.mangadex.org/manga?title=ancient+magus+bride&limit=20&contentRating%5B%5D=safe&contentRating%5B%5D=suggestive&contentRating%5B%5D=erotica&contentRating%5B%5D=pornographic&includes%5B%5D=author&includes%5B%5D=artist&includes%5B%5D=cover_art&order%5Brelevance%5D=desc",
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "x-cache": "HIT (fresh)"
+    },
+    "bodyFile": "manga-1426a070.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.mangadex.org/manga?title=ancient+magus+bride&limit=20&contentRating%5B%5D=safe&contentRating%5B%5D=suggestive&contentRating%5B%5D=erotica&contentRating%5B%5D=pornographic&excludedOriginalLanguage%5B%5D=ko&excludedOriginalLanguage%5B%5D=zh&excludedOriginalLanguage%5B%5D=zh-hk&includes%5B%5D=author&includes%5B%5D=artist&includes%5B%5D=cover_art&order%5Brelevance%5D=desc",
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "x-cache": "HIT (fresh)"
+    },
+    "bodyFile": "manga-5104fc68.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.mangadex.org/manga?title=ancient+magus+bride&limit=20&contentRating%5B%5D=safe&includes%5B%5D=author&includes%5B%5D=artist&includes%5B%5D=cover_art&order%5Brelevance%5D=desc",
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "x-cache": "MISS"
+    },
+    "bodyFile": "manga-687c00a3.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.mangadex.org/manga?title=solo+leveling&limit=20&contentRating%5B%5D=safe&originalLanguage%5B%5D=ko&includes%5B%5D=author&includes%5B%5D=artist&includes%5B%5D=cover_art&order%5Brelevance%5D=desc",
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "x-cache": "HIT (fresh)"
+    },
+    "bodyFile": "manga-204138c7.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.mangadex.org/manga/195023bf-cf9a-4772-94ef-09dd6eddea84?includes%5B%5D=author&includes%5B%5D=artist&includes%5B%5D=cover_art",
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "x-cache": "HIT (fresh)"
+    },
+    "bodyFile": "manga-195023bf-cf9a-4772-94ef-09dd6eddea84-237711e5.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://uploads.mangadex.org/covers/195023bf-cf9a-4772-94ef-09dd6eddea84/2247a839-758e-4fd5-b179-cbea596044fb.jpg.512.jpg",
+    "status": 200,
+    "headers": {
+      "content-type": "image/jpeg",
+      "x-cache": "HIT"
+    },
+    "bodyFile": "covers-195023bf-cf9a-4772-94ef-09dd6eddea84-2247a839-758e-4f-f2297753.jpeg"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.mangadex.org/manga/195023bf-cf9a-4772-94ef-09dd6eddea84/feed?translatedLanguage%5B%5D=en&includes%5B%5D=scanlation_group&order%5Bvolume%5D=asc&order%5Bchapter%5D=asc&limit=500&offset=0&contentRating%5B%5D=safe&contentRating%5B%5D=suggestive&contentRating%5B%5D=erotica&contentRating%5B%5D=pornographic&includeExternalUrl=0&includeEmptyPages=0&includeUnavailable=0",
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "x-cache": "MISS"
+    },
+    "bodyFile": "manga-195023bf-cf9a-4772-94ef-09dd6eddea84-feed-d937cd85.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.mangadex.org/at-home/server/38188cca-f0bc-43d6-a0bc-3adcebc68d83",
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "x-cache": "MISS",
+      "x-ratelimit-limit": "40",
+      "x-ratelimit-remaining": "39",
+      "x-ratelimit-retry-after": "1797322054"
+    },
+    "bodyFile": "at-home-server-38188cca-f0bc-43d6-a0bc-3adcebc68d83-5621d340.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://cmdxd98sb0x3yprd.mangadex.network/data/f75240926871411fb933411dc5128829/x1-cb1a9dcf60a61ca1d3575ff63e99914678c1a906b44033736aefe4a9e30f5c7d.jpg",
+    "status": 200,
+    "headers": {
+      "content-type": "image/jpeg",
+      "x-cache": "MISS"
+    },
+    "bodyFile": "data-f75240926871411fb933411dc5128829-x1-cb1a9dcf60a61ca1d35-412f97a6.jpeg"
+  }
+]
