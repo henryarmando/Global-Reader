@@ -206,13 +206,81 @@ export async function saveReadingPosition(
   release: Pick<Release, "sourceId" | "id">,
   location: ReadingLocation,
 ): Promise<ReadingPosition> {
-  const body = { sourceId: release.sourceId, releaseId: release.id, location, updatedAt: new Date().toISOString() };
+  const save: PositionSave = { sourceId: release.sourceId, releaseId: release.id, location, updatedAt: new Date().toISOString() };
+  try {
+    return await putReadingPosition(titleId, save);
+  } catch (e) {
+    // Reading a download with no connection: send it once I'm back online.
+    if (isOffline(e)) keepPendingPosition(titleId, save);
+    throw e;
+  }
+}
+
+interface PositionSave {
+  sourceId: Release["sourceId"];
+  releaseId: Release["id"];
+  location: ReadingLocation;
+  updatedAt: string;
+}
+
+async function putReadingPosition(titleId: Title["id"], save: PositionSave): Promise<ReadingPosition> {
   const answer = await call<{ position: ReadingPosition }>(`${titlePath(titleId)}/reading-position`, {
     method: "PUT",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify(body),
+    body: JSON.stringify(save),
   });
+  forgetPendingPosition(titleId, save);
   return answer.position;
+}
+
+const PENDING_POSITIONS_KEY = "global-reader.pending-positions";
+
+function pendingPositions(): Record<Title["id"], PositionSave> {
+  try {
+    return JSON.parse(localStorage.getItem(PENDING_POSITIONS_KEY) ?? "{}") as Record<Title["id"], PositionSave>;
+  } catch {
+    return {};
+  }
+}
+
+function writePendingPositions(pending: Record<Title["id"], PositionSave>): void {
+  try {
+    if (Object.keys(pending).length === 0) localStorage.removeItem(PENDING_POSITIONS_KEY);
+    else localStorage.setItem(PENDING_POSITIONS_KEY, JSON.stringify(pending));
+  } catch {
+    // Storage unavailable: the position is lost, as it would be without this.
+  }
+}
+
+function keepPendingPosition(titleId: Title["id"], save: PositionSave): void {
+  const pending = pendingPositions();
+  const kept = pending[titleId];
+  if (!kept || kept.updatedAt <= save.updatedAt) writePendingPositions({ ...pending, [titleId]: save });
+}
+
+function forgetPendingPosition(titleId: Title["id"], sent: PositionSave): void {
+  const pending = pendingPositions();
+  if (pending[titleId] && pending[titleId].updatedAt <= sent.updatedAt) {
+    delete pending[titleId];
+    writePendingPositions(pending);
+  }
+}
+
+/** Sends Reading Positions saved with no connection. The server keeps whichever is newest. */
+export async function sendPendingPositions(): Promise<void> {
+  for (const [titleId, save] of Object.entries(pendingPositions())) {
+    try {
+      await putReadingPosition(titleId, save);
+    } catch (e) {
+      if (isOffline(e)) return;
+      // Refused (say, a Release that no longer exists): drop it rather than retry forever.
+      forgetPendingPosition(titleId, save);
+    }
+  }
+}
+
+if (typeof window !== "undefined") {
+  window.addEventListener("online", () => void sendPendingPositions());
 }
 
 export interface LibraryFilter {

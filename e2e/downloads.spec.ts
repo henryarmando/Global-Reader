@@ -198,3 +198,28 @@ test("filters my Library to the Titles I have downloaded", async ({ page }) => {
   await page.getByRole("checkbox", { name: "Downloaded" }).uncheck();
   await expect(entries.filter({ hasText: "The Cartographer's Letters" })).toHaveCount(1);
 });
+
+test("opens downloads from the Downloads page with no connection and syncs my place once back online", async ({
+  page,
+  context,
+}) => {
+  await start(page);
+  await openTitle(page, "Harbor Lights");
+  await chapterRow(page, "Chapter 4").getByRole("button", { name: "Download Chapter 4" }).click();
+  await expect(chapterRow(page, "Chapter 4").getByText("Downloaded", { exact: true })).toBeVisible();
+
+  await goOffline(context);
+  await page.reload();
+  await page.getByRole("link", { name: "Downloads" }).click();
+  await page.getByRole("list", { name: "Downloads of Harbor Lights" }).getByRole("link", { name: "Chapter 4" }).click();
+  await expect(page.getByText("Page 1 of 2")).toBeVisible();
+  await page.getByRole("button", { name: "Next page" }).click();
+  await expect(page.getByText("Page 2 of 2")).toBeVisible();
+  await expectPageShown(page, "Page 2");
+
+  const synced = page.waitForResponse((r) => r.url().includes("/reading-position") && r.request().method() === "PUT");
+  await context.setOffline(false);
+  await synced;
+  await page.getByRole("link", { name: "← Harbor Lights" }).click();
+  await expect(page.getByRole("link", { name: /Continue reading.*Chapter 4.*page 2/ })).toBeVisible();
+});

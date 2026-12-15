@@ -90,3 +90,7 @@ The app never fetches from a Source. Every file the server hands out (covers, pa
 | `GET /api/sources/:sourceId/covers?url=…&sig=…` | The signature | A Listing's cover. Search results carry these in `coverUrl` (inline `data:` covers are left as they are). |
 
 File URLs are signed with a key derived from the passphrase (`packages/server/src/file-urls.ts`) and are only ever given to device-token holders; the signature is the permission, so a plain `<img src>` (or a download link) works without the token. Use the URLs exactly as the server gives them; never build them. The server fetches images with the Connector's optional `fetchImage` (MangaDex uses it for MangaDex@Home and its reports) and other files with `fetchFile`, falling back to plain `fetch`.
+
+## Downloads
+
+Downloads live in each browser's own storage (IndexedDB), not on the server: `packages/app/src/downloads/`. A download takes the Release its Chapter List row shows, asks the server for that Release's content and stores every file at its signed URL, one Release at a time. The reader opens a downloaded Release from storage before trying the server, so it reads with no connection; the Title, Chapter List and Reading Position come from the server when it answers and from what the download kept when it doesn't. Reading Positions saved with no connection are kept and sent when the device is back online. The service worker keeps the app shell available offline. Auto-download of the next Chapters is the `autoDownloadNext` preference (0, off, by default).
