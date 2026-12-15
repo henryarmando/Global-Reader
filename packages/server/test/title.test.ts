@@ -72,7 +72,7 @@ interface Gap {
   volume?: number;
 }
 interface ChapterListResponse {
-  entries: (Row | Gap)[];
+  chapters: (Row | Gap)[];
   languages: string[];
   scanlationGroups: { id: string; name: string }[];
   sources: { id: string; name: string }[];
@@ -88,7 +88,7 @@ async function chapterList(query: string): Promise<ChapterListResponse> {
 
 /** Compact view: chapter number (or "gap n") and the chosen Release's group. */
 function summary(list: ChapterListResponse): string[] {
-  return list.entries.map((e) =>
+  return list.chapters.map((e) =>
     e.kind === "gap" ? `gap ${e.number}` : `${e.chapter.number ?? e.chapter.title} ${e.chosen.scanlationGroup?.id ?? "-"}`,
   );
 }
@@ -216,7 +216,7 @@ describe("Chapter List", () => {
       connectors: [source("a", [manga("hl")], [rel(10, "x", 10), rel(2, "x", 2), rel(9.5, "x", 9), rel(1, "x", 1), rel(9, "x", 8)])],
     });
     const list = await chapterList("");
-    expect(list.entries.map((e) => (e.kind === "chapter" ? e.chapter.number : `gap ${e.number}`))).toEqual([
+    expect(list.chapters.map((e) => (e.kind === "chapter" ? e.chapter.number : `gap ${e.number}`))).toEqual([
       1, 2, "gap 3", "gap 4", "gap 5", "gap 6", "gap 7", "gap 8", 9, 9.5, 10,
     ]);
   });
@@ -250,7 +250,7 @@ describe("Chapter List", () => {
     const list = await chapterList("");
 
     expect(summary(list)).toEqual(["1 old", "2 old", "3 fast", "4 old"]);
-    expect(list.entries.map((e) => e.kind === "chapter" && e.groupChanged)).toEqual([false, false, true, true]);
+    expect(list.chapters.map((e) => e.kind === "chapter" && e.groupChanged)).toEqual([false, false, true, true]);
   });
 
   it("chooses the newest Release in my languages when no group is preferred", async () => {
@@ -259,7 +259,7 @@ describe("Chapter List", () => {
     });
     const list = await chapterList("");
     expect(summary(list)).toEqual(["1 fast"]);
-    const row = list.entries[0] as Row;
+    const row = list.chapters[0] as Row;
     expect(row.alternatives.map((r) => r.scanlationGroup?.id)).toEqual(["old"]);
   });
 
@@ -308,7 +308,7 @@ describe("Chapter List", () => {
 
     const old = await chapterList("scanlationGroup=old");
     expect(summary(old)).toEqual(["1 old", "2 old"]);
-    expect((old.entries[0] as Row).alternatives.map((r) => r.scanlationGroup?.id)).toEqual(["fast"]);
+    expect((old.chapters[0] as Row).alternatives.map((r) => r.scanlationGroup?.id)).toEqual(["fast"]);
   });
 
   it("sorts newest-first or oldest-first", async () => {
@@ -319,7 +319,7 @@ describe("Chapter List", () => {
     expect(summary(await chapterList("sort=oldest"))).toEqual(["1 x", "2 x", "3 y"]);
     // The group-change marker still belongs to the row where the new group takes over.
     const newest = await chapterList("sort=newest");
-    expect(newest.entries.map((e) => e.kind === "chapter" && e.groupChanged)).toEqual([true, false, false]);
+    expect(newest.chapters.map((e) => e.kind === "chapter" && e.groupChanged)).toEqual([true, false, false]);
   });
 
   it("shows missing whole-number Chapters as Gaps but not missing decimal Chapters", async () => {
@@ -347,7 +347,7 @@ describe("Chapter List", () => {
       ],
     });
     const list = await chapterList("");
-    expect(list.entries.map((e) => [e.kind === "gap" ? `gap ${e.number}` : e.chapter.number, e.kind === "gap" ? e.volume : e.chapter.volume])).toEqual([
+    expect(list.chapters.map((e) => [e.kind === "gap" ? `gap ${e.number}` : e.chapter.number, e.kind === "gap" ? e.volume : e.chapter.volume])).toEqual([
       [1, 1],
       ["gap 2", 1],
       [3, 1],
@@ -365,14 +365,36 @@ describe("Chapter List", () => {
       ],
     });
     const list = await chapterList("");
-    expect(list.entries).toHaveLength(1);
-    const row = list.entries[0] as Row;
+    expect(list.chapters).toHaveLength(1);
+    const row = list.chapters[0] as Row;
     expect(row.chosen).toMatchObject({ sourceId: "b", scanlationGroup: { id: "y", name: "Group y" }, language: "en" });
     expect(row.alternatives).toMatchObject([{ sourceId: "a", scanlationGroup: { id: "x", name: "Group x" } }]);
     expect(list.sources).toEqual([
       { id: "a", name: "Source a" },
       { id: "b", name: "Source b" },
     ]);
+  });
+
+  it("shows a Book offered whole on two Sources as one numbered row, the other Source's Release an alternative", async () => {
+    const book = (sourceId: string, listingId: string, author: string, day: number) =>
+      createStandInConnector({
+        catalogue: {
+          source: { id: sourceId, name: `Source ${sourceId}` },
+          mediaTypes: ["Book"],
+          listings: [manga(listingId, { mediaType: "Book", authors: [author], status: "Completed" })],
+          releases: [rel(1, undefined, day, { listingId, title: "Hollow Lantern" })],
+          contents: {},
+        },
+      });
+    server = await startTestServer({
+      connectors: [book("a", "hl", "Mira Oka", 1), book("b", "hl-book", "Oka, Mira", 2)],
+    });
+    const list = await chapterList("");
+    expect(list.chapters).toHaveLength(1);
+    const row = list.chapters[0] as Row;
+    expect(row).toMatchObject({ kind: "chapter", chapter: { number: 1 } });
+    expect([row.chosen.sourceId, ...row.alternatives.map((r) => r.sourceId)].sort()).toEqual(["a", "b"]);
+    expect(row.alternatives).toHaveLength(1);
   });
 
   it("shows both rows when two Sources number the same Chapter differently", async () => {

@@ -30,7 +30,10 @@ export interface Connector {
   search(query: SearchQuery, signal?: AbortSignal): Promise<Listing[]>;
   /** Throws ListingNotFoundError for an id the Source does not know. */
   getListingDetails(listingId: string, signal?: AbortSignal): Promise<ListingDetails>;
-  /** Releases of a Listing, only in the given languages (BCP 47); omitted means all. */
+  /**
+   * Releases of a Listing, only in the given languages (BCP 47); omitted means all.
+   * A Book offered whole, as one Release, is Chapter 1 (the contract suite checks this).
+   */
   getReleases(
     listingId: string,
     options?: { languages?: string[] },

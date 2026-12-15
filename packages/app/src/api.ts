@@ -153,6 +153,17 @@ function titlePath(titleId: Title["id"]): string {
   return `/api/titles/${encodeURIComponent(titleId)}`;
 }
 
+/**
+ * The id each of these Title ids names now: itself, or the Title it has since joined (ADR 0005).
+ * Ids the server never gave out are left out.
+ */
+export async function currentTitleIds(titleIds: Title["id"][]): Promise<Map<Title["id"], Title["id"]>> {
+  if (titleIds.length === 0) return new Map();
+  const params = new URLSearchParams(titleIds.map((id) => ["id", id]));
+  const answer = await call<{ titleIds: Record<Title["id"], Title["id"] | null> }>(`/api/title-ids?${params}`);
+  return new Map(Object.entries(answer.titleIds).flatMap(([id, now]) => (now ? [[id, now] as const] : [])));
+}
+
 export function getTitle(titleId: Title["id"]): Promise<TitleDetails> {
   return call<TitleDetails>(titlePath(titleId));
 }
@@ -165,7 +176,7 @@ export interface ChapterListQuery {
 }
 
 export interface ChapterListAnswer {
-  entries: ChapterList;
+  chapters: ChapterList;
   sources: Source[];
   /** Sources of the Title that didn't answer just now; their Releases are missing. */
   unavailableSources: Source[];
@@ -219,7 +230,7 @@ export async function saveReadingPosition(
   }
 }
 
-interface PositionSave {
+export interface PositionSave {
   sourceId: Release["sourceId"];
   releaseId: Release["id"];
   location: ReadingLocation;
@@ -267,6 +278,11 @@ function forgetPendingPosition(titleId: Title["id"], sent: PositionSave): void {
     delete pending[titleId];
     writePendingPositions(pending);
   }
+}
+
+/** The Reading Position saved on this device with no connection and not sent yet, if any. */
+export function keptPosition(titleId: Title["id"]): PositionSave | undefined {
+  return pendingPositions()[titleId];
 }
 
 /** Sends Reading Positions saved with no connection. The server keeps whichever is newest. */

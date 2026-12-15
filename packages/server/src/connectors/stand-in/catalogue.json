@@ -170,6 +170,31 @@
       "genres": ["Literary Fiction"],
       "status": "Completed"
     }
+,
+    {
+      "id": "salt-road",
+      "title": "The Salt Road",
+      "alternateTitles": [],
+      "mediaType": "Book",
+      "authors": ["Ines Calder"],
+      "coverColour": "#6a7f8c",
+      "contentRating": "Safe",
+      "description": "A made-up book with two editions on one Source.",
+      "genres": ["Adventure"],
+      "status": "Completed"
+    },
+    {
+      "id": "salt-road-illustrated",
+      "title": "The Salt Road",
+      "alternateTitles": [],
+      "mediaType": "Book",
+      "authors": ["Ines Calder"],
+      "coverColour": "#6a7f8c",
+      "contentRating": "Safe",
+      "description": "A made-up book with two editions on one Source.",
+      "genres": ["Adventure"],
+      "status": "Completed"
+    }
   ],
   "releases": [
     { "id": "magus-1-en", "listingId": "magus-manga", "chapter": { "number": 1, "volume": 1 }, "language": "en", "scanlationGroup": { "id": "g-hearth", "name": "Hearth Scans" }, "publishedAt": "2024-01-01T00:00:00Z" },
@@ -202,7 +227,9 @@
     { "id": "dusk-1-en", "listingId": "dusk-crossing", "chapter": { "number": 1, "title": "Crossing" }, "language": "en", "publishedAt": "1930-01-01T00:00:00Z" },
     { "id": "dusk-2-en", "listingId": "dusk-crossing", "chapter": { "number": 2, "title": "Fog" }, "language": "en", "publishedAt": "1930-02-01T00:00:00Z" },
     { "id": "pilot-1-en", "listingId": "pilot-notebook", "chapter": { "number": 1, "title": "Soundings" }, "language": "en", "publishedAt": "1934-04-01T00:00:00Z" },
-    { "id": "pilot-2-en", "listingId": "pilot-notebook", "chapter": { "number": 2, "title": "Old Charts" }, "language": "en", "publishedAt": "1934-10-01T00:00:00Z" }
+    { "id": "pilot-2-en", "listingId": "pilot-notebook", "chapter": { "number": 2, "title": "Old Charts" }, "language": "en", "publishedAt": "1934-10-01T00:00:00Z" },
+    { "id": "salt-road-1-en", "listingId": "salt-road", "chapter": { "number": 1 }, "language": "en", "publishedAt": "1902-05-01T00:00:00Z" },
+    { "id": "salt-road-illustrated-1-en", "listingId": "salt-road-illustrated", "chapter": { "number": 1 }, "language": "en", "publishedAt": "1911-05-01T00:00:00Z" }
   ],
   "contents": {
     "magus-1-en": { "kind": "image", "pages": [{ "url": "stand-in:magus-1-en/1" }, { "url": "stand-in:magus-1-en/2" }] },

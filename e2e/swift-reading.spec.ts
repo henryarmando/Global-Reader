@@ -80,6 +80,21 @@ test("flashes a Text Chapter word by word at my pace, in a panel over the blurre
   expect(await after(page, 200)).toBe("at");
 });
 
+test("opens already showing the first word, never blank", async ({ page }) => {
+  await installClock(page);
+  await openChapter(page, "Chapter 1: Crossing");
+  await stopTime(page);
+  // What the panel shows the moment it is on the page, before the browser does anything else.
+  const firstSeen = await page.evaluate(async () => {
+    [...document.querySelectorAll("button")].find((b) => b.textContent === "Swift Reading")!.click();
+    while (!document.querySelector('[aria-label="Now showing"]')) await Promise.resolve();
+    return document.querySelector('[aria-label="Now showing"]')!.textContent;
+  });
+  // Time is stopped, so it still shows that word.
+  await expect(shown(page)).not.toHaveText("");
+  expect(firstSeen).toBe(await showing(page));
+});
+
 test("is offered only on Text Chapters", async ({ page }) => {
   await page.goto("/");
   if (await page.getByLabel("Passphrase").isVisible()) {
@@ -253,6 +268,10 @@ async function andSaved(page: Page, action: () => Promise<void>) {
 test("starts at my Reading Position, and stopping moves my Reading Position to where I stopped", async ({ page }) => {
   await installClock(page);
   await openChapter(page, "Chapter 1: Crossing");
+  // From the first page, wherever an earlier run of this test stopped.
+  await expect(status(page)).toHaveText(/Page \d+ of \d+/);
+  const previousPage = page.getByRole("button", { name: "Previous page" });
+  while (await previousPage.isEnabled()) await andSaved(page, () => previousPage.click());
   for (let i = 0; i < 2; i++) await andSaved(page, () => page.getByRole("button", { name: "Next page" }).click());
   await expect(status(page)).toHaveText(/Page 3 of/);
   await stopTime(page);
@@ -318,6 +337,53 @@ test("goes on into the next Chapter, and stopping there opens it in the reader",
   for (let i = 0; i < 80 && (await skip.isEnabled()); i++) await skip.click();
   await expect(panel(page).getByText("There is no next Chapter to read on into.")).toBeVisible();
   await expect(shown(page)).toHaveText("");
+});
+
+test("goes on into a downloaded next Chapter with no connection", async ({ page, context }) => {
+  await installClock(page);
+  // The app shell works offline once the service worker controls the page.
+  await page.goto("/");
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+  await page.reload();
+  await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+  await openCrossing(page);
+  const row = (name: string) => page.getByRole("list", { name: "Chapter List" }).getByRole("listitem").filter({ hasText: name });
+  for (const chapter of ["Chapter 1", "Chapter 2"]) {
+    await row(chapter).getByRole("button", { name: /^Download Chapter/ }).click();
+    await expect(row(chapter).getByText("Downloaded", { exact: true })).toBeVisible();
+  }
+  const chapterOne = (await row("Chapter 1").getByRole("link", { name: /Chapter 1/ }).getAttribute("href"))!;
+
+  await context.setOffline(true);
+  await page.goto(chapterOne);
+  await expect(text(page).getByText("[1.2]", { exact: false })).toBeAttached();
+  await expect(status(page)).toHaveText(/Page \d+ of \d+/);
+  const nextPage = page.getByRole("button", { name: "Next page" });
+  while (await nextPage.isEnabled()) await nextPage.click();
+  await stopTime(page);
+
+  await page.getByRole("button", { name: "Swift Reading" }).click();
+  await expect(panel(page).getByText("Chapter 1: Crossing")).toBeVisible();
+  const skip = panel(page).getByRole("button", { name: "Skip ahead" });
+  for (let i = 0; i < 80 && (await after(page, 200)) !== "bell"; i++) await skip.click();
+  expect(await after(page, 200)).toBe("rang");
+  expect(await after(page, 200)).toBe("twice.");
+  await page.clock.runFor(400);
+  await expect(panel(page).getByText("Chapter 2: Fog")).toBeVisible();
+  await expect(shown(page)).toHaveText("Fog");
+  expect(await after(page, 200)).toBe("lay");
+
+  // Stopping well into Chapter 2 opens it there, still with no connection.
+  for (let i = 0; i < 40; i++) await skip.click();
+  const later = await nextThreeWords(page);
+  await panel(page).getByRole("button", { name: "Stop" }).click();
+  await expect(page.getByRole("heading", { name: "Chapter 2: Fog" })).toBeVisible();
+  await expect(text(page).getByText("[2.2]", { exact: false })).toBeAttached();
+  await expect(status(page)).toHaveText(/Page \d+ of/);
+  await expect(status(page)).not.toHaveText(/Page 1 of/);
+  expect(await visibleText(page)).toContain(later);
 });
 
 test("never makes a sound", async ({ page }) => {

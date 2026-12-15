@@ -52,6 +52,9 @@ describe("Project Gutenberg Connector", () => {
   it("offers the short title as an alternate title and keeps titles on one line", async () => {
     expect((await connector().getListingDetails("84")).alternateTitles).toEqual(["Frankenstein"]);
     expect((await connector().getListingDetails("1260")).alternateTitles).toEqual(["Jane Eyre"]);
+    // Search Listings carry it too, since search combines Listings into Titles by them.
+    const found = new Map((await connector().search({ text: "frankenstein" })).map((l) => [l.id, l]));
+    expect(found.get("84")!.alternateTitles).toEqual(["Frankenstein"]);
     const [bill] = await connector().search({ text: "bill of rights" });
     expect(bill!.title).toBe(
       "The United States Bill of Rights: The Ten Original Amendments to the Constitution of the United States",

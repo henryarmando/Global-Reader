@@ -203,7 +203,7 @@ function TitleCard({
           </p>
         )}
         <p className="meta sources">
-          {title.listings.map((l) => sourceNames.get(l.sourceId) ?? l.sourceId).join(" · ")}
+          {[...new Set(title.listings.map((l) => sourceNames.get(l.sourceId) ?? l.sourceId))].join(" · ")}
         </p>
         <LibraryToggle
           titleId={title.id}

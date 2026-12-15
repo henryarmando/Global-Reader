@@ -9,4 +9,4 @@ The server keeps every Title it has shown in SQLite (`titles`, `title_listings`)
 
 ## Consequences
 
-A Title id means nothing outside the server that gave it out, so tests and the app take ids from search answers and never build them. Library Items saved before this change kept their old Listing-made ids; a migration turned each into a known Title. Downloads on a device keep the id they were made under; if that Title later joins another, the Library's Downloaded filter no longer matches them until they are downloaded again.
+A Title id means nothing outside the server that gave it out, so tests and the app take ids from search answers and never build them. Library Items saved before this change kept their old Listing-made ids; a migration turned each into a known Title. Downloads on a device keep the id they were made under; if that Title later joins another, the app asks the server for the id it has now (`GET /api/title-ids?id=…`) when it next loads its downloads with a connection and moves them over, so the Library's Downloaded filter and the Downloads page keep finding them.

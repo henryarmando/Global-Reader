@@ -8,12 +8,18 @@ import {
   type Title,
 } from "@global-reader/domain";
 import { useEffect, useState } from "react";
-import { getLibrary, removeFromLibrary, saveToLibrary, UnauthorizedError, type LibraryFilter } from "./api";
-import { downloadedTitleIds } from "./downloads/downloads";
+import { getLibrary, isOffline, removeFromLibrary, saveToLibrary, UnauthorizedError, type LibraryFilter } from "./api";
+import { downloadedTitleIds, useDownloads } from "./downloads/downloads";
+import { OfflineLibrary } from "./downloads/OfflineViews";
 import { positionLabel, StatusSelect } from "./library-controls";
 import { followLink, readerHref, titleHref } from "./router";
 
-type Load<T> = { kind: "loading" } | { kind: "failed"; message: string } | { kind: "ready"; value: T };
+type Load<T> =
+  | { kind: "loading" }
+  | { kind: "failed"; message: string }
+  /** The server can't be reached: only what downloads kept can be shown. */
+  | { kind: "offline" }
+  | { kind: "ready"; value: T };
 
 export function LibraryPage({ onLocked }: { onLocked: () => void }) {
   const [filter, setFilter] = useState<LibraryFilter>({});
@@ -35,7 +41,7 @@ export function LibraryPage({ onLocked }: { onLocked: () => void }) {
         live && setItems({ kind: "ready", value: downloaded ? value.filter((e) => downloaded.has(e.titleId)) : value }),
       (e) => {
         fail(e);
-        if (live) setItems({ kind: "failed", message: "The Library couldn't be loaded." });
+        if (live) setItems(isOffline(e) ? { kind: "offline" } : { kind: "failed", message: "The Library couldn't be loaded." });
       },
     );
     getLibrary({ status: "Reading" }).then((value) => live && setReading(value), fail);
@@ -60,6 +66,17 @@ export function LibraryPage({ onLocked }: { onLocked: () => void }) {
       fail(e);
     }
     reload();
+  }
+
+  const downloads = useDownloads();
+
+  if (items.kind === "offline") {
+    return (
+      <section className="library-page">
+        <h2 className="title-page-name">Library</h2>
+        <OfflineLibrary downloads={downloads} />
+      </section>
+    );
   }
 
   return (

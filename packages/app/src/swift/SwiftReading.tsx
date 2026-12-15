@@ -13,8 +13,8 @@ import {
   type Title,
   type ReleaseRef,
 } from "@global-reader/domain";
-import { useEffect, useRef, useState } from "react";
-import { saveReadingPosition, setPreferences, UnauthorizedError } from "../api";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { isOffline, saveReadingPosition, setPreferences, UnauthorizedError } from "../api";
 import { navigate, readerHref } from "../router";
 import type { TextDocument } from "../text/text-document";
 import { loadChapterAfter, type SwiftChapter } from "./next-chapter";
@@ -38,6 +38,8 @@ export function openWhereStopped(titleId: Title["id"], stop: SwiftStop, onLocked
     () => navigate(readerHref(titleId, stop.release)),
     (e) => {
       if (e instanceof UnauthorizedError) onLocked();
+      // With no connection the position is kept to send later, and the reader opens there from it.
+      else if (isOffline(e)) navigate(readerHref(titleId, stop.release));
     },
   );
 }
@@ -82,7 +84,9 @@ export function SwiftReading({
     if (e instanceof UnauthorizedError) locked.current();
   };
 
-  useEffect(() => {
+  // A layout effect, so the panel's first paint already shows the word I'm at:
+  // state set here renders before the browser paints, or runs anything else.
+  useLayoutEffect(() => {
     let live = true;
     let loading = false;
     /** Chapters opened here are disposed of here; the first belongs to the reader. */

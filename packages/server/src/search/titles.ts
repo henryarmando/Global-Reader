@@ -2,7 +2,7 @@
 //
 // Two Listings are the same Title only when all three agree:
 //   - a normalized title or alternate title of one matches one of the other's,
-//   - they share an author (compared regardless of name order), and
+//   - they share an author (compared regardless of name order; see sameAuthor), and
 //   - they have the same Media Type.
 // Anything less stays separate: wrongly merging two works is worse than
 // showing one work twice. Listings without any author therefore never merge.
@@ -17,14 +17,14 @@ export type ListingNames = Pick<Listing, "title" | "alternateTitles" | "authors"
 export interface MatchKeys {
   mediaType: Listing["mediaType"];
   names: Set<string>;
-  authors: Set<string>;
+  authors: AuthorName[];
 }
 
 export function matchKeys(listing: ListingNames): MatchKeys {
   return {
     mediaType: listing.mediaType,
     names: new Set([listing.title, ...(listing.alternateTitles ?? [])].map(normalizeName).filter(Boolean)),
-    authors: new Set(listing.authors.map(normalizeAuthor).filter(Boolean)),
+    authors: listing.authors.map(authorName).filter((a) => a.words.length > 0),
   };
 }
 
@@ -32,7 +32,7 @@ export function matchKeys(listing: ListingNames): MatchKeys {
 export function sameTitle(a: MatchKeys, b: MatchKeys): boolean {
   if (a.mediaType !== b.mediaType) return false;
   if (![...a.names].some((n) => b.names.has(n))) return false;
-  return [...a.authors].some((n) => b.authors.has(n));
+  return a.authors.some((x) => b.authors.some((y) => sameAuthor(x, y)));
 }
 
 /** The Title made of these Listings, with the Source that has the most recent Chapter leading. */
@@ -60,7 +60,44 @@ function compareLatest(a: LatestChapter | undefined, b: LatestChapter | undefine
   return Date.parse(a.publishedAt) - Date.parse(b.publishedAt);
 }
 
-/** "Austen, Jane" and "Jane Austen" compare equal. */
-function normalizeAuthor(name: string): string {
-  return normalizeName(name).split(" ").filter(Boolean).sort().join(" ");
+interface AuthorName {
+  /** Normalized words in the order given. */
+  words: string[];
+  /** The same words sorted, so "Yamazaki Kore" equals "Kore Yamazaki". */
+  sorted: string;
+  /** Given names, first name first, when the name reads "First Middle Last" (or "Last, First Middle"). */
+  given: string[];
+  surname: string;
+}
+
+function authorName(name: string): AuthorName {
+  const comma = name.indexOf(",");
+  const ordered = comma < 0 ? name : `${name.slice(comma + 1)} ${name.slice(0, comma)}`;
+  const words = normalizeName(ordered).split(" ").filter(Boolean);
+  return { words, sorted: [...words].sort().join(" "), given: words.slice(0, -1), surname: words.at(-1) ?? "" };
+}
+
+/**
+ * Two names are one author when they have the same words in any order ("Austen, Jane" and
+ * "Jane Austen"), or the same surname and the same full first name, with middle names that one
+ * Source leaves out or shortens to an initial ("Mary Shelley", "Mary W. Shelley" and
+ * "Mary Wollstonecraft Shelley"). A surname alone or an initial for a first name is not enough:
+ * "M. Shelley" could be anyone.
+ */
+function sameAuthor(a: AuthorName, b: AuthorName): boolean {
+  if (a.sorted === b.sorted) return true;
+  if (a.surname !== b.surname || a.given.length === 0 || b.given.length === 0) return false;
+  const [firstA, ...middleA] = a.given;
+  const [firstB, ...middleB] = b.given;
+  if (firstA !== firstB || firstA!.length < 2) return false;
+  const [shorter, longer] = middleA.length <= middleB.length ? [middleA, middleB] : [middleB, middleA];
+  let i = 0;
+  for (const name of longer) if (i < shorter.length && sameGivenName(shorter[i]!, name)) i++;
+  return i === shorter.length;
+}
+
+/** "w" (an initial) and "wollstonecraft" are the same given name. */
+function sameGivenName(a: string, b: string): boolean {
+  if (a === b) return true;
+  return (a.length === 1 && b.startsWith(a)) || (b.length === 1 && a.startsWith(b));
 }

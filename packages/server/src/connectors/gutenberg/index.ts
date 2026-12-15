@@ -100,7 +100,7 @@ export function createGutenbergConnector(options: GutenbergOptions = {}): Connec
       const book = await findBook(listingId, signal);
       const details: ListingDetails = {
         ...toListing(book),
-        alternateTitles: book.shortTitle !== book.title ? [book.shortTitle] : [],
+        alternateTitles: alternateTitles(book),
         genres: book.genres,
         status: "Completed",
       };
@@ -124,7 +124,8 @@ export function createGutenbergConnector(options: GutenbergOptions = {}): Connec
         id: book.id,
         sourceId: SOURCE.id,
         listingId: book.id,
-        chapter: { title: book.title },
+        // A whole book is Chapter 1, as on every Source, so the Chapter List shows one row for it.
+        chapter: { number: 1, title: book.title },
         language,
         publishedAt: new Date(book.issued).toISOString(),
       };
@@ -148,12 +149,18 @@ function toListing(book: Book): Listing {
     id: book.id,
     sourceId: SOURCE.id,
     title: book.title,
+    alternateTitles: alternateTitles(book),
     mediaType: "Book",
     authors: book.authors,
     coverUrl: gutenbergUrls.cover(book.id),
     contentRating: "Safe",
     status: "Completed",
   };
+}
+
+/** The title without its subtitle, so "Frankenstein; or, ..." can match another Source's "Frankenstein". */
+function alternateTitles(book: Book): string[] {
+  return book.shortTitle && book.shortTitle !== book.title ? [book.shortTitle] : [];
 }
 
 /** Parses the catalogue CSV (RFC 4180: quoted fields may hold commas, quotes and newlines). */

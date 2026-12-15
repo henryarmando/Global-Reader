@@ -7,6 +7,7 @@ import {
   getPreferences,
   getReadingPosition,
   getTitle,
+  isOffline,
   saveToLibrary,
   setPreferredGroup,
   UnauthorizedError,
@@ -15,13 +16,55 @@ import {
 } from "./api";
 import { ChapterDownload, TitleDownloads, VolumeDownload } from "./downloads/DownloadControls";
 import { useDownloads, type DownloadRecord, type TitleSnapshot } from "./downloads/downloads";
+import { downloadedTitles, OfflineChapterList, OfflineNotice } from "./downloads/OfflineViews";
 import { chapterName, Credit } from "./chapter-display";
 import { LibraryToggle, positionLabel, StatusSelect } from "./library-controls";
 import { followLink, readerHref } from "./router";
 
 type Load<T> = { kind: "loading" } | { kind: "failed"; message: string } | { kind: "ready"; value: T };
 
+/** The Title page: from the server, or from what this device's downloads kept when the server can't be reached. */
 export function TitlePage({ titleId, onLocked }: { titleId: Title["id"]; onLocked: () => void }) {
+  const [offline, setOffline] = useState(false);
+  return offline ? (
+    <OfflineTitlePage titleId={titleId} />
+  ) : (
+    <OnlineTitlePage titleId={titleId} onLocked={onLocked} onOffline={() => setOffline(true)} />
+  );
+}
+
+function OfflineTitlePage({ titleId }: { titleId: Title["id"] }) {
+  const downloaded = downloadedTitles(useDownloads()).find((t) => t.titleId === titleId);
+  return (
+    <article className="title-page">
+      <p>
+        <a href="/library" onClick={followLink} className="back">
+          ← Library
+        </a>
+      </p>
+      {downloaded ? (
+        <>
+          {/* Covers come from the server, so none is shown offline. */}
+          <TitleHeader title={{ ...downloaded.title, coverUrl: undefined, unavailableSources: [] }} />
+          <OfflineNotice>Showing the Chapters downloaded to this device.</OfflineNotice>
+          <OfflineChapterList titleId={titleId} records={downloaded.records} />
+        </>
+      ) : (
+        <OfflineNotice>Nothing of this Title is downloaded to this device, so it can't be shown.</OfflineNotice>
+      )}
+    </article>
+  );
+}
+
+function OnlineTitlePage({
+  titleId,
+  onLocked,
+  onOffline,
+}: {
+  titleId: Title["id"];
+  onLocked: () => void;
+  onOffline: () => void;
+}) {
   const [title, setTitle] = useState<Load<TitleDetails>>({ kind: "loading" });
   const [languages, setLanguages] = useState<string[] | null>(null);
   const [position, setPosition] = useState<ReadingPosition | null>(null);
@@ -40,7 +83,10 @@ export function TitlePage({ titleId, onLocked }: { titleId: Title["id"]; onLocke
     let live = true;
     getTitle(titleId).then(
       (value) => live && setTitle({ kind: "ready", value }),
-      (e) => live && setTitle(fail(e, "This Title couldn't be loaded.")),
+      (e) => {
+        if (live && isOffline(e)) onOffline();
+        else if (live) setTitle(fail(e, "This Title couldn't be loaded."));
+      },
     );
     getReadingPosition(titleId).then(
       (value) => live && setPosition(value),
@@ -60,7 +106,7 @@ export function TitlePage({ titleId, onLocked }: { titleId: Title["id"]; onLocke
     return () => {
       live = false;
     };
-  }, [titleId, fail]);
+  }, [titleId, fail, onOffline]);
 
   async function changeLanguages(next: string[]) {
     setLanguages(next);
@@ -160,7 +206,8 @@ function TitleHeader({ title }: { title: TitleDetails }) {
             <dt>Content Rating</dt>
             <dd>{title.contentRating}</dd>
             <dt>Sources</dt>
-            <dd>{title.sources.map(({ source }) => source.name).join(", ")}</dd>
+            {/* A Source with two Listings of the Title (two editions) is named once. */}
+            <dd>{[...new Set(title.sources.map(({ source }) => source.name))].join(", ")}</dd>
           </dl>
           <UnavailableSources sources={title.unavailableSources} what="details" />
         </section>
@@ -265,14 +312,14 @@ function ChapterListSection({
         </p>
       )}
       {answer && <UnavailableSources sources={answer.unavailableSources} what="Chapters" />}
-      {answer && answer.entries.length === 0 && <p className="status">No Chapters in these languages.</p>}
-      {answer && answer.entries.length > 0 && <TitleDownloads snapshot={snapshot} />}
-      {answer && answer.entries.length > 0 && (
+      {answer && answer.chapters.length === 0 && <p className="status">No Chapters in these languages.</p>}
+      {answer && answer.chapters.length > 0 && <TitleDownloads snapshot={snapshot} />}
+      {answer && answer.chapters.length > 0 && (
         <ul className="chapter-list" aria-label="Chapter List">
-          {answer.entries.map((entry, i) => {
-            const volume = volumeOf(entry);
-            const previous = i > 0 ? volumeOf(answer.entries[i - 1]!) : undefined;
-            const key = entry.kind === "gap" ? `gap-${entry.number}` : `row-${entry.chosen.sourceId}-${entry.chosen.id}`;
+          {answer.chapters.map((chapter, i) => {
+            const volume = volumeOf(chapter);
+            const previous = i > 0 ? volumeOf(answer.chapters[i - 1]!) : undefined;
+            const key = chapter.kind === "gap" ? `gap-${chapter.number}` : `row-${chapter.chosen.sourceId}-${chapter.chosen.id}`;
             return [
               volume !== undefined && volume !== previous && (
                 <li key={`volume-${volume}-${i}`} role="presentation" className="volume">
@@ -280,13 +327,13 @@ function ChapterListSection({
                   <VolumeDownload volume={volume} snapshot={snapshot} />
                 </li>
               ),
-              entry.kind === "gap" ? (
-                <GapRow key={key} gap={entry} />
+              chapter.kind === "gap" ? (
+                <GapRow key={key} gap={chapter} />
               ) : (
                 <ChapterRow
                   key={key}
                   titleId={titleId}
-                  row={entry}
+                  row={chapter}
                   sources={sources}
                   onChoose={choose}
                   snapshot={snapshot}
@@ -319,12 +366,12 @@ function downloadSnapshot(
   answer: ChapterListAnswer,
   sort: "oldest" | "newest",
 ): TitleSnapshot {
-  const rows = answer.entries.filter((e): e is ChapterListRow => e.kind === "chapter");
+  const rows = answer.chapters.filter((e): e is ChapterListRow => e.kind === "chapter");
   return { titleId, title, rows: sort === "newest" ? rows.reverse() : rows, sources: answer.sources };
 }
 
-function volumeOf(entry: ChapterListRow | Gap): number | undefined {
-  return entry.kind === "gap" ? entry.volume : entry.chapter.volume;
+function volumeOf(chapter: ChapterListRow | Gap): number | undefined {
+  return chapter.kind === "gap" ? chapter.volume : chapter.chapter.volume;
 }
 
 function GapRow({ gap }: { gap: Gap }) {

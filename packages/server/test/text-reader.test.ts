@@ -92,8 +92,8 @@ describe("Reading Position in a Text Chapter", () => {
 
   const readChapters = async (token: string) => {
     const res = await server!.fetch(`${await titlePath()}/chapters?sort=oldest`, { token });
-    const { entries } = (await res.json()) as { entries: { chapter: { number: number }; read: boolean }[] };
-    return entries.filter((e) => e.read).map((e) => e.chapter.number);
+    const { chapters } = (await res.json()) as { chapters: { chapter: { number: number }; read: boolean }[] };
+    return chapters.filter((e) => e.read).map((e) => e.chapter.number);
   };
 
   it("is kept as a spot in the text, and marks the Chapter read once I reach its end", async () => {

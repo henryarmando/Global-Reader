@@ -70,3 +70,20 @@ test("filters by language and picks another Release, which makes its group prefe
   await page.getByRole("checkbox", { name: "es" }).uncheck();
   await expect(page.getByRole("checkbox", { name: "es" })).not.toBeChecked();
 });
+
+test("names each Source once, even when a Title has two Listings on it", async ({ page }) => {
+  // Stand-in Book "The Salt Road" has two editions (Listings) on the stand-in Source.
+  await page.goto("/");
+  await page.getByLabel("Passphrase").fill(E2E_PASSPHRASE);
+  await page.getByRole("button", { name: "Unlock" }).click();
+  await page.getByRole("searchbox", { name: "Search" }).fill("salt road");
+  await page.getByRole("button", { name: "Search" }).click();
+  const result = page.getByRole("list", { name: "Titles found" }).getByRole("listitem");
+  await expect(result).toHaveCount(1);
+  await expect(result).toContainText("Stand-in Library");
+  await expect(result).not.toContainText("Stand-in Library · Stand-in Library");
+
+  await result.getByRole("link", { name: "The Salt Road" }).click();
+  const facts = page.getByRole("region", { name: "About this Title" });
+  await expect(facts.getByText("Stand-in Library", { exact: true })).toBeVisible();
+});

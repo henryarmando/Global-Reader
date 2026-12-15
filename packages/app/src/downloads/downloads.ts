@@ -4,7 +4,7 @@
 import type { ChapterListRow, ReleaseContent, Source, Title, TitleDetails, ReleaseRef } from "@global-reader/domain";
 import { contentFiles, withFileUrls } from "@global-reader/domain";
 import { useEffect, useState } from "react";
-import { getPreferences, getReleaseContent } from "../api";
+import { currentTitleIds, getPreferences, getReleaseContent } from "../api";
 import {
   allRecords,
   deleteDownload,
@@ -42,16 +42,38 @@ function changed(record: DownloadRecord | { key: string; removed: true }) {
 
 function loadRecords(): Promise<void> {
   loaded ??= allRecords().then(
-    (all) => {
+    async (all) => {
       // Downloads interrupted by closing the app start again from the top.
       const interrupted = all.filter((r) => r.state === "waiting" || r.state === "downloading");
       records = new Map(all.map((r) => [r.key, r]));
       for (const listener of listeners) listener();
       for (const record of interrupted) enqueue(record.key);
+      await followTitleJoins();
     },
     () => undefined,
   );
   return loaded;
+}
+
+/**
+ * Downloads keep the Title id they were made under. When that Title has since joined
+ * another (ADR 0005), they are moved to the id it has now, so everything keyed by
+ * Title id finds them. Needs the server; with no connection they stay as they are.
+ */
+async function followTitleJoins(): Promise<void> {
+  let now: Map<Title["id"], Title["id"]>;
+  try {
+    now = await currentTitleIds([...new Set([...records.values()].map((r) => r.titleId))]);
+  } catch {
+    return;
+  }
+  for (const record of records.values()) {
+    const titleId = now.get(record.titleId);
+    if (!titleId || titleId === record.titleId || !wanted(record.key)) continue;
+    const moved = { ...record, titleId };
+    await putRecord(moved);
+    changed(moved);
+  }
 }
 
 /** Every download in this browser, kept up to date as downloads progress. */
@@ -130,8 +152,10 @@ async function work() {
 }
 
 /** Saves progress unless the download was removed meanwhile. */
-async function update(record: DownloadRecord): Promise<boolean> {
-  if (!wanted(record.key)) return false;
+async function update(next: DownloadRecord): Promise<boolean> {
+  if (!wanted(next.key)) return false;
+  // The Title id may have moved on (followTitleJoins) while this download was under way.
+  const record = { ...next, titleId: records.get(next.key)?.titleId ?? next.titleId };
   await putRecord(record);
   changed(record);
   return true;

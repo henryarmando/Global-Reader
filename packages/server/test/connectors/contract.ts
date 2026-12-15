@@ -106,6 +106,15 @@ export function describeConnectorContract(name: string, fixtures: ContractFixtur
       }
     });
 
+    it("numbers a Book offered as one whole-book Release as Chapter 1, so Sources of the same book share a Chapter List row", async () => {
+      const c = fixtures.connector();
+      const { listingId, language } = fixtures.releases;
+      const details = await c.getListingDetails(listingId);
+      const releases = await c.getReleases(listingId, { languages: [language] });
+      if (details.mediaType !== "Book" || releases.length !== 1) return;
+      expect(releases[0]!.chapter.number).toBe(1);
+    });
+
     it("gives the content of a Release as image pages or a text document", async () => {
       const c = fixtures.connector();
       const { listingId, language } = fixtures.releases;

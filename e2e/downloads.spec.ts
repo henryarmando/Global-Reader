@@ -176,27 +176,83 @@ test("auto-downloads the next few Chapters of what I'm reading once I turn it on
   }
 });
 
+/** Opens a Title's page and makes sure it is in my Library (the server is shared, so it may be already). */
+async function keepInLibrary(page: Page, name: string) {
+  await openTitle(page, name);
+  const toggle = page.getByRole("group", { name: "Library" }).getByRole("button", { name: /Library/ });
+  await expect(toggle).toBeEnabled();
+  if ((await toggle.textContent()) === "Add to Library") await toggle.click();
+  await expect(toggle).toHaveText("Remove from Library");
+}
+
 test("filters my Library to the Titles I have downloaded", async ({ page }) => {
   await start(page);
-  for (const name of ["Harbor Lights", "The Cartographer's Letters"]) {
-    await openTitle(page, name);
-    const toggle = page.getByRole("group", { name: "Library" }).getByRole("button", { name: /Library/ });
-    await expect(toggle).toBeEnabled();
-    if ((await toggle.textContent()) === "Add to Library") await toggle.click();
-    await expect(toggle).toHaveText("Remove from Library");
-  }
+  for (const name of ["Harbor Lights", "The Cartographer's Letters"]) await keepInLibrary(page, name);
   await openTitle(page, "Harbor Lights");
   await chapterRow(page, "Chapter 2").getByRole("button", { name: "Download Chapter 2" }).click();
   await expect(chapterRow(page, "Chapter 2").getByText("Downloaded", { exact: true })).toBeVisible();
 
   await page.getByRole("link", { name: "Library", exact: true }).click();
-  const entries = page.getByRole("list", { name: "Library" }).getByRole("listitem");
-  await expect(entries.filter({ hasText: "The Cartographer's Letters" })).toHaveCount(1);
+  const items = page.getByRole("list", { name: "Library" }).getByRole("listitem");
+  await expect(items.filter({ hasText: "The Cartographer's Letters" })).toHaveCount(1);
   await page.getByRole("checkbox", { name: "Downloaded" }).check();
-  await expect(entries.filter({ hasText: "Harbor Lights" })).toHaveCount(1);
-  await expect(entries.filter({ hasText: "The Cartographer's Letters" })).toHaveCount(0);
+  await expect(items.filter({ hasText: "Harbor Lights" })).toHaveCount(1);
+  await expect(items.filter({ hasText: "The Cartographer's Letters" })).toHaveCount(0);
   await page.getByRole("checkbox", { name: "Downloaded" }).uncheck();
-  await expect(entries.filter({ hasText: "The Cartographer's Letters" })).toHaveCount(1);
+  await expect(items.filter({ hasText: "The Cartographer's Letters" })).toHaveCount(1);
+});
+
+/** Makes every download on this device name the Title by `titleId`, as one made before its Title joined another would. */
+async function keepDownloadsUnder(page: Page, titleId: string) {
+  await page.evaluate(
+    (titleId) =>
+      new Promise<void>((resolve, reject) => {
+        const open = indexedDB.open("global-reader-downloads");
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => {
+          const tx = open.result.transaction("chapters", "readwrite");
+          const store = tx.objectStore("chapters");
+          const all = store.getAll();
+          all.onsuccess = () => {
+            for (const record of all.result) store.put({ ...record, titleId });
+          };
+          tx.oncomplete = () => {
+            open.result.close();
+            resolve();
+          };
+          tx.onerror = () => reject(tx.error);
+        };
+      }),
+    titleId,
+  );
+}
+
+test("keeps a download in the Downloaded filter after its Title joins another", async ({ page }) => {
+  await start(page);
+  for (const name of ["The Cartographer's Letters", "Harbor Lights"]) await keepInLibrary(page, name);
+  const currentId = decodeURIComponent(new URL(page.url()).pathname.split("/")[2]!);
+  await chapterRow(page, "Chapter 5").getByRole("button", { name: "Download Chapter 5" }).click();
+  await expect(chapterRow(page, "Chapter 5").getByText("Downloaded", { exact: true })).toBeVisible();
+
+  // The download was made under an id that has since joined Harbor Lights; the server knows both.
+  await keepDownloadsUnder(page, "harbor-lights-before-it-joined");
+  await page.route("**/api/title-ids?*", async (route) => {
+    const ids = new URL(route.request().url()).searchParams.getAll("id");
+    const titleIds = Object.fromEntries(ids.map((id) => [id, id === "harbor-lights-before-it-joined" ? currentId : id]));
+    await route.fulfill({ json: { titleIds } });
+  });
+  await page.reload();
+
+  await page.getByRole("link", { name: "Library", exact: true }).click();
+  await page.getByRole("checkbox", { name: "Downloaded" }).check();
+  const items = page.getByRole("list", { name: "Library" }).getByRole("listitem");
+  await expect(items.filter({ hasText: "The Cartographer's Letters" })).toHaveCount(0);
+  await expect(items.filter({ hasText: "Harbor Lights" })).toHaveCount(1);
+
+  // And its Downloads page link names the Title as it is now.
+  await page.getByRole("link", { name: "Downloads" }).click();
+  const link = page.getByRole("list", { name: "Downloads of Harbor Lights" }).getByRole("link", { name: "Chapter 5" });
+  await expect(link).toHaveAttribute("href", new RegExp(`^/titles/${encodeURIComponent(currentId)}/read/`));
 });
 
 test("opens downloads from the Downloads page with no connection and syncs my place once back online", async ({
@@ -236,5 +292,33 @@ test("reads a downloaded PDF Chapter with no connection", async ({ page, context
   await page.goto(address);
   await expect(page.getByRole("heading", { name: "Chapter 3" })).toBeVisible();
   await expect(page.getByText(/Page 1 of \d+/)).toBeVisible();
+  await expectPageShown(page, "Page 1");
+});
+
+test("shows downloaded Titles in the Library and on their Title page with no connection", async ({ page, context }) => {
+  await start(page);
+  await openTitle(page, "Night Ferry");
+  for (const chapter of ["Chapter 4", "Chapter 2"]) {
+    await chapterRow(page, chapter).getByRole("button", { name: `Download ${chapter}` }).click();
+    await expect(chapterRow(page, chapter).getByText("Downloaded", { exact: true })).toBeVisible();
+  }
+
+  await goOffline(context);
+  await page.reload();
+  await page.getByRole("link", { name: "Library", exact: true }).click();
+  await expect(page.getByRole("status").filter({ hasText: /offline/i })).toBeVisible();
+  const downloaded = page.getByRole("list", { name: "Downloaded Titles" }).getByRole("listitem");
+  await expect(downloaded).toHaveCount(1);
+  await downloaded.getByRole("link", { name: "Night Ferry" }).click();
+
+  await expect(page.getByRole("heading", { level: 2, name: "Night Ferry" })).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: /offline/i })).toBeVisible();
+  await expect(page.getByRole("region", { name: "About this Title" })).toContainText("Manga");
+  const rows = page.getByRole("list", { name: "Chapter List" }).getByRole("listitem");
+  await expect(rows).toHaveCount(2);
+  await expect(rows.nth(0)).toContainText("Chapter 2");
+  await expect(rows.nth(1)).toContainText("Chapter 4");
+  await rows.nth(1).getByRole("link", { name: "Chapter 4" }).click();
+  await expect(page.getByText("Page 1 of 1")).toBeVisible();
   await expectPageShown(page, "Page 1");
 });
