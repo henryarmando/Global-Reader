@@ -221,3 +221,94 @@ test("shows whole sentences at my pace, from 100 to 1,000 words per minute, reme
   await pace.fill("300");
   await reset;
 });
+
+/** The text of the paragraphs I can see in the reader now, as one line. */
+function visibleText(page: Page): Promise<string> {
+  return page.evaluate(() => {
+    const frame = document.querySelector<HTMLIFrameElement>('iframe[title="Chapter text"]')!;
+    const view = frame.contentWindow!;
+    return [...frame.contentDocument!.querySelectorAll("p")]
+      .filter((p) => [...p.getClientRects()].some((r) => r.right > 1 && r.left < view.innerWidth - 1 && r.bottom > 1 && r.top < view.innerHeight - 1))
+      .map((p) => p.textContent ?? "")
+      .join(" ")
+      .replace(/\s+/g, " ");
+  });
+}
+
+/** The next three words Swift Reading shows (word mode, 300 words per minute), as one line. */
+async function nextThreeWords(page: Page): Promise<string> {
+  const words = [await showing(page)];
+  while (words.length < 3) words.push(await after(page, /[.!?]$/.test(words.at(-1)!) ? 400 : 200));
+  return words.join(" ");
+}
+
+const status = (page: Page) => page.getByRole("status", { name: "Where I am" });
+
+async function andSaved(page: Page, action: () => Promise<void>) {
+  const saved = page.waitForResponse((r) => r.url().includes("/reading-position") && r.request().method() === "PUT");
+  await action();
+  await saved;
+}
+
+test("starts at my Reading Position, and stopping moves my Reading Position to where I stopped", async ({ page }) => {
+  await installClock(page);
+  await openChapter(page, "Chapter 1: Crossing");
+  for (let i = 0; i < 2; i++) await andSaved(page, () => page.getByRole("button", { name: "Next page" }).click());
+  await expect(status(page)).toHaveText(/Page 3 of/);
+  await stopTime(page);
+
+  await page.getByRole("button", { name: "Swift Reading" }).click();
+  const first = await nextThreeWords(page);
+  expect(first).not.toContain("ferry left");
+  expect(await visibleText(page)).toContain(first);
+
+  for (let i = 0; i < 40; i++) await panel(page).getByRole("button", { name: "Skip ahead" }).click();
+  const later = await nextThreeWords(page);
+  await andSaved(page, () => panel(page).getByRole("button", { name: "Stop" }).click());
+  await expect(panel(page)).toHaveCount(0);
+  await expect(status(page)).not.toHaveText(/Page 3 of/);
+  expect(await visibleText(page)).toContain(later);
+  const stoppedAt = await status(page).textContent();
+
+  await page.reload();
+  await expect(text(page).getByText("[1.2]", { exact: false })).toBeAttached();
+  await expect(status(page)).toHaveText(stoppedAt!);
+  expect(await visibleText(page)).toContain(later);
+});
+
+test("goes on into the next Chapter, and stopping there opens it in the reader", async ({ page }) => {
+  await installClock(page);
+  await openChapter(page, "Chapter 1: Crossing");
+  const nextPage = page.getByRole("button", { name: "Next page" });
+  while (await nextPage.isEnabled()) await nextPage.click();
+  await stopTime(page);
+
+  await page.getByRole("button", { name: "Swift Reading" }).click();
+  await expect(panel(page).getByText("Chapter 1: Crossing")).toBeVisible();
+  const skip = panel(page).getByRole("button", { name: "Skip ahead" });
+  for (let i = 0; i < 80 && !(await panel(page).getByText("Chapter 2: Fog").isVisible()); i++) {
+    if (await skip.isEnabled()) await skip.click();
+  }
+  await expect(panel(page).getByText("Chapter 2: Fog")).toBeVisible();
+  await expect(shown(page)).toHaveText("Fog");
+  expect(await after(page, 200)).toBe("lay");
+
+  await panel(page).getByRole("button", { name: "Stop" }).click();
+  await expect(page.getByRole("heading", { name: "Chapter 2: Fog" })).toBeVisible();
+  await expect(text(page).getByText("[2.2]", { exact: false })).toBeAttached();
+  await expect(status(page)).toHaveText(/Page 1 of/);
+
+  // The Chapter it read to the end is marked read.
+  await page.getByRole("link", { name: "The Night Ferry" }).click();
+  const row = (name: string) => page.getByRole("list", { name: "Chapter List" }).getByRole("listitem").filter({ hasText: name });
+  await expect(row("Chapter 1").getByText("Read", { exact: true })).toBeVisible();
+  await expect(row("Chapter 2").getByText("Read", { exact: true })).toHaveCount(0);
+
+  // At the end of the last Chapter it says so and stops.
+  await row("Chapter 2").getByRole("link", { name: /Chapter 2/ }).click();
+  while (await nextPage.isEnabled()) await nextPage.click();
+  await page.getByRole("button", { name: "Swift Reading" }).click();
+  for (let i = 0; i < 80 && (await skip.isEnabled()); i++) await skip.click();
+  await expect(panel(page).getByText("That was the last Chapter so far.")).toBeVisible();
+  await expect(shown(page)).toHaveText("");
+});
