@@ -616,6 +616,15 @@ a.chapter-name {
   text-align: center;
 }
 
+/* Room to scroll on into after a vertical scroll's last page, which opens the next Chapter. */
+.scroll-on {
+  min-height: 50vh;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  color: var(--ink-soft);
+}
+
 /* ---- PDF reader ---- */
 
 .pdf-text {

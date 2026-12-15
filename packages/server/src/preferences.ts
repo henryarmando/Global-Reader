@@ -33,6 +33,7 @@ const VALID: { [K in keyof Preferences]: (value: unknown) => value is Preference
   spreadInLandscape: (v): v is boolean => typeof v === "boolean",
   readingDirections: (v): v is Preferences["readingDirections"] =>
     typeof v === "object" && v !== null && !Array.isArray(v) && Object.values(v).every(oneOf(READING_DIRECTIONS)),
+  carryOnToNextChapter: (v): v is boolean => typeof v === "boolean",
   textReader: isTextReaderSettings,
   swiftReading: isSwiftReadingSettings,
   autoDownloadNext: (v): v is number => Number.isInteger(v) && (v as number) >= 0 && (v as number) <= AUTO_DOWNLOAD_MAX,

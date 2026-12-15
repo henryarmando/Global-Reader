@@ -134,3 +134,67 @@ test("says the next Chapter can't be found just now, never that this is the last
   await page.getByRole("link", { name: "Next Chapter" }).click();
   await expect(page.getByRole("heading", { name: "Chapter 2" })).toBeVisible();
 });
+
+/** Opens Chapter 1 of Paper Lanterns and turns to its last page, page 5. */
+async function toEndOfChapterOne(page: Page) {
+  await openPaperLanterns(page);
+  await chapterRow(page, "Chapter 1").getByRole("link", { name: "Chapter 1" }).click();
+  await expect(page.getByText("Page 1 of 5")).toBeVisible();
+  for (let i = 0; i < 4; i++) await turn(page, "Next page");
+  await expect(page.getByText("Page 5 of 5")).toBeVisible();
+}
+
+test("going on past the last page carries on into the next Chapter", async ({ page }) => {
+  await toEndOfChapterOne(page);
+  await expect(page.getByRole("link", { name: "Next Chapter" })).toBeVisible();
+  await page.getByRole("button", { name: "Next page" }).click();
+  await expect(page.getByRole("heading", { name: "Chapter 2" })).toBeVisible();
+  await expect(page.getByText("Page 1 of 2")).toBeVisible();
+
+  // The next-page key does the same, in a two-page spread too.
+  await page.getByRole("link", { name: "Paper Lanterns" }).click();
+  await chapterRow(page, "Chapter 1").getByRole("link", { name: "Chapter 1" }).click();
+  await expect(page.getByRole("heading", { name: "Chapter 1" })).toBeVisible();
+  const saved = page.waitForResponse((r) => r.url().endsWith("/api/preferences") && r.request().method() === "PATCH");
+  await page.getByLabel("Layout").selectOption({ label: "Two-page spread" });
+  await saved;
+  for (let i = 0; i < 3 && !(await page.getByText("Pages 4–5 of 5").count()); i++) await page.keyboard.press("PageDown");
+  await expect(page.getByText("Pages 4–5 of 5")).toBeVisible();
+  await page.keyboard.press("PageDown");
+  await expect(page.getByRole("heading", { name: "Chapter 2" })).toBeVisible();
+});
+
+test("scrolling on past the last page in vertical scroll carries on into the next Chapter", async ({ page }) => {
+  await openPaperLanterns(page);
+  await chapterRow(page, "Chapter 1").getByRole("link", { name: "Chapter 1" }).click();
+  const saved = page.waitForResponse((r) => r.url().endsWith("/api/preferences") && r.request().method() === "PATCH");
+  await page.getByLabel("Layout").selectOption({ label: "Vertical scroll" });
+  await saved;
+  await expect(page.getByRole("heading", { name: "Chapter 1" })).toBeVisible();
+
+  await page.getByRole("img", { name: "Page 5" }).scrollIntoViewIfNeeded();
+  for (let i = 0; i < 20 && (await page.getByRole("heading", { name: "Chapter 1" }).count()); i++) {
+    await page.mouse.wheel(0, 400);
+    await page.waitForTimeout(50);
+  }
+  await expect(page.getByRole("heading", { name: "Chapter 2" })).toBeVisible();
+});
+
+test("carrying on into the next Chapter can be turned off, leaving the Next Chapter link", async ({ page, browser }) => {
+  await toEndOfChapterOne(page);
+  const saved = page.waitForResponse((r) => r.url().endsWith("/api/preferences") && r.request().method() === "PATCH");
+  await page.getByLabel("Carry on into the next Chapter").uncheck();
+  await saved;
+  await expect(page.getByRole("button", { name: "Next page" })).toBeDisabled();
+  await page.keyboard.press("PageDown");
+  await expect(page.getByRole("heading", { name: "Chapter 1" })).toBeVisible();
+  await page.getByRole("link", { name: "Next Chapter" }).click();
+  await expect(page.getByRole("heading", { name: "Chapter 2" })).toBeVisible();
+
+  const otherDevice = await browser.newContext({ baseURL: new URL(page.url()).origin });
+  const other = await otherDevice.newPage();
+  await openPaperLanterns(other);
+  await chapterRow(other, "Chapter 1").getByRole("link", { name: "Chapter 1" }).click();
+  await expect(other.getByLabel("Carry on into the next Chapter")).not.toBeChecked();
+  await otherDevice.close();
+});

@@ -24,10 +24,12 @@ import {
   useRef,
   useState,
   type CSSProperties,
+  type ReactNode,
   type RefObject,
 } from "react";
 import { getPreferences, saveReadingPosition, setPreferences, UnauthorizedError } from "./api";
-import { followLink, readerHref } from "./router";
+import { navigate, readerHref } from "./router";
+import { downloadKey, useDownloads } from "./downloads/downloads";
 import { chapterName, Credit, NextChapter } from "./chapter-display";
 
 /** How many pages after the ones shown are fetched ahead. */
@@ -54,7 +56,10 @@ export interface ImageChapter {
   startPage: number;
 }
 
-type ReaderSettings = Pick<Preferences, "imageLayout" | "pageFit" | "spreadInLandscape" | "readingDirections">;
+type ReaderSettings = Pick<
+  Preferences,
+  "imageLayout" | "pageFit" | "spreadInLandscape" | "readingDirections" | "carryOnToNextChapter"
+>;
 
 const LAYOUT_NAMES: Record<ImageLayout, string> = {
   single: "Single page",
@@ -200,12 +205,25 @@ function Pages({
     }
   }, [furthest, pages, layout]);
 
+  // Going on past the last page opens the next Chapter, when I want that. With no
+  // connection only a downloaded Release of it can open, so it must be one of those.
+  const downloads = useDownloads();
+  const carryOnTo =
+    settings.carryOnToNextChapter && next
+      ? typeof navigator !== "undefined" && navigator.onLine === false
+        ? [next.chosen, ...next.alternatives].find((r) => downloads.get(downloadKey(r))?.state === "done")
+        : next.chosen
+      : undefined;
+  const carryOn = useCallback(() => {
+    if (carryOnTo) navigate(readerHref(titleId, carryOnTo));
+  }, [titleId, carryOnTo]);
+
   const forward = useCallback(() => {
     if (furthest < last) {
       setPage(furthest + 1);
       setZoom(1);
-    }
-  }, [furthest, last]);
+    } else carryOn();
+  }, [furthest, last, carryOn]);
   const back = useCallback(() => {
     if (shown[0]! > 0) {
       setPage(shown[0]! - 1);
@@ -290,6 +308,14 @@ function Pages({
           />{" "}
           Two pages in landscape
         </label>
+        <label>
+          <input
+            type="checkbox"
+            checked={settings.carryOnToNextChapter}
+            onChange={(e) => change({ carryOnToNextChapter: e.target.checked })}
+          />{" "}
+          Carry on into the next Chapter
+        </label>
         <span className="zoom-controls">
           <button type="button" onClick={() => zoomTo(zoom / ZOOM_STEP)} disabled={zoom <= MIN_ZOOM}>
             Zoom out
@@ -336,7 +362,7 @@ function Pages({
           <span className="status" aria-live="polite" dir="ltr">
             {status}
           </span>
-          <button type="button" onClick={forward} disabled={atEnd}>
+          <button type="button" onClick={forward} disabled={atEnd && !carryOnTo}>
             Next page
           </button>
         </nav>
@@ -346,7 +372,56 @@ function Pages({
           <NextChapter titleId={titleId} next={next} unsure={chapter.nextUnsure} onRetry={chapter.findNext} />
         </p>
       )}
+      {layout === "scroll" && carryOnTo && next && (
+        <ScrollOn onPast={carryOn} readyWhen={page === last}>
+          Keep scrolling for {chapterName(next)}
+        </ScrollOn>
+      )}
     </section>
+  );
+}
+
+/**
+ * Room below the end of a vertical scroll: scrolling on into it (well into it,
+ * and only once I have scrolled with the last page in view) calls `onPast`.
+ */
+function ScrollOn({ onPast, readyWhen, children }: { onPast: () => void; readyWhen: boolean; children: ReactNode }) {
+  const room = useRef<HTMLParagraphElement>(null);
+  const ready = useRef(readyWhen);
+  ready.current = readyWhen;
+
+  useEffect(() => {
+    const element = room.current;
+    if (!element) return;
+    // Opening a Chapter already scrolled to its end mustn't leave it at once: wait for a scroll of mine.
+    let scrolled = false;
+    let inView = false;
+    const go = () => {
+      if (scrolled && inView && ready.current) onPast();
+    };
+    const onScroll = () => {
+      scrolled = true;
+      go();
+    };
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        inView = !!entry && entry.intersectionRatio >= 0.6;
+        go();
+      },
+      { threshold: [0, 0.6, 1] },
+    );
+    observer.observe(element);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, [onPast]);
+
+  return (
+    <p ref={room} className="scroll-on">
+      {children}
+    </p>
   );
 }
 

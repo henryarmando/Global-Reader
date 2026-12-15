@@ -64,4 +64,30 @@ describe("image reader settings", () => {
       readingDirections: {},
     });
   });
+
+  it("carry on into the next Chapter by default, and that can be turned off on every device", async () => {
+    server = await startTestServer();
+    const phone = await server.logIn();
+    const pc = await server.logIn();
+    expect(await (await server.fetch("/api/preferences", { token: phone })).json()).toMatchObject({
+      carryOnToNextChapter: true,
+    });
+
+    const set = await server.fetch("/api/preferences", {
+      method: "PATCH",
+      token: phone,
+      json: { carryOnToNextChapter: false },
+    });
+    expect(set.status).toBe(200);
+    expect(await (await server.fetch("/api/preferences", { token: pc })).json()).toMatchObject({
+      carryOnToNextChapter: false,
+    });
+
+    const refused = await server.fetch("/api/preferences", {
+      method: "PATCH",
+      token: pc,
+      json: { carryOnToNextChapter: "sometimes" },
+    });
+    expect(refused.status).toBe(400);
+  });
 });
