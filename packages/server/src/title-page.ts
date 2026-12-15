@@ -173,6 +173,15 @@ export async function registerTitleRoutes(
   const positions = new ReadingPositions(deps.db);
   const readChapters = new ReadChapters(deps.db);
 
+  /**
+   * The id each given Title id names now (ADR 0005): itself, or the Title it joined; null for an
+   * id never given out. Lets a device follow joins for what it keeps by Title id, such as downloads.
+   */
+  api.get<{ Querystring: { id?: string | string[] } }>("/title-ids", async (req) => {
+    const ids = req.query.id === undefined ? [] : [req.query.id].flat();
+    return { titleIds: Object.fromEntries(ids.map((id) => [id, deps.titles.resolve(id) ?? null])) };
+  });
+
   api.get<{ Params: { titleId: string } }>("/titles/:titleId", async (req, reply) =>
     answer(reply, async () => mergeTitleDetails(await sources.details(refsOf(req.params.titleId), deps.fileUrls))),
   );
