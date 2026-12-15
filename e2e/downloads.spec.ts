@@ -18,7 +18,7 @@ async function start(page: Page) {
 }
 
 async function openTitle(page: Page, name: string) {
-  await page.getByRole("link", { name: "Search" }).click();
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Search" }).click();
   await page.getByRole("searchbox", { name: "Search" }).fill(name);
   await page.getByRole("button", { name: "Search" }).click();
   await page.getByRole("list", { name: "Results" }).getByRole("link", { name, exact: true }).click();
@@ -174,4 +174,27 @@ test("auto-downloads the next few Chapters of what I'm reading once I turn it on
       headers: { authorization: `Bearer ${await page.evaluate(() => localStorage.getItem("global-reader.device-token"))}` },
     });
   }
+});
+
+test("filters my Library to the Titles I have downloaded", async ({ page }) => {
+  await start(page);
+  for (const name of ["Harbor Lights", "The Cartographer's Letters"]) {
+    await openTitle(page, name);
+    const toggle = page.getByRole("group", { name: "Library" }).getByRole("button", { name: /Library/ });
+    await expect(toggle).toBeEnabled();
+    if ((await toggle.textContent()) === "Add to Library") await toggle.click();
+    await expect(toggle).toHaveText("Remove from Library");
+  }
+  await openTitle(page, "Harbor Lights");
+  await chapterRow(page, "Chapter 2").getByRole("button", { name: "Download Chapter 2" }).click();
+  await expect(chapterRow(page, "Chapter 2").getByText("Downloaded", { exact: true })).toBeVisible();
+
+  await page.getByRole("link", { name: "Library", exact: true }).click();
+  const entries = page.getByRole("list", { name: "Library" }).getByRole("listitem");
+  await expect(entries.filter({ hasText: "The Cartographer's Letters" })).toHaveCount(1);
+  await page.getByRole("checkbox", { name: "Downloaded" }).check();
+  await expect(entries.filter({ hasText: "Harbor Lights" })).toHaveCount(1);
+  await expect(entries.filter({ hasText: "The Cartographer's Letters" })).toHaveCount(0);
+  await page.getByRole("checkbox", { name: "Downloaded" }).uncheck();
+  await expect(entries.filter({ hasText: "The Cartographer's Letters" })).toHaveCount(1);
 });

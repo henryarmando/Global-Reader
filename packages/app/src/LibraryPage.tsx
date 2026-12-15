@@ -10,12 +10,15 @@ import {
 } from "@global-reader/domain";
 import { useEffect, useState } from "react";
 import { getLibrary, removeFromLibrary, saveToLibrary, UnauthorizedError, type LibraryFilter } from "./api";
+import { downloadedTitleIds } from "./downloads/downloads";
 import { followLink, readerHref, titleHref } from "./router";
 
 type Load<T> = { kind: "loading" } | { kind: "failed"; message: string } | { kind: "ready"; value: T };
 
 export function LibraryPage({ onLocked }: { onLocked: () => void }) {
   const [filter, setFilter] = useState<LibraryFilter>({});
+  /** Only Titles with Chapters downloaded to this device: downloads live here, not on the server. */
+  const [downloadedOnly, setDownloadedOnly] = useState(false);
   const [entries, setEntries] = useState<Load<LibraryEntry[]>>({ kind: "loading" });
   const [reading, setReading] = useState<LibraryEntry[]>([]);
   const [version, setVersion] = useState(0);
@@ -27,8 +30,9 @@ export function LibraryPage({ onLocked }: { onLocked: () => void }) {
 
   useEffect(() => {
     let live = true;
-    getLibrary(filter).then(
-      (value) => live && setEntries({ kind: "ready", value }),
+    Promise.all([getLibrary(filter), downloadedOnly ? downloadedTitleIds() : undefined]).then(
+      ([value, downloaded]) =>
+        live && setEntries({ kind: "ready", value: downloaded ? value.filter((e) => downloaded.has(e.titleId)) : value }),
       (e) => {
         fail(e);
         if (live) setEntries({ kind: "failed", message: "The Library couldn't be loaded." });
@@ -38,7 +42,7 @@ export function LibraryPage({ onLocked }: { onLocked: () => void }) {
     return () => {
       live = false;
     };
-  }, [filter, version]);
+  }, [filter, downloadedOnly, version]);
 
   async function changeStatus(titleId: Title["id"], status: ReadingStatus) {
     try {
@@ -114,6 +118,10 @@ export function LibraryPage({ onLocked }: { onLocked: () => void }) {
             <option key={status}>{status}</option>
           ))}
         </select>
+        <label>
+          <input type="checkbox" checked={downloadedOnly} onChange={(e) => setDownloadedOnly(e.target.checked)} />
+          Downloaded
+        </label>
       </fieldset>
 
       {entries.kind === "loading" && <p className="status">Loading…</p>}
