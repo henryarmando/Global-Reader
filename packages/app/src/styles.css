@@ -1,0 +1,171 @@
+/* The look: calm and book-like. Warm off-white and ink, a true dark mode,
+   Literata for reading text, Atkinson Hyperlegible for interface text. */
+:root {
+  --paper: #fbf7ef;
+  --paper-raised: #f3ede1;
+  --ink: #221f1c;
+  --ink-soft: #5e554b;
+  --rule: #e2d9c8;
+  --accent: #7a4a2b;
+  --danger: #9b2c1f;
+
+  --font-reading: "Literata", Georgia, "Times New Roman", serif;
+  --font-interface: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #141210;
+    --paper-raised: #1f1c19;
+    --ink: #ece4d6;
+    --ink-soft: #a89e8f;
+    --rule: #34302b;
+    --accent: #d9a47a;
+    --danger: #f08a7a;
+    color-scheme: dark;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-interface);
+  font-size: 1rem;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.app {
+  max-width: 56rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+.app-header h1 {
+  font-family: var(--font-reading);
+  font-weight: 600;
+  font-size: 1.5rem;
+  margin: 0.5rem 0 1.5rem;
+}
+
+input,
+button {
+  font: inherit;
+  color: inherit;
+}
+
+input {
+  background: var(--paper-raised);
+  border: 1px solid var(--rule);
+  border-radius: 0.5rem;
+  padding: 0.65rem 0.8rem;
+  min-width: 0;
+}
+
+input:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+button {
+  background: var(--ink);
+  color: var(--paper);
+  border: 0;
+  border-radius: 0.5rem;
+  padding: 0.65rem 1.1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.unlock {
+  display: grid;
+  gap: 1rem;
+  max-width: 24rem;
+}
+
+.lede {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+.field {
+  display: grid;
+  gap: 0.35rem;
+  font-weight: 700;
+}
+
+.error {
+  color: var(--danger);
+  margin: 0;
+}
+
+.status {
+  color: var(--ink-soft);
+}
+
+.search {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.search input {
+  flex: 1;
+}
+
+.results {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  gap: 1.5rem 1rem;
+}
+
+.result {
+  display: grid;
+  gap: 0.5rem;
+  align-content: start;
+}
+
+.cover {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: 0.35rem;
+  background: var(--paper-raised);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.15);
+}
+
+.title-name {
+  font-family: var(--font-reading);
+  font-weight: 600;
+  font-size: 1.05rem;
+  line-height: 1.3;
+  margin: 0;
+}
+
+.meta {
+  margin: 0.15rem 0 0;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+.media-type {
+  font-weight: 700;
+}

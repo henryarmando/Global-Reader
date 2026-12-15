@@ -1,8 +1,7 @@
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { createServer, type Connector } from "../../src/index";
-import { createStandInConnector } from "../../src/connectors/stand-in";
+import { createServer, createStandInConnector, type Connector } from "../../src/index";
 
 export interface TestServerOptions {
   passphrase?: string;
