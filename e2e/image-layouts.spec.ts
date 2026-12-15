@@ -68,3 +68,63 @@ test("Manga reads right to left, other Media Types left to right, and the order 
   await readChapterOne(page, "Rooftop Strip");
   await expect(page.getByLabel("Page order")).toHaveValue("ltr");
 });
+
+const pageImage = (page: Page, n: number) => page.getByRole("img", { name: `Page ${n}`, exact: true });
+
+/** Turns a page and waits until the Reading Position it sets has reached the server. */
+async function turn(page: Page, button: "Next page" | "Previous page") {
+  const saved = page.waitForResponse((r) => r.url().includes("/reading-position") && r.request().method() === "PUT");
+  await page.getByRole("button", { name: button, exact: true }).click();
+  await saved;
+}
+
+test("a two-page spread shows the cover alone, then facing pages in the Title's page order", async ({ page, browser }) => {
+  // Continues from the previous test: Ink Garden on page 2.
+  await readChapterOne(page, "Ink Garden");
+  await choose(page, "Page order", "Right to left");
+  await choose(page, "Layout", "Two-page spread");
+
+  await expect(page.getByText("Pages 2–3 of 6")).toBeVisible();
+  expect((await pageImage(page, 3).boundingBox())!.x).toBeLessThan((await pageImage(page, 2).boundingBox())!.x);
+  await turn(page, "Previous page");
+  await expect(page.getByText("Page 1 of 6")).toBeVisible();
+  await expect(pageImage(page, 2)).toHaveCount(0);
+  await turn(page, "Next page");
+  await turn(page, "Next page");
+  await expect(page.getByText("Pages 4–5 of 6")).toBeVisible();
+
+  await choose(page, "Page order", "Left to right");
+  expect((await pageImage(page, 5).boundingBox())!.x).toBeGreaterThan((await pageImage(page, 4).boundingBox())!.x);
+  await turn(page, "Next page");
+  await expect(page.getByText("Page 6 of 6")).toBeVisible();
+  await expect(page.getByText("This is the last Chapter so far.")).toBeVisible();
+
+  const otherDevice = await browser.newContext();
+  const other = await otherDevice.newPage();
+  await readChapterOne(other, "Ink Garden");
+  await expect(other.getByLabel("Layout")).toHaveValue("spread");
+  await expect(other.getByText("Page 6 of 6")).toBeVisible();
+  await expect(other.getByText("Pages 4–5 of 6")).toHaveCount(0);
+  await other.keyboard.press("ArrowLeft");
+  await expect(other.getByText("Pages 4–5 of 6")).toBeVisible();
+  await otherDevice.close();
+});
+
+test("vertical scroll shows every page in one strip and remembers the page in view", async ({ page }) => {
+  await readChapterOne(page, "Rooftop Strip");
+  await choose(page, "Layout", "Vertical scroll");
+  await expect(page.getByRole("button", { name: "Next page" })).toHaveCount(0);
+  for (const n of [1, 2, 3, 4]) await expect(pageImage(page, n)).toBeAttached();
+  expect((await pageImage(page, 2).boundingBox())!.y).toBeGreaterThan((await pageImage(page, 1).boundingBox())!.y);
+
+  const saved = page.waitForResponse((r) => r.url().includes("/reading-position") && r.request().method() === "PUT");
+  await pageImage(page, 3).scrollIntoViewIfNeeded();
+  await page.mouse.wheel(0, 50);
+  await expect(page.getByText("Page 3 of 4")).toBeVisible();
+  await saved;
+
+  await page.reload();
+  await expect(page.getByText("Page 3 of 4")).toBeVisible();
+  await expect(pageImage(page, 3)).toBeInViewport({ ratio: 0.5 });
+  await expect(page.getByText("This is the last Chapter so far.")).toBeAttached();
+});
