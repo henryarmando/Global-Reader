@@ -48,6 +48,11 @@ export function useRoute(): Route {
 export function followLink(event: MouseEvent<HTMLAnchorElement>): void {
   if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
-  window.history.pushState(null, "", event.currentTarget.href);
+  navigate(event.currentTarget.href);
+}
+
+/** Goes to an app page without reloading. */
+export function navigate(href: string): void {
+  window.history.pushState(null, "", href);
   window.dispatchEvent(new PopStateEvent("popstate"));
 }

@@ -646,3 +646,100 @@ a.chapter-name {
   display: inline-block;
   margin-top: 0.4rem;
 }
+
+/* ---- Swift Reading: a zoomed panel over the blurred reader ---- */
+
+.text-view.behind-swift,
+.text-view.behind-swift + .reader-controls {
+  filter: blur(6px);
+}
+
+.swift-reading {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: color-mix(in srgb, var(--paper) 45%, transparent);
+}
+
+.swift-panel {
+  width: min(44rem, 100%);
+  box-sizing: border-box;
+  padding: 1.5rem;
+  background: var(--paper-raised);
+  border: 1px solid var(--rule);
+  border-radius: 0.75rem;
+  box-shadow: 0 1.5rem 3rem rgb(0 0 0 / 0.18);
+  outline: none;
+}
+
+.swift-chapter,
+.swift-note {
+  margin: 0;
+  min-height: 1.4em;
+  color: var(--ink-soft);
+  text-align: center;
+}
+
+.swift-shown {
+  display: grid;
+  align-items: center;
+  min-height: 9rem;
+  margin: 1rem 0;
+  font-family: var(--font-reading);
+  color: var(--ink);
+}
+
+.swift-shown.word {
+  font-size: clamp(2.25rem, 8vw, 3.5rem);
+}
+
+.swift-shown.sentence {
+  font-size: clamp(1.25rem, 4vw, 1.9rem);
+  line-height: 1.35;
+  text-align: center;
+}
+
+/* The focus letter sits in the middle column, so it is at the same spot for every word. */
+.swift-word {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  white-space: pre;
+}
+
+.swift-word .before {
+  text-align: right;
+}
+
+.swift-word mark {
+  background: none;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.swift-controls,
+.swift-settings {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-top: 1rem;
+}
+
+.swift-settings fieldset {
+  display: flex;
+  gap: 0.75rem;
+  border: none;
+  margin: 0;
+  padding: 0;
+}
+
+.swift-pace {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}

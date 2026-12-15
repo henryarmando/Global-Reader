@@ -20,6 +20,7 @@ import {
 } from "../connector";
 import { crc32, deflateSync } from "node:zlib";
 import { drawEpub } from "./epub";
+import { drawNightFerryChapter } from "./night-ferry";
 import defaultCatalogue from "./catalogue.json" with { type: "json" };
 
 /** The stand-in's raw catalogue format: what its "Source" would answer with. */
@@ -105,6 +106,7 @@ export function createStandInConnector(options: StandInOptions = {}): Connector 
           });
         }
         if (content.format !== "text") return undefined;
+        if (listing?.id === "night-ferry") return drawNightFerryChapter(release?.chapter.number ?? 1);
         const heading = `${listing?.title ?? "Untitled"}, Chapter ${release?.chapter.number ?? ""}`.trim();
         return `${heading}\n\n${listing?.description ?? ""}\n`;
       }

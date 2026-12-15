@@ -112,6 +112,7 @@ export function ReaderPage({
           release={release}
           content={state.value.text}
           position={state.value.position}
+          chapterName={state.value.row ? chapterName(state.value.row) : "Chapter"}
           header={<ChapterHeading loaded={state.value} />}
           chapterEnd={<NextChapter titleId={titleId} next={state.value.next} />}
           onLocked={onLocked}

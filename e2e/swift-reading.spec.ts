@@ -1,0 +1,95 @@
+// Swift Reading: a Text Chapter flashed one word or one sentence at a time at
+// the pace I set, silently, in a panel over the blurred reader. Uses the
+// stand-in Book "The Night Ferry" (plain-text Chapters 1 "Crossing" and
+// 2 "Fog"; their opening and closing sentences are fixed, see
+// packages/server/src/connectors/stand-in/night-ferry.ts). Time in the page
+// is a controllable clock, so pace and pauses are checked exactly.
+import { expect, test, type Page } from "@playwright/test";
+import { E2E_PASSPHRASE } from "./support/passphrase";
+
+test.use({ viewport: { width: 1000, height: 800 } });
+
+// Each test's clock starts a day after the previous one's, so the Reading
+// Positions it saves are always the newest.
+let clockTime = Date.now();
+
+/** Installs a controllable clock; time runs normally until `stopTime`. */
+async function installClock(page: Page) {
+  clockTime += 24 * 3_600_000;
+  await page.clock.install({ time: clockTime });
+}
+
+/** Stops the page's time: from now on it moves only by `page.clock.runFor`. */
+async function stopTime(page: Page) {
+  clockTime += 3_600_000;
+  await page.clock.pauseAt(clockTime);
+}
+
+async function openFerry(page: Page) {
+  await page.goto("/");
+  if (await page.getByLabel("Passphrase").isVisible()) {
+    await page.getByLabel("Passphrase").fill(E2E_PASSPHRASE);
+    await page.getByRole("button", { name: "Unlock" }).click();
+  }
+  await page.getByRole("searchbox", { name: "Search" }).fill("night ferry");
+  await page.getByRole("button", { name: "Search" }).click();
+  await page.getByRole("list", { name: "Results" }).getByRole("link", { name: "The Night Ferry" }).click();
+  await expect(page.getByRole("heading", { level: 2, name: "The Night Ferry" })).toBeVisible();
+}
+
+async function openChapter(page: Page, name: string) {
+  await openFerry(page);
+  await page.getByRole("list", { name: "Chapter List" }).getByRole("link", { name }).click();
+  await expect(text(page).getByText("[1.2]", { exact: false }).or(text(page).getByText("[2.2]", { exact: false }))).toBeAttached();
+}
+
+const text = (page: Page) => page.frameLocator('iframe[title="Chapter text"]');
+const panel = (page: Page) => page.getByRole("dialog", { name: "Swift Reading" });
+const shown = (page: Page) => panel(page).getByRole("marquee", { name: "Now showing" });
+
+/** What the panel shows now, as plain text. */
+async function showing(page: Page): Promise<string> {
+  return ((await shown(page).textContent()) ?? "").trim();
+}
+
+/** Lets `ms` of page time pass, then reads what the panel shows. */
+async function after(page: Page, ms: number): Promise<string> {
+  await page.clock.runFor(ms);
+  return showing(page);
+}
+
+test("flashes a Text Chapter word by word at my pace, in a panel over the blurred reader", async ({ page }) => {
+  await installClock(page);
+  await openChapter(page, "Chapter 1: Crossing");
+  await stopTime(page);
+
+  await page.getByRole("button", { name: "Swift Reading" }).click();
+  await expect(panel(page)).toBeVisible();
+  const filter = await page.locator('iframe[title="Chapter text"]').evaluate((frame) => {
+    let filters = "";
+    for (let e: Element | null = frame; e; e = e.parentElement) filters += getComputedStyle(e).filter;
+    return filters;
+  });
+  expect(filter).toContain("blur");
+
+  // 300 words per minute by default: a word every 200 ms.
+  await expect(shown(page)).toHaveText("The");
+  expect(await after(page, 199)).toBe("The");
+  expect(await after(page, 1)).toBe("ferry");
+  expect(await after(page, 200)).toBe("left");
+  expect(await after(page, 200)).toBe("at");
+});
+
+test("is offered only on Text Chapters", async ({ page }) => {
+  await page.goto("/");
+  if (await page.getByLabel("Passphrase").isVisible()) {
+    await page.getByLabel("Passphrase").fill(E2E_PASSPHRASE);
+    await page.getByRole("button", { name: "Unlock" }).click();
+  }
+  await page.getByRole("searchbox", { name: "Search" }).fill("paper lanterns");
+  await page.getByRole("button", { name: "Search" }).click();
+  await page.getByRole("list", { name: "Results" }).getByRole("link", { name: "Paper Lanterns" }).click();
+  await page.getByRole("list", { name: "Chapter List" }).getByRole("link", { name: /Chapter 2/ }).click();
+  await expect(page.getByRole("img", { name: /Page 1/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Swift Reading" })).toHaveCount(0);
+});

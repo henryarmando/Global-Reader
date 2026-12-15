@@ -220,6 +220,21 @@ export const DEFAULT_TEXT_READER_SETTINGS: TextReaderSettings = {
   theme: "light",
 };
 
+export const SWIFT_READING_MODES = ["word", "sentence"] as const;
+/** Swift Reading flashes one word at a time, or one whole sentence. */
+export type SwiftReadingMode = (typeof SWIFT_READING_MODES)[number];
+
+/** The pace Swift Reading can go at, in words per minute. */
+export const SWIFT_READING_PACE = { min: 100, max: 1000, step: 10 } as const;
+
+/** How Swift Reading flashes the text. */
+export interface SwiftReadingSettings {
+  mode: SwiftReadingMode;
+  wordsPerMinute: number;
+}
+
+export const DEFAULT_SWIFT_READING_SETTINGS: SwiftReadingSettings = { mode: "word", wordsPerMinute: 300 };
+
 /** The reader's settings, synced through the server. */
 export interface Preferences {
   /** Show Titles rated Suggestive, Erotica or Pornographic in search. Off by default. */
@@ -236,6 +251,8 @@ export interface Preferences {
   readingDirections: Record<string, ReadingDirection>;
   /** How Text Chapters are shown. */
   textReader: TextReaderSettings;
+  /** Swift Reading's pace and mode. */
+  swiftReading: SwiftReadingSettings;
 }
 
 export const DEFAULT_PREFERENCES: Preferences = {
@@ -246,6 +263,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   spreadInLandscape: true,
   readingDirections: {},
   textReader: DEFAULT_TEXT_READER_SETTINGS,
+  swiftReading: DEFAULT_SWIFT_READING_SETTINGS,
 };
 
 // ---- Image reader ----

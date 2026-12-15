@@ -3,11 +3,13 @@
 // My Reading Position is a reflow-proof text locator, shown as a page number
 // for the current layout and saved as I read.
 import {
+  DEFAULT_SWIFT_READING_SETTINGS,
   DEFAULT_TEXT_READER_SETTINGS,
   formatTextLocator,
   parseTextLocator,
   type ReadingPosition,
   type Release,
+  type SwiftReadingSettings,
   type TextChapterContent,
   type TextLocator,
   type TextReaderSettings,
@@ -15,6 +17,9 @@ import {
 } from "@global-reader/domain";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { getPreferences, saveReadingPosition, setPreferences, UnauthorizedError } from "./api";
+import { navigate, readerHref } from "./router";
+import { hasText } from "./swift/next-chapter";
+import { SwiftReading, type SwiftStop } from "./swift/SwiftReading";
 import { openTextDocument, UnreadableTextError, type TextDocument } from "./text/text-document";
 import { FRAME_SKELETON, TextView, THEME_PAPER, type TextWhere } from "./text/text-view";
 import { TextSettingsPanel } from "./TextSettingsPanel";
@@ -25,9 +30,11 @@ const SCROLL_SAVE_DELAY_MS = 400;
 type State =
   | { kind: "loading" }
   | { kind: "failed"; message: string }
-  | { kind: "ready"; text: TextDocument; settings: TextReaderSettings };
+  | { kind: "ready"; text: TextDocument; settings: TextReaderSettings; swiftReading: SwiftReadingSettings };
 
-async function load(content: TextChapterContent): Promise<{ text: TextDocument; settings: TextReaderSettings } | string> {
+async function load(
+  content: TextChapterContent,
+): Promise<{ text: TextDocument; settings: TextReaderSettings; swiftReading: SwiftReadingSettings } | string> {
   if (content.format === "pdf") return "PDF Chapters can't be shown yet.";
   const [file, preferences] = await Promise.all([fetch(content.url), getPreferences()]);
   if (!file.ok) {
@@ -36,7 +43,11 @@ async function load(content: TextChapterContent): Promise<{ text: TextDocument; 
   }
   try {
     const text = openTextDocument(new Uint8Array(await file.arrayBuffer()), content.format);
-    return { text, settings: preferences.textReader ?? DEFAULT_TEXT_READER_SETTINGS };
+    return {
+      text,
+      settings: preferences.textReader ?? DEFAULT_TEXT_READER_SETTINGS,
+      swiftReading: preferences.swiftReading ?? DEFAULT_SWIFT_READING_SETTINGS,
+    };
   } catch (e) {
     if (e instanceof UnreadableTextError) return e.message;
     throw e;
@@ -56,6 +67,7 @@ export function TextReader({
   release,
   content,
   position,
+  chapterName,
   header,
   chapterEnd,
   onLocked,
@@ -64,6 +76,8 @@ export function TextReader({
   release: Pick<Release, "sourceId" | "id">;
   content: TextChapterContent;
   position: ReadingPosition | null;
+  /** The Chapter's name, such as "Chapter 1: Spring Tides". */
+  chapterName: string;
   /** The Chapter's name and credit. */
   header: ReactNode;
   /** What to offer once I reach the end: the next Chapter. */
@@ -107,6 +121,8 @@ export function TextReader({
           release={release}
           text={state.text}
           initialSettings={state.settings}
+          swiftReading={state.swiftReading}
+          chapterName={chapterName}
           start={startingLocator(position, release)}
           chapterEnd={chapterEnd}
           onLocked={onLocked}
@@ -121,6 +137,8 @@ function TextPages({
   release,
   text,
   initialSettings,
+  swiftReading,
+  chapterName,
   start,
   chapterEnd,
   onLocked,
@@ -129,6 +147,8 @@ function TextPages({
   release: Pick<Release, "sourceId" | "id">;
   text: TextDocument;
   initialSettings: TextReaderSettings;
+  swiftReading: SwiftReadingSettings;
+  chapterName: string;
   start: TextLocator;
   chapterEnd: ReactNode;
   onLocked: () => void;
@@ -138,6 +158,11 @@ function TextPages({
   const [settings, setSettings] = useState(initialSettings);
   const [where, setWhere] = useState<TextWhere | undefined>(undefined);
   const [showSettings, setShowSettings] = useState(false);
+  /** Swift Reading, when it is on: where it starts. */
+  const [swift, setSwift] = useState<{ start: TextLocator } | undefined>(undefined);
+  const swiftOn = useRef(false);
+  swiftOn.current = swift !== undefined;
+  const [swiftSettings, setSwiftSettings] = useState(swiftReading);
 
   const save = useCallback(() => {
     const v = view.current;
@@ -213,6 +238,7 @@ function TextPages({
   turnRef.current = turn;
 
   const onKey = (event: KeyboardEvent) => {
+    if (swiftOn.current) return; // Swift Reading has the keys.
     if (event.target instanceof HTMLElement && event.target.closest("input, select, textarea")) return;
     if (event.key === "ArrowRight" || event.key === "PageDown" || event.key === " ") turnRef.current(1);
     else if (event.key === "ArrowLeft" || event.key === "PageUp") turnRef.current(-1);
@@ -246,6 +272,31 @@ function TextPages({
     });
   };
 
+  const startSwift = () => {
+    const v = view.current;
+    if (v) setSwift({ start: v.anchor });
+  };
+
+  // Stopping Swift Reading moves my Reading Position to the word it stopped on.
+  const stopSwift = (stop: SwiftStop) => {
+    setSwift(undefined);
+    const v = view.current;
+    if (stop.release.sourceId === release.sourceId && stop.release.id === release.id) {
+      if (!v) return;
+      v.goTo(stop.locator);
+      refresh();
+      save();
+      return;
+    }
+    // It went on into a later Chapter: open that one there.
+    saveReadingPosition(titleId, stop.release, { kind: "text", locator: formatTextLocator(stop.locator), atEnd: stop.atEnd }).then(
+      () => navigate(readerHref(titleId, stop.release)),
+      (e) => {
+        if (e instanceof UnauthorizedError) onLocked();
+      },
+    );
+  };
+
   const paged = settings.mode === "paged";
   return (
     <>
@@ -258,9 +309,14 @@ function TextPages({
         >
           Text settings
         </button>
+        {hasText(text) && (
+          <button type="button" onClick={startSwift}>
+            Swift Reading
+          </button>
+        )}
       </div>
       {showSettings && <TextSettingsPanel id="text-settings" settings={settings} onChange={changeSettings} />}
-      <div className={`text-view ${settings.mode}`} style={{ background: THEME_PAPER(settings.theme) }}>
+      <div className={`text-view ${settings.mode}${swift ? " behind-swift" : ""}`} style={{ background: THEME_PAPER(settings.theme) }}>
         <iframe
           ref={frame}
           title="Chapter text"
@@ -285,6 +341,17 @@ function TextPages({
         )}
       </nav>
       {where?.atEnd && <p className="chapter-end">{chapterEnd}</p>}
+      {swift && (
+        <SwiftReading
+          titleId={titleId}
+          first={{ release, name: chapterName, text }}
+          start={swift.start}
+          initialSettings={swiftSettings}
+          onStop={stopSwift}
+          onSettingsChange={setSwiftSettings}
+          onLocked={onLocked}
+        />
+      )}
     </>
   );
 }

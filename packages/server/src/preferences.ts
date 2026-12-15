@@ -6,11 +6,14 @@ import {
   IMAGE_LAYOUTS,
   PAGE_FITS,
   READING_DIRECTIONS,
+  SWIFT_READING_MODES,
+  SWIFT_READING_PACE,
   TEXT_READER_FONTS,
   TEXT_READER_LIMITS,
   TEXT_READER_MODES,
   TEXT_READER_THEMES,
   type Preferences,
+  type SwiftReadingSettings,
   type TextReaderSettings,
 } from "@global-reader/domain";
 
@@ -30,7 +33,20 @@ const VALID: { [K in keyof Preferences]: (value: unknown) => value is Preference
   readingDirections: (v): v is Preferences["readingDirections"] =>
     typeof v === "object" && v !== null && !Array.isArray(v) && Object.values(v).every(oneOf(READING_DIRECTIONS)),
   textReader: isTextReaderSettings,
+  swiftReading: isSwiftReadingSettings,
 };
+
+function isSwiftReadingSettings(value: unknown): value is SwiftReadingSettings {
+  if (typeof value !== "object" || value === null) return false;
+  const { mode, wordsPerMinute } = value as Record<string, unknown>;
+  return (
+    oneOf(SWIFT_READING_MODES)(mode) &&
+    typeof wordsPerMinute === "number" &&
+    Number.isFinite(wordsPerMinute) &&
+    wordsPerMinute >= SWIFT_READING_PACE.min &&
+    wordsPerMinute <= SWIFT_READING_PACE.max
+  );
+}
 
 function isTextReaderSettings(value: unknown): value is TextReaderSettings {
   if (typeof value !== "object" || value === null) return false;
