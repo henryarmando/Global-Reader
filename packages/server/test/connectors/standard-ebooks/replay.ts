@@ -14,8 +14,10 @@ import { readFileSync } from "node:fs";
 const SAVED: Record<string, { file: string; status?: number; contentType?: string }> = {
   "https://standardebooks.org/ebooks?query=dracula&per-page=48": { file: "search-dracula.xhtml" },
   "https://standardebooks.org/ebooks?query=jane+austen&per-page=48": { file: "search-jane-austen.xhtml" },
+  "https://standardebooks.org/ebooks?query=frankenstein&per-page=48": { file: "search-frankenstein.xhtml" },
   "https://standardebooks.org/ebooks?query=zzqxnomatch&per-page=48": { file: "search-no-match.xhtml" },
   "https://standardebooks.org/ebooks/bram-stoker/dracula": { file: "book-bram-stoker-dracula.xhtml" },
+  "https://standardebooks.org/ebooks/mary-shelley/frankenstein": { file: "book-mary-shelley-frankenstein.xhtml" },
   "https://standardebooks.org/ebooks/bram-stoker/dracula/downloads/bram-stoker_dracula.epub": {
     file: "download-bram-stoker-dracula-epub.xhtml",
   },

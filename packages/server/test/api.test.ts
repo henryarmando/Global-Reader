@@ -310,6 +310,38 @@ describe("combining Listings into Titles", () => {
     expect(titles).toHaveLength(2);
   });
 
+  it("combines Listings whose authors differ only by a middle name one Source leaves out or shortens", async () => {
+    for (const other of ["Mary Wollstonecraft Shelley", "Shelley, Mary Wollstonecraft", "Mary W. Shelley"]) {
+      const titles = await searchAcross(
+        "frankenstein",
+        catalogue("shelf-a", [book("a-1", "Frankenstein", "Mary Shelley")]),
+        catalogue("shelf-b", [book("b-1", "Frankenstein", other)]),
+      );
+      expect(titles.map((t) => sources(t).sort()), other).toEqual([["shelf-a", "shelf-b"]]);
+      await server?.close();
+      server = undefined;
+    }
+  });
+
+  it("keeps Listings apart when their authors share only a surname, or a first name is just an initial", async () => {
+    for (const [a, b] of [
+      ["Mary Shelley", "Percy Bysshe Shelley"],
+      ["Mary Wollstonecraft Shelley", "Mary Godwin Shelley"],
+      ["Mary Shelley", "M. Shelley"],
+      ["Mary Shelley", "Mary Smith"],
+      ["Shelley", "Mary Shelley"],
+    ] as const) {
+      const titles = await searchAcross(
+        "frankenstein",
+        catalogue("shelf-a", [book("a-1", "Frankenstein", a)]),
+        catalogue("shelf-b", [book("b-1", "Frankenstein", b)]),
+      );
+      expect(titles, `${a} / ${b}`).toHaveLength(2);
+      await server?.close();
+      server = undefined;
+    }
+  });
+
   it("keeps Listings apart when neither names an author, since they can't share one", async () => {
     const titles = await searchAcross(
       "poems",
