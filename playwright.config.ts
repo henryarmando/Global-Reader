@@ -1,7 +1,8 @@
 // Test point 3: the built app in a real browser, against the server with stand-in Connectors.
 import { defineConfig, devices } from "@playwright/test";
 
-const port = 4173;
+// Override with E2E_PORT when several e2e runs share a machine.
+const port = Number(process.env.E2E_PORT ?? 4173);
 
 export default defineConfig({
   testDir: "e2e",

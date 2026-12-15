@@ -66,6 +66,8 @@ The three test points (see the spec, issue #1):
 2. **Connector contract** — `packages/server/test/connectors/contract.ts`. Every Connector runs this suite from its own `<source>.test.ts`, answering from saved copies of its Source's responses, never the live site. The stand-in passes it too.
 3. **Browser** — `e2e/`. Drives the built app against the server with stand-in Connectors.
 
+The browser tests serve the app on port 4173. Set `E2E_PORT` to use another port, for example when several e2e runs share a machine: `E2E_PORT=4180 npm run test:e2e`.
+
 ## Sources
 
 | Source | How the Connector reaches it |
