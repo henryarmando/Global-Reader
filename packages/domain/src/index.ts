@@ -187,12 +187,45 @@ export interface Preferences {
   showAdultContent: boolean;
   /** The languages I read (BCP 47); the Chapter List shows Releases in these. */
   languages: string[];
+  /** How the image reader lays out pages. */
+  imageLayout: ImageLayout;
+  /** Whether pages fill the reader's width or its height. */
+  pageFit: PageFit;
+  /** Turning a touch device to landscape shows a two-page spread in place of single pages. */
+  spreadInLandscape: boolean;
+  /** Page order chosen for a Title, by Title id; Titles not listed follow their Media Type. */
+  readingDirections: Record<string, ReadingDirection>;
 }
 
 export const DEFAULT_PREFERENCES: Preferences = {
   showAdultContent: false,
   languages: ["en"],
+  imageLayout: "single",
+  pageFit: "height",
+  spreadInLandscape: true,
+  readingDirections: {},
 };
+
+// ---- Image reader ----
+
+export const IMAGE_LAYOUTS = ["single", "spread", "scroll"] as const;
+/** Single page, two-page spread, or vertical scroll. */
+export type ImageLayout = (typeof IMAGE_LAYOUTS)[number];
+
+export const PAGE_FITS = ["width", "height"] as const;
+export type PageFit = (typeof PAGE_FITS)[number];
+
+export const READING_DIRECTIONS = ["rtl", "ltr"] as const;
+/** The order pages turn in: right-to-left or left-to-right. */
+export type ReadingDirection = (typeof READING_DIRECTIONS)[number];
+
+/** The page order a Title reads in: my choice for it, else right-to-left for Manga and left-to-right otherwise. */
+export function readingDirectionFor(
+  title: { id: string; mediaType: MediaType },
+  chosen: Preferences["readingDirections"],
+): ReadingDirection {
+  return chosen[title.id] ?? (title.mediaType === "Manga" ? "rtl" : "ltr");
+}
 
 export const READING_STATUSES = ["Reading", "Plan to Read", "Completed", "On Hold", "Dropped"] as const;
 /** Your state for a Title in your Library. */
