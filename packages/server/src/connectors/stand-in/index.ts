@@ -39,11 +39,15 @@ export interface StandInCatalogue {
   }[];
   releases: Omit<Release, "sourceId">[];
   contents: Record<string, ReleaseContent>;
+  /** Files named in `contents`, by URL: UTF-8 text, or base64 for binary files. */
+  files?: Record<string, { text: string } | { base64: string }>;
 }
 
 export interface StandInOptions {
   catalogue?: StandInCatalogue;
   rateLimit?: RateLimit;
+  /** Extra files by URL, added to (and overriding) the catalogue's. */
+  files?: Record<string, Uint8Array | string>;
 }
 
 export function createStandInConnector(options: StandInOptions = {}): Connector {
@@ -106,6 +110,15 @@ export function createStandInConnector(options: StandInOptions = {}): Connector 
       const content = catalogue.contents[releaseId];
       if (!content) throw new ReleaseNotFoundError(source.id, releaseId);
       return content;
+    },
+
+    async fetchFile(url) {
+      const extra = options.files?.[url];
+      const saved = catalogue.files?.[url];
+      const body =
+        extra ?? (saved ? ("text" in saved ? saved.text : Buffer.from(saved.base64, "base64")) : undefined);
+      if (body === undefined) return new Response("Not found", { status: 404 });
+      return new Response(typeof body === "string" ? body : new Uint8Array(body));
     },
   };
 }

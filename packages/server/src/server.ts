@@ -6,6 +6,8 @@ import { DeviceTokens } from "./auth";
 import type { Connector } from "./connectors/connector";
 import { ConnectorRegistry } from "./connectors/registry";
 import { openDatabase } from "./database";
+import { DEFAULT_FILE_LIMITS, type FileLimits } from "./file-safety";
+import { releaseContentRoutes } from "./release-content";
 
 export interface ServerOptions {
   /** The passphrase that issues device tokens. */
@@ -16,6 +18,8 @@ export interface ServerOptions {
   /** Built app to serve at "/", if any. */
   appDir?: string;
   logger?: boolean;
+  /** Limits for the file safety gate; defaults to DEFAULT_FILE_LIMITS. */
+  fileLimits?: Partial<FileLimits>;
 }
 
 export async function createServer(options: ServerOptions): Promise<FastifyInstance> {
@@ -56,6 +60,10 @@ export async function createServer(options: ServerOptions): Promise<FastifyInsta
             const listings: Listing[] = answers.flatMap((a) => (a.status === "fulfilled" ? a.value : []));
             return { listings };
           },
+        );
+
+        await protectedApi.register(
+          releaseContentRoutes(registry, { ...DEFAULT_FILE_LIMITS, ...options.fileLimits }),
         );
       });
 

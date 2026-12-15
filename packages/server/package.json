@@ -13,9 +13,13 @@
   "dependencies": {
     "@fastify/static": "^11.0.0",
     "@global-reader/domain": "*",
-    "fastify": "^5.12.9"
+    "dom-serializer": "^2.0.0",
+    "domhandler": "^5.0.3",
+    "fastify": "^5.12.9",
+    "htmlparser2": "^10.1.0"
   },
   "devDependencies": {
+    "fflate": "^0.8.4",
     "tsx": "^4.23.16"
   }
 }

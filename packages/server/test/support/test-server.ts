@@ -1,12 +1,14 @@
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { createServer, createStandInConnector, type Connector } from "../../src/index";
+import { createServer, createStandInConnector, type Connector, type FileLimits } from "../../src/index";
 
 export interface TestServerOptions {
   passphrase?: string;
   /** Defaults to one stand-in Connector with its built-in Listings. */
   connectors?: Connector[];
+  /** Limits for the file safety gate; defaults to the server's. */
+  fileLimits?: Partial<FileLimits>;
 }
 
 export interface FetchOptions {
@@ -40,6 +42,7 @@ async function start(
     passphrase,
     dataDir,
     connectors: options.connectors ?? [createStandInConnector()],
+    fileLimits: options.fileLimits,
   });
   const url = await app.listen({ host: "127.0.0.1", port: 0 });
 

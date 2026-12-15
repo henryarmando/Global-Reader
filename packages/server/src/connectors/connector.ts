@@ -43,6 +43,12 @@ export interface Connector {
     signal?: AbortSignal,
   ): Promise<Release[]>;
   getReleaseContent(releaseId: string, signal?: AbortSignal): Promise<ReleaseContent>;
+  /**
+   * Fetches one file named in a Release's content (a page image or a text
+   * document). Optional: without it the server fetches the URL itself. The
+   * server never trusts what comes back; every file passes the file safety gate.
+   */
+  fetchFile?(url: string, signal?: AbortSignal): Promise<Response>;
 }
 
 export class ListingNotFoundError extends Error {
