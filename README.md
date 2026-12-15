@@ -73,8 +73,18 @@ The three test points (see the spec, issue #1):
 | Standard Ebooks (`standard-ebooks`) | Its full OPDS/Atom catalogue feeds are for Patrons Circle members only (HTTP 401 without a login; only the 15-book New Releases feed is open), so the Connector uses the open pages instead: the search page `/ebooks?query=` and each book's page, both annotated with schema.org RDFa. A book is one EPUB Text Chapter; its download link answers with an interstitial page whose refresh link carries a short-lived `download-token`, which the Connector resolves each time content is requested. Saved responses: `packages/server/test/connectors/standard-ebooks/`. |
 | MangaDex (`mangadex`) | Its official public API, following the usage rules checked and written down in [docs/sources/mangadex.md](docs/sources/mangadex.md): crediting MangaDex and each Scanlation Group, 5 requests per second and 40 @Home lookups per minute, pages from MangaDex@Home with the required reports. Saved responses: `packages/server/test/connectors/mangadex/saved/`. |
 
-Covers and pages from a Source reach the app only through the server, at signed `/api/images/<source>` URLs (`packages/server/src/images.ts`).
-
 ## Adding a Source
 
 Write a Connector (`packages/server/src/connectors/connector.ts`), add saved responses and a contract test for it, and register it in `packages/server/src/connectors/index.ts`. Only Sources that may legally distribute their content get Connectors (ADR 0001).
+
+## Files from Sources
+
+The app never fetches from a Source. Every file the server hands out (covers, page images and text documents) is fetched by the server and passes the file safety gate in `packages/server/src/file-safety/` first. The gate accepts only EPUB, PDF, JPEG, PNG, WebP, GIF, AVIF and UTF-8 text, identified by content, enforces size and archive limits, strips active content from EPUBs, and refuses anything else with HTTP 422 and a reason.
+
+| Route | Auth | What it gives |
+| --- | --- | --- |
+| `GET /api/sources/:sourceId/releases/:releaseId/content` | Device token (`Authorization: Bearer`) | The Release content, with every file URL rewritten to a signed file URL below. |
+| `GET /api/sources/:sourceId/releases/:releaseId/files/:index?sig=…` | The signature | Page `index` of an image Release, or the document (`index` 0) of a text Release. The server asks the Connector for the content again, so short-lived Source URLs are never handed out. |
+| `GET /api/sources/:sourceId/covers?url=…&sig=…` | The signature | A Listing's cover. Search results carry these in `coverUrl` (inline `data:` covers are left as they are). |
+
+File URLs are signed with a key derived from the passphrase (`packages/server/src/file-urls.ts`) and are only ever given to device-token holders; the signature is the permission, so a plain `<img src>` (or a download link) works without the token. Use the URLs exactly as the server gives them; never build them. The server fetches images with the Connector's optional `fetchImage` (MangaDex uses it for MangaDex@Home and its reports) and other files with `fetchFile`, falling back to plain `fetch`.

@@ -10,16 +10,14 @@ import {
 } from "@global-reader/domain";
 import Fastify, { type FastifyInstance } from "fastify";
 import { DeviceTokens } from "./auth";
-import {
-  ImageNotAllowedError,
-  ReleaseNotFoundError,
-  type Connector,
-} from "./connectors/connector";
+import type { Connector } from "./connectors/connector";
 import { ConnectorRegistry } from "./connectors/registry";
 import { openDatabase } from "./database";
+import { DEFAULT_FILE_LIMITS, type FileLimits } from "./file-safety";
+import { FileUrls } from "./file-urls";
+import { releaseContentRoute, sourceFileRoutes } from "./source-files";
 import { InvalidPreferenceError, PreferenceStore } from "./preferences";
 import { searchAllSources, type SearchTiming } from "./search/aggregator";
-import { ImageUrls } from "./images";
 
 export interface ServerOptions {
   /** The passphrase that issues device tokens. */
@@ -30,6 +28,8 @@ export interface ServerOptions {
   /** Built app to serve at "/", if any. */
   appDir?: string;
   logger?: boolean;
+  /** Limits for the file safety gate; defaults to DEFAULT_FILE_LIMITS. */
+  fileLimits?: Partial<FileLimits>;
   /** How long Sources get to answer a search. */
   search?: SearchTiming;
 }
@@ -39,7 +39,8 @@ export async function createServer(options: ServerOptions): Promise<FastifyInsta
   const tokens = new DeviceTokens(db, options.passphrase);
   const registry = new ConnectorRegistry(options.connectors);
   const preferences = new PreferenceStore(db);
-  const imageUrls = new ImageUrls(options.passphrase);
+  const fileUrls = new FileUrls(options.passphrase);
+  const fileLimits = { ...DEFAULT_FILE_LIMITS, ...options.fileLimits };
 
   const app = Fastify({ logger: options.logger ?? false });
   app.addHook("onClose", async () => db.close());
@@ -53,28 +54,9 @@ export async function createServer(options: ServerOptions): Promise<FastifyInsta
         return reply.code(201).send({ token });
       });
 
-      // A Source's image, passed through. The signed URL is the permission (see images.ts).
-      api.get<{ Params: { sourceId: string }; Querystring: { url?: string; sig?: string } }>(
-        "/images/:sourceId",
-        async (req, reply) => {
-          const { url, sig } = req.query;
-          const connector = registry.get(req.params.sourceId);
-          if (!url || !sig || !connector?.fetchImage || !imageUrls.isSigned(connector.source.id, url, sig)) {
-            return reply.code(403).send({ error: "Not an image URL this server handed out" });
-          }
-          try {
-            const image = await connector.fetchImage(url);
-            return reply
-              .header("content-type", image.contentType)
-              .header("cache-control", "private, max-age=86400")
-              .send(Buffer.from(image.body));
-          } catch (error) {
-            if (error instanceof ImageNotAllowedError) return reply.code(403).send({ error: error.message });
-            req.log.warn({ err: error, url }, "image fetch failed");
-            return reply.code(502).send({ error: `${connector.source.name} did not deliver the image` });
-          }
-        },
-      );
+      // Covers, page images and text documents, through the file safety gate.
+      // The signed URL is the permission (see file-urls.ts), so no device token here.
+      await api.register(sourceFileRoutes(registry, fileUrls, fileLimits));
 
       // Everything registered below needs a device token.
       await api.register(async (protectedApi) => {
@@ -107,7 +89,7 @@ export async function createServer(options: ServerOptions): Promise<FastifyInsta
               await searchAllSources(registry.all(), { text, mediaTypes, contentRatings }, write, {
                 ...options.search,
                 signal: cancel.signal,
-                prepareListing: (connector, listing) => imageUrls.listing(connector, listing),
+                prepareListing: (connector, listing) => fileUrls.listing(connector, listing),
               });
             }
             stream.end();
@@ -115,6 +97,7 @@ export async function createServer(options: ServerOptions): Promise<FastifyInsta
           },
         );
 
+        await protectedApi.register(releaseContentRoute(registry, fileUrls));
         protectedApi.get("/preferences", async () => preferences.get());
 
         protectedApi.patch<{ Body: unknown }>("/preferences", async (req, reply) => {
@@ -125,20 +108,6 @@ export async function createServer(options: ServerOptions): Promise<FastifyInsta
             throw error;
           }
         });
-
-        protectedApi.get<{ Params: { sourceId: string; releaseId: string } }>(
-          "/sources/:sourceId/releases/:releaseId/content",
-          async (req, reply) => {
-            const connector = registry.get(req.params.sourceId);
-            if (!connector) return reply.code(404).send({ error: "No such Source" });
-            try {
-              return imageUrls.content(connector, await connector.getReleaseContent(req.params.releaseId));
-            } catch (error) {
-              if (error instanceof ReleaseNotFoundError) return reply.code(404).send({ error: error.message });
-              throw error;
-            }
-          },
-        );
       });
 
       api.setNotFoundHandler((_req, reply) => reply.code(404).send({ error: "Not found" }));

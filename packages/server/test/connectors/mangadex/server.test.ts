@@ -28,7 +28,7 @@ describe("MangaDex images through the server", () => {
     const { titles } = await readSearch(res).final();
     const title = titles.find((t) => t.listings.some((l) => l.id === MAGUS_BRIDE))!;
     const magus = title.listings.find((l) => l.id === MAGUS_BRIDE)!;
-    expect(magus.coverUrl).toMatch(/^\/api\/images\/mangadex\?/);
+    expect(magus.coverUrl).toMatch(/^\/api\/sources\/mangadex\/covers\?/);
     expect(title.coverUrl).toBe(magus.coverUrl);
 
     // An <img> cannot send the device token, so the signed URL itself is the permission.
@@ -45,11 +45,15 @@ describe("MangaDex images through the server", () => {
     const content = (await res.json()) as ImageChapterContent;
     expect(content.kind).toBe("image");
     expect(content.pages).toHaveLength(51);
-    for (const page of content.pages) expect(page.url).toMatch(/^\/api\/images\/mangadex\?/);
-    expect(new URL(content.pages[0]!.url, server.url).searchParams.get("url")).toMatch(/\/x1-[0-9a-f]+\.jpg$/);
+    content.pages.forEach((page, i) =>
+      expect(page.url).toMatch(new RegExp(`^/api/sources/mangadex/releases/${FIRST_EN_CHAPTER}/files/${i}\\?sig=`)),
+    );
+    for (const page of content.pages) expect(page.url).not.toContain("mangadex.org");
 
+    // Fetched through MangaDex@Home (fetchImage) and the file safety gate, without a token.
     const image = await server.fetch(content.pages[0]!.url);
     expect(image.status).toBe(200);
+    expect(image.headers.get("x-content-type-options")).toBe("nosniff");
     expect(image.headers.get("content-type")).toBe("image/jpeg");
     expect((await image.arrayBuffer()).byteLength).toBe(388077);
   });
@@ -70,13 +74,20 @@ describe("MangaDex images through the server", () => {
 
   it("refuses image URLs it did not hand out", async () => {
     const { server, token } = await startWithMangaDex();
-    const res = await server.fetch(`/api/sources/mangadex/releases/${FIRST_EN_CHAPTER}/content`, { token });
-    const { pages } = (await res.json()) as ImageChapterContent;
-    const signed = new URL(pages[0]!.url, server.url);
-    const forged = new URL(signed);
+    const search = await server.fetch(`/api/search?q=${encodeURIComponent(MAGUS_QUERY)}`, { token });
+    const { titles } = await readSearch(search).final();
+    const cover = new URL(titles.flatMap((t) => t.listings).find((l) => l.id === MAGUS_BRIDE)!.coverUrl!, server.url);
+    const forged = new URL(cover);
     forged.searchParams.set("url", "https://uploads.mangadex.org/covers/someone/else.jpg");
     expect((await server.fetch(forged.pathname + forged.search)).status).toBe(403);
-    signed.searchParams.delete("sig");
-    expect((await server.fetch(signed.pathname + signed.search)).status).toBe(403);
+    cover.searchParams.delete("sig");
+    expect((await server.fetch(cover.pathname + cover.search)).status).toBe(403);
+
+    const res = await server.fetch(`/api/sources/mangadex/releases/${FIRST_EN_CHAPTER}/content`, { token });
+    const { pages } = (await res.json()) as ImageChapterContent;
+    const page = new URL(pages[0]!.url, server.url);
+    const otherPage = new URL(pages[1]!.url, server.url);
+    expect((await server.fetch(page.pathname + otherPage.search)).status).toBe(403);
+    expect((await server.fetch(page.pathname)).status).toBe(403);
   });
 });

@@ -3,6 +3,7 @@ export type { Connector, RateLimit, SearchQuery, SourceImage } from "./connector
 export { ImageNotAllowedError, ListingNotFoundError, ReleaseNotFoundError } from "./connectors/connector";
 export { ConnectorRegistry } from "./connectors/registry";
 export { createStandInConnector, type StandInCatalogue, type StandInOptions } from "./connectors/stand-in";
+export { DEFAULT_FILE_LIMITS, type FileLimits } from "./file-safety";
 export { createGutenbergConnector, type GutenbergOptions } from "./connectors/gutenberg";
 export { createStandardEbooksConnector, type StandardEbooksOptions } from "./connectors/standard-ebooks";
 export { titleIdFor, listingRefsOf, type ListingRef } from "./search/title-id";

@@ -44,15 +44,23 @@ export interface Connector {
   ): Promise<Release[]>;
   getReleaseContent(releaseId: string, signal?: AbortSignal): Promise<ReleaseContent>;
   /**
-   * Fetches an image (cover or page) this Connector handed out as a URL, so the
-   * server can pass it through and the app never calls a Source directly.
-   * Connectors whose image URLs need no special handling may leave it out.
-   * Throws ImageNotAllowedError for a URL the Connector would not hand out.
+   * Fetches an image (a cover or a page) this Connector handed out as a URL.
+   * Optional: Connectors whose images need special handling (MangaDex@Home's
+   * node reporting) provide it; without it the server uses `fetchFile` or plain
+   * fetch. Throws ImageNotAllowedError for a URL the Connector would not hand out.
+   * The server never trusts what comes back; every image passes the file safety gate.
    */
   fetchImage?(url: string, signal?: AbortSignal): Promise<SourceImage>;
+  /**
+   * Fetches one file named in a Release's content or a Listing's cover.
+   * Optional: without it the server fetches the URL itself. The server never
+   * trusts what comes back; every file passes the file safety gate.
+   */
+  fetchFile?(url: string, signal?: AbortSignal): Promise<Response>;
 }
 
 export interface SourceImage {
+  /** What the Source declared; ignored by the file safety gate, which goes by the bytes. */
   contentType: string;
   body: Uint8Array;
 }
