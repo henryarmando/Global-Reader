@@ -5,14 +5,12 @@ import type {
   LibraryItem,
   ReadingPosition,
   Release,
-  ScanlationGroup,
   Source,
   Title,
   TitleDetails,
 } from "@global-reader/domain";
 import { useCallback, useEffect, useState } from "react";
 import {
-  getChapterList,
   getLibraryItem,
   getPreferences,
   getReadingPosition,
@@ -22,17 +20,16 @@ import {
   setPreferredGroup,
   UnauthorizedError,
   setPreferences,
-  type ChapterListAnswer,
 } from "./api";
 import { ChapterDownload, TitleDownloads, VolumeDownload } from "./downloads/DownloadControls";
 import { useDownloads, type DownloadRecord, type TitleSnapshot } from "./downloads/downloads";
 import { downloadedTitles, OfflineChapterList, OfflineNotice } from "./downloads/OfflineViews";
-import { chapterName, Credit } from "./chapter-display";
+import { chapterName, Credit, UnavailableSources } from "./chapter-display";
 import { LanguageFilter } from "./language-filter";
 import { LibraryToggle, positionLabel, StatusSelect } from "./library-controls";
+import { BookTitlePage, isTextMedia } from "./BookTitlePage";
 import { followLink, readerHref } from "./router";
-
-type Load<T> = { kind: "loading" } | { kind: "failed"; message: string } | { kind: "ready"; value: T };
+import { downloadSnapshot, useChapterList, type ChapterSort, type Load } from "./use-chapter-list";
 
 /** The Title page: from the server, or from what this device's downloads kept when the server can't be reached. */
 export function TitlePage({ titleId, onLocked }: { titleId: Title["id"]; onLocked: () => void }) {
@@ -128,6 +125,21 @@ function OnlineTitlePage({
     }
   }
 
+  const library = (
+    <>
+      {item && (
+        <StatusSelect
+          status={item.status}
+          onChange={(status) => {
+            setItem({ ...item, status });
+            saveToLibrary(titleId, status).then(setItem, (e) => fail(e, ""));
+          }}
+        />
+      )}
+      <LibraryToggle titleId={titleId} inLibrary={item === undefined ? undefined : item !== null} onChange={setItem} onFail={(e) => fail(e, "")} />
+    </>
+  );
+
   return (
     <article className="title-page">
       <p>
@@ -141,31 +153,39 @@ function OnlineTitlePage({
           {title.message}
         </p>
       )}
-      {title.kind === "ready" && <TitleHeader title={title.value} />}
-      {title.kind === "ready" && (
-        <div className="library-actions" role="group" aria-label="Library">
-          {item && (
-            <StatusSelect
-              status={item.status}
-              onChange={(status) => {
-                setItem({ ...item, status });
-                saveToLibrary(titleId, status).then(setItem, (e) => fail(e, ""));
-              }}
+      {title.kind === "ready" && isTextMedia(title.value.mediaType) ? (
+        languages && (
+          <BookTitlePage
+            key={titleId}
+            titleId={titleId}
+            title={title.value}
+            languages={languages}
+            onLanguagesChange={changeLanguages}
+            position={position}
+            library={library}
+            onFail={(e) => fail(e, "")}
+          />
+        )
+      ) : (
+        <>
+          {title.kind === "ready" && <TitleHeader title={title.value} />}
+          {title.kind === "ready" && (
+            <div className="library-actions" role="group" aria-label="Library">
+              {library}
+            </div>
+          )}
+          {title.kind === "ready" && position && <ContinueReading titleId={titleId} position={position} />}
+          {title.kind === "ready" && languages && (
+            <ChapterListSection
+              key={titleId}
+              titleId={titleId}
+              title={title.value}
+              languages={languages}
+              onLanguagesChange={changeLanguages}
+              onFail={(e) => fail(e, "")}
             />
           )}
-          <LibraryToggle titleId={titleId} inLibrary={item === undefined ? undefined : item !== null} onChange={setItem} onFail={(e) => fail(e, "")} />
-        </div>
-      )}
-      {title.kind === "ready" && position && <ContinueReading titleId={titleId} position={position} />}
-      {title.kind === "ready" && languages && (
-        <ChapterListSection
-          key={titleId}
-          titleId={titleId}
-          title={title.value}
-          languages={languages}
-          onLanguagesChange={changeLanguages}
-          onFail={(e) => fail(e, "")}
-        />
+        </>
       )}
     </article>
   );
@@ -241,49 +261,15 @@ function ChapterListSection({
   onLanguagesChange: (languages: string[]) => void;
   onFail: (e: unknown) => void;
 }) {
-  const [sort, setSort] = useState<"oldest" | "newest">("oldest");
+  const [sort, setSort] = useState<ChapterSort>("oldest");
   const [groupId, setGroupId] = useState("");
-  const [list, setList] = useState<Load<ChapterListAnswer>>({ kind: "loading" });
-  /** The last list that loaded stays up while a change of filters fails to load. */
-  const [refreshFailed, setRefreshFailed] = useState(false);
-  /**
-   * Every language and group any answer offered. An answer missing a Source
-   * offers fewer; the filters keep them all, so a choice is never dropped.
-   */
-  const [offered, setOffered] = useState<{ languages: string[]; groups: ScanlationGroup[] }>({ languages: [], groups: [] });
-  const [reloads, setReloads] = useState(0);
-
-  useEffect(() => {
-    let live = true;
-    getChapterList(titleId, { languages, scanlationGroupId: groupId || undefined, sort }).then(
-      (value) => {
-        if (!live) return;
-        setList({ kind: "ready", value });
-        setRefreshFailed(false);
-        setOffered((before) => ({
-          languages: [...new Set([...before.languages, ...value.languages])],
-          groups: [...new Map([...before.groups, ...value.scanlationGroups].map((g) => [g.id, g])).values()].sort((a, b) =>
-            a.name.localeCompare(b.name),
-          ),
-        }));
-      },
-      (e) => {
-        onFail(e);
-        if (!live) return;
-        setList((before) => (before.kind === "ready" ? before : { kind: "failed", message: "The Chapter List couldn't be loaded." }));
-        setRefreshFailed(true);
-      },
-    );
-    return () => {
-      live = false;
-    };
-  }, [titleId, languages, groupId, sort, reloads]);
+  const { list, refreshFailed, offered, reload } = useChapterList(titleId, { languages, groupId, sort }, onFail);
 
   async function choose(release: Release) {
     if (!release.scanlationGroup) return;
     try {
       await setPreferredGroup(titleId, release.scanlationGroup.id);
-      setReloads((n) => n + 1);
+      reload();
     } catch (e) {
       onFail(e);
     }
@@ -365,28 +351,6 @@ function ChapterListSection({
       )}
     </section>
   );
-}
-
-/** Says honestly which of the Title's Sources didn't answer, so what they have is missing. */
-function UnavailableSources({ sources = [], what }: { sources?: Source[]; what: string }) {
-  if (sources.length === 0) return null;
-  const names = sources.map((s) => s.name).join(", ");
-  return (
-    <p role="status" className="status unavailable">
-      {names} didn't answer just now, so {sources.length > 1 ? "their" : "its"} {what} are missing.
-    </p>
-  );
-}
-
-/** What downloads need to know about the Chapter List as shown, in reading order. */
-function downloadSnapshot(
-  titleId: Title["id"],
-  title: TitleDetails,
-  answer: ChapterListAnswer,
-  sort: "oldest" | "newest",
-): TitleSnapshot {
-  const rows = answer.chapters.filter((e): e is ChapterListRow => e.kind === "chapter");
-  return { titleId, title, rows: sort === "newest" ? rows.reverse() : rows, sources: answer.sources };
 }
 
 function volumeOf(chapter: ChapterListRow | Gap): number | undefined {

@@ -1,0 +1,399 @@
+// The Title page of a Book or Light Novel: laid out like a book's own page in a
+// shop or e-reader. A cover, the facts in one line, one Read button, and the
+// Contents only when the Title has more than one Chapter. Manga, manhwa and
+// manhua keep the Chapter List page (TitlePage.tsx).
+import {
+  nextChapter,
+  sameRelease,
+  type ChapterListRow,
+  type Gap,
+  type MediaType,
+  type ReadingPosition,
+  type Release,
+  type Source,
+  type Title,
+  type TitleDetails,
+} from "@global-reader/domain";
+import { useId, useState, type ReactNode } from "react";
+import type { ChapterListAnswer } from "./api";
+import { chapterName, shortChapterName, UnavailableSources } from "./chapter-display";
+import { ChapterDownload, TitleDownloads } from "./downloads/DownloadControls";
+import { useDownloads, type DownloadRecord, type TitleSnapshot } from "./downloads/downloads";
+import { LanguageFilter, languageName } from "./language-filter";
+import { positionLabel } from "./library-controls";
+import { followLink, readerHref } from "./router";
+import { downloadSnapshot, useChapterList, type LoadedChapterList } from "./use-chapter-list";
+
+/** The Release a Reading Position was read in. */
+const positionRelease = (position: ReadingPosition) => ({ sourceId: position.sourceId, id: position.releaseId });
+
+/** Media made of text: they get the book page rather than the Chapter List page. */
+export function isTextMedia(mediaType: MediaType): boolean {
+  return mediaType === "Book" || mediaType === "Light Novel";
+}
+
+export function BookTitlePage({
+  titleId,
+  title,
+  languages,
+  onLanguagesChange,
+  position,
+  library,
+  onFail,
+}: {
+  titleId: Title["id"];
+  title: TitleDetails;
+  languages: string[];
+  onLanguagesChange: (languages: string[]) => void;
+  position: ReadingPosition | null;
+  /** The Library controls: Add to Library and the Reading Status. */
+  library: ReactNode;
+  onFail: (e: unknown) => void;
+}) {
+  const [groupId, setGroupId] = useState("");
+  const loaded = useChapterList(titleId, { languages, groupId, sort: "oldest" }, onFail);
+  const { list } = loaded;
+  const answer = list.kind === "ready" ? list.value : undefined;
+  const entries = answer?.chapters ?? [];
+  const single = entries.length === 1 && entries[0]!.kind === "chapter" ? entries[0] : undefined;
+  const snapshot = answer && downloadSnapshot(titleId, title, answer, "oldest");
+  const downloads = useDownloads();
+
+  const editions = single ? [single.chosen, ...single.alternatives] : [];
+  const [editionChoice, setEditionChoice] = useState<Release | undefined>(undefined);
+  const edition =
+    (editionChoice && editions.find((r) => sameRelease(r, editionChoice))) ??
+    (position && editions.find((r) => sameRelease(r, positionRelease(position)))) ??
+    single?.chosen;
+
+  return (
+    <>
+      <div className="book">
+        <BookCover title={title} />
+        <div className="book-info">
+          <p className="book-kind">{title.mediaType}</p>
+          <h2 className="title-name title-page-name book-name">{title.title}</h2>
+          {title.authors.length > 0 && <p className="book-byline">by {title.authors.join(", ")}</p>}
+          <BookFacts title={title} languages={answer?.languages ?? []} />
+
+          <div className="book-actions">
+            {answer && entries.length > 0 ? (
+              <ReadButton titleId={titleId} position={position} single={single} edition={edition} rows={snapshot?.rows ?? []} />
+            ) : (
+              <span className="book-read waiting" aria-hidden="true">
+                Read
+              </span>
+            )}
+            {single && edition && (
+              <ChapterDownload
+                row={{ ...single, chosen: edition }}
+                name="this book"
+                snapshot={snapshot}
+                downloads={downloads}
+              />
+            )}
+            <div className="book-library" role="group" aria-label="Library">
+              {library}
+            </div>
+          </div>
+
+          {editions.length > 1 && edition && (
+            <Editions editions={editions} chosen={edition} sources={answer?.sources ?? []} onChoose={setEditionChoice} />
+          )}
+
+          {title.description && <p className="description book-description">{title.description}</p>}
+        </div>
+      </div>
+
+      {list.kind === "loading" && <p className="status">Loading…</p>}
+      {list.kind === "failed" && (
+        <p role="alert" className="error">
+          {list.message}
+        </p>
+      )}
+      {loaded.refreshFailed && answer && (
+        <p role="alert" className="error">
+          The Contents couldn't be updated just now, so they show what loaded before. Try again in a moment.
+        </p>
+      )}
+      {answer && <UnavailableSources sources={answer.unavailableSources} what="Chapters" />}
+      {answer && !single && (
+        <Contents
+          titleId={titleId}
+          answer={answer}
+          loaded={loaded}
+          languages={languages}
+          onLanguagesChange={onLanguagesChange}
+          groupId={groupId}
+          onGroupChange={setGroupId}
+          position={position}
+          snapshot={snapshot}
+          downloads={downloads}
+        />
+      )}
+    </>
+  );
+}
+
+/** The cover, or a plain typeset one when the Sources have none. */
+function BookCover({ title }: { title: TitleDetails }) {
+  if (title.coverUrl) return <img className="cover book-cover" src={title.coverUrl} alt={`Cover of ${title.title}`} />;
+  return (
+    <div className="cover book-cover cover-typeset" aria-hidden="true">
+      <span className="cover-typeset-title">{title.title}</span>
+      <span className="cover-typeset-rule" />
+      {title.authors.length > 0 && <span className="cover-typeset-author">{title.authors.join(", ")}</span>}
+    </div>
+  );
+}
+
+/** The facts in one quiet line: Sources, languages, Publication Status, Content Rating, Genres. */
+function BookFacts({ title, languages }: { title: TitleDetails; languages: string[] }) {
+  const sources = [...new Set(title.sources.map(({ source }) => source.name))];
+  const facts = [
+    ...sources,
+    ...[...new Set(languages)].map(languageName),
+    title.status === "Unknown" ? undefined : title.status,
+    title.contentRating,
+  ].filter((f): f is string => !!f);
+  return (
+    <section className="book-facts" aria-label="About this Title">
+      <ul className="book-fact-line">
+        {facts.map((fact) => (
+          <li key={fact}>{fact}</li>
+        ))}
+      </ul>
+      {title.genres.length > 0 && <p className="book-genres">{title.genres.join(", ")}</p>}
+      <UnavailableSources sources={title.unavailableSources} what="details" />
+    </section>
+  );
+}
+
+/** "42%" or "page 3 of 10": how far into a Chapter a Reading Position is, when known. */
+function progressInChapter(position: ReadingPosition): string | undefined {
+  const { location } = position;
+  if (location.kind === "page") return `page ${location.index + 1} of ${location.pageCount}`;
+  if (location.atEnd) return "100%";
+  return location.progress === undefined ? undefined : `${Math.round(location.progress * 100)}%`;
+}
+
+/** The one primary action: Read from the start, or Continue reading from my Reading Position. */
+function ReadButton({
+  titleId,
+  position,
+  single,
+  edition,
+  rows,
+}: {
+  titleId: Title["id"];
+  position: ReadingPosition | null;
+  single?: ChapterListRow;
+  edition?: Release;
+  rows: ChapterListRow[];
+}) {
+  let href: string | undefined;
+  let label: string;
+  if (single) {
+    if (!edition) return null;
+    href = readerHref(titleId, edition);
+    const here = position && sameRelease(positionRelease(position), edition) ? position : undefined;
+    const progress = here && progressInChapter(here);
+    label = here ? (progress ? `Continue reading · ${progress}` : "Continue reading") : "Read";
+  } else if (position) {
+    // A Text Chapter read to its end goes on with the next one.
+    const next =
+      position.location.kind === "text" && position.location.atEnd
+        ? nextChapter(rows, { release: positionRelease(position), chapter: position.chapter })
+        : undefined;
+    if (next) {
+      return (
+        <a className="button book-read" href={readerHref(titleId, next.chosen)} onClick={followLink}>
+          Continue reading · {shortChapterName(next.chapter)}
+        </a>
+      );
+    }
+    href = readerHref(titleId, positionRelease(position));
+    const progress = position.location.kind === "text" ? progressInChapter(position) : undefined;
+    label = `Continue reading · ${positionLabel(position)}${progress ? ` · ${progress}` : ""}`;
+  } else {
+    const first = rows[0];
+    if (!first) return null;
+    href = readerHref(titleId, first.chosen);
+    label = "Read";
+  }
+  return (
+    <a className="button book-read" href={href} onClick={followLink}>
+      {label}
+    </a>
+  );
+}
+
+/** Where a Release comes from, in words: "Stand-in Press · English · 2019". */
+function editionName(release: Release, sources: Source[]): string {
+  const source = sources.find((s) => s.id === release.sourceId)?.name ?? release.sourceId;
+  const year = new Date(release.publishedAt).getUTCFullYear();
+  return [source, release.scanlationGroup?.name, languageName(release.language), Number.isNaN(year) ? undefined : String(year)]
+    .filter(Boolean)
+    .join(" · ");
+}
+
+/** The same Book from more than one Source or edition, as a small choice. */
+function Editions({
+  editions,
+  chosen,
+  sources,
+  onChoose,
+}: {
+  editions: Release[];
+  chosen: Release;
+  sources: Source[];
+  onChoose: (release: Release) => void;
+}) {
+  const id = useId();
+  return (
+    <div className="editions" role="radiogroup" aria-labelledby={`${id}-label`}>
+      <span id={`${id}-label`} className="control-label">
+        Edition
+      </span>
+      {editions.map((release) => (
+        <label key={`${release.sourceId}/${release.id}`} className="edition">
+          <input
+            type="radio"
+            name={`${id}-edition`}
+            checked={sameRelease(release, chosen)}
+            onChange={() => onChoose(release)}
+          />
+          <span>{editionName(release, sources)}</span>
+        </label>
+      ))}
+    </div>
+  );
+}
+
+/** A multi-Chapter text Title's Chapters, by Volume, with read marks. Filters only when they offer a choice. */
+function Contents({
+  titleId,
+  answer,
+  loaded,
+  languages,
+  onLanguagesChange,
+  groupId,
+  onGroupChange,
+  position,
+  snapshot,
+  downloads,
+}: {
+  titleId: Title["id"];
+  answer: ChapterListAnswer;
+  loaded: LoadedChapterList;
+  languages: string[];
+  onLanguagesChange: (languages: string[]) => void;
+  groupId: string;
+  onGroupChange: (groupId: string) => void;
+  position: ReadingPosition | null;
+  snapshot?: TitleSnapshot;
+  downloads: Map<string, DownloadRecord>;
+}) {
+  const { offered } = loaded;
+  const chooseLanguage = offered.languages.length > 1 || answer.chapters.length === 0;
+  const chooseGroup = offered.groups.length > 1;
+  const rows = answer.chapters.filter((e): e is ChapterListRow => e.kind === "chapter");
+  const read = rows.filter((r) => r.read).length;
+
+  return (
+    <section className="contents" aria-labelledby="contents-heading">
+      <div className="contents-head">
+        <h3 id="contents-heading">Contents</h3>
+        {rows.length > 0 && (
+          <span className="status">
+            {rows.length} Chapters{read > 0 ? ` · ${read} read` : ""}
+          </span>
+        )}
+      </div>
+      <details className="contents-options">
+        <summary>Options</summary>
+        <div className="contents-options-body">
+          {chooseLanguage && <LanguageFilter available={offered.languages} chosen={languages} onChange={onLanguagesChange} />}
+          {chooseGroup && (
+            <label>
+              Scanlation Group{" "}
+              <select aria-label="Scanlation Group" value={groupId} onChange={(e) => onGroupChange(e.target.value)}>
+                <option value="">All groups</option>
+                {offered.groups.map((g) => (
+                  <option key={g.id} value={g.id}>
+                    {g.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          {rows.length > 0 && <TitleDownloads snapshot={snapshot} />}
+        </div>
+      </details>
+
+      {answer.chapters.length === 0 && <p className="status">No Chapters in these languages.</p>}
+      {answer.chapters.length > 0 && (
+        <ul className="chapter-list contents-list" aria-label="Chapter List">
+          {answer.chapters.map((entry, i) => {
+            const volume = volumeOf(entry);
+            const previous = i > 0 ? volumeOf(answer.chapters[i - 1]!) : undefined;
+            return [
+              volume !== undefined && volume !== previous && (
+                <li key={`volume-${volume}-${i}`} role="presentation" className="volume">
+                  <h4>Volume {volume}</h4>
+                </li>
+              ),
+              entry.kind === "gap" ? (
+                <li key={`gap-${entry.number}`} className="contents-row gap">
+                  <span className="chapter-name">Chapter {entry.number}</span>
+                  <span className="status">No Source has this Chapter</span>
+                </li>
+              ) : (
+                <ContentsRow
+                  key={`row-${entry.chosen.sourceId}-${entry.chosen.id}`}
+                  titleId={titleId}
+                  row={entry}
+                  here={!!position && [entry.chosen, ...entry.alternatives].some((r) => sameRelease(r, positionRelease(position)))}
+                  snapshot={snapshot}
+                  downloads={downloads}
+                />
+              ),
+            ];
+          })}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+function volumeOf(entry: ChapterListRow | Gap): number | undefined {
+  return entry.kind === "gap" ? entry.volume : entry.chapter.volume;
+}
+
+function ContentsRow({
+  titleId,
+  row,
+  here,
+  snapshot,
+  downloads,
+}: {
+  titleId: Title["id"];
+  row: ChapterListRow;
+  /** My Reading Position is in this Chapter. */
+  here: boolean;
+  snapshot?: TitleSnapshot;
+  downloads: Map<string, DownloadRecord>;
+}) {
+  return (
+    <li className={row.read ? "contents-row read" : "contents-row"}>
+      <a className="chapter-name" href={readerHref(titleId, row.chosen)} onClick={followLink}>
+        {chapterName(row)}
+      </a>
+      {here && !row.read && <span className="here-mark">Reading</span>}
+      {row.read && <span className="read-mark">Read</span>}
+      <span className="contents-download">
+        <ChapterDownload row={row} snapshot={snapshot} downloads={downloads} />
+      </span>
+    </li>
+  );
+}

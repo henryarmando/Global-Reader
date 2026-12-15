@@ -206,6 +206,29 @@
       "description": "A made-up Manga released in many languages by several groups, for the Chapter List filters.",
       "genres": ["Slice of Life"],
       "status": "Ongoing"
+    },
+    {
+      "id": "quiet-meridian",
+      "title": "The Quiet Meridian",
+      "alternateTitles": [],
+      "mediaType": "Book",
+      "authors": ["Elsa Brandt"],
+      "coverColour": "#4f5d3a",
+      "contentRating": "Safe",
+      "description": "A made-up whole Book in one Release, with a second edition on the stand-in Press. A surveyor sent to mark the meridian through a drowned valley finds the village that refused to leave, and the letters it kept from the world.",
+      "genres": ["Literary Fiction", "Historical"],
+      "status": "Completed"
+    },
+    {
+      "id": "glass-archive",
+      "title": "The Glass Archive",
+      "alternateTitles": [],
+      "mediaType": "Light Novel",
+      "authors": ["Toma Kirishima"],
+      "contentRating": "Safe",
+      "description": "A made-up Light Novel in two Volumes, with no cover. An apprentice archivist catalogues memories kept in glass, until one of them remembers her.",
+      "genres": ["Fantasy", "Mystery"],
+      "status": "Ongoing"
     }
   ],
   "releases": [
@@ -263,7 +286,14 @@
     { "id": "rivers-1-ru-g-world", "listingId": "many-rivers", "chapter": { "number": 1, "volume": 1 }, "language": "ru", "scanlationGroup": { "id": "g-world", "name": "World Ink" }, "publishedAt": "2024-04-13T00:00:00Z" },
     { "id": "rivers-1-sv-g-world", "listingId": "many-rivers", "chapter": { "number": 1, "volume": 1 }, "language": "sv", "scanlationGroup": { "id": "g-world", "name": "World Ink" }, "publishedAt": "2024-04-14T00:00:00Z" },
     { "id": "rivers-1-vi-g-world", "listingId": "many-rivers", "chapter": { "number": 1, "volume": 1 }, "language": "vi", "scanlationGroup": { "id": "g-world", "name": "World Ink" }, "publishedAt": "2024-04-15T00:00:00Z" },
-    { "id": "rivers-1-zh-hk-g-world", "listingId": "many-rivers", "chapter": { "number": 1, "volume": 1 }, "language": "zh-hk", "scanlationGroup": { "id": "g-world", "name": "World Ink" }, "publishedAt": "2024-04-16T00:00:00Z" }
+    { "id": "rivers-1-zh-hk-g-world", "listingId": "many-rivers", "chapter": { "number": 1, "volume": 1 }, "language": "zh-hk", "scanlationGroup": { "id": "g-world", "name": "World Ink" }, "publishedAt": "2024-04-16T00:00:00Z" },
+    { "id": "meridian-1-en", "listingId": "quiet-meridian", "chapter": { "number": 1 }, "language": "en", "publishedAt": "1924-04-01T00:00:00Z" },
+    { "id": "glass-1-en", "listingId": "glass-archive", "chapter": { "number": 1, "volume": 1, "title": "The Apprentice" }, "language": "en", "scanlationGroup": { "id": "g-quill", "name": "Quillfeather" }, "publishedAt": "2024-01-01T00:00:00Z" },
+    { "id": "glass-2-en", "listingId": "glass-archive", "chapter": { "number": 2, "volume": 1, "title": "Shelf Seven" }, "language": "en", "scanlationGroup": { "id": "g-quill", "name": "Quillfeather" }, "publishedAt": "2024-02-01T00:00:00Z" },
+    { "id": "glass-3-en", "listingId": "glass-archive", "chapter": { "number": 3, "volume": 1, "title": "A Cracked Pane" }, "language": "en", "scanlationGroup": { "id": "g-quill", "name": "Quillfeather" }, "publishedAt": "2024-03-01T00:00:00Z" },
+    { "id": "glass-4-en", "listingId": "glass-archive", "chapter": { "number": 4, "volume": 2, "title": "The Lending Room" }, "language": "en", "scanlationGroup": { "id": "g-quill", "name": "Quillfeather" }, "publishedAt": "2024-04-01T00:00:00Z" },
+    { "id": "glass-5-en", "listingId": "glass-archive", "chapter": { "number": 5, "volume": 2, "title": "What the Glass Kept" }, "language": "en", "scanlationGroup": { "id": "g-quill", "name": "Quillfeather" }, "publishedAt": "2024-05-01T00:00:00Z" },
+    { "id": "glass-1-es", "listingId": "glass-archive", "chapter": { "number": 1, "volume": 1, "title": "La aprendiz" }, "language": "es", "scanlationGroup": { "id": "g-tinta", "name": "Tinta Clara" }, "publishedAt": "2024-02-15T00:00:00Z" }
   ],
   "contents": {
     "magus-1-en": { "kind": "image", "pages": [{ "url": "stand-in:magus-1-en/1" }, { "url": "stand-in:magus-1-en/2" }] },
@@ -296,6 +326,13 @@
     "dusk-1-en": { "kind": "text", "format": "text", "url": "stand-in:dusk-1-en.txt" },
     "dusk-2-en": { "kind": "text", "format": "text", "url": "stand-in:dusk-2-en.txt" },
     "pilot-1-en": { "kind": "text", "format": "pdf", "url": "stand-in:pilot-1-en.pdf" },
-    "pilot-2-en": { "kind": "text", "format": "pdf", "url": "stand-in:pilot-2-en.scanned.pdf" }
+    "pilot-2-en": { "kind": "text", "format": "pdf", "url": "stand-in:pilot-2-en.scanned.pdf" },
+    "meridian-1-en": { "kind": "text", "format": "epub", "url": "stand-in:meridian-1-en.epub" },
+    "glass-1-en": { "kind": "text", "format": "text", "url": "stand-in:glass-1-en.txt" },
+    "glass-2-en": { "kind": "text", "format": "text", "url": "stand-in:glass-2-en.txt" },
+    "glass-3-en": { "kind": "text", "format": "text", "url": "stand-in:glass-3-en.txt" },
+    "glass-4-en": { "kind": "text", "format": "text", "url": "stand-in:glass-4-en.txt" },
+    "glass-5-en": { "kind": "text", "format": "text", "url": "stand-in:glass-5-en.txt" },
+    "glass-1-es": { "kind": "text", "format": "text", "url": "stand-in:glass-1-es.txt" }
   }
 }

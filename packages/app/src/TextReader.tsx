@@ -166,7 +166,8 @@ function TextPages({
     const v = view.current;
     if (!v) return;
     const { atEnd } = v.where();
-    saveReadingPosition(titleId, release, { kind: "text", locator: formatTextLocator(v.anchor), atEnd }).catch((e) => {
+    const progress = atEnd ? 1 : Math.round(v.progress * 1000) / 1000;
+    saveReadingPosition(titleId, release, { kind: "text", locator: formatTextLocator(v.anchor), atEnd, progress }).catch((e) => {
       if (e instanceof UnauthorizedError) onLocked();
     });
   }, [titleId, release, onLocked]);

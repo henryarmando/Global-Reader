@@ -86,8 +86,15 @@ function parseLocation(value: unknown): ReadingLocation | undefined {
     return undefined;
   }
   if (v.kind === "text" && typeof v.locator === "string" && parseTextLocator(v.locator)) {
-    if (v.atEnd === undefined) return { kind: "text", locator: v.locator };
-    if (typeof v.atEnd === "boolean") return { kind: "text", locator: v.locator, atEnd: v.atEnd };
+    const { atEnd, progress } = v;
+    if (atEnd !== undefined && typeof atEnd !== "boolean") return undefined;
+    if (progress !== undefined && !(typeof progress === "number" && progress >= 0 && progress <= 1)) return undefined;
+    return {
+      kind: "text",
+      locator: v.locator,
+      ...(atEnd === undefined ? {} : { atEnd }),
+      ...(progress === undefined ? {} : { progress }),
+    };
   }
   return undefined;
 }

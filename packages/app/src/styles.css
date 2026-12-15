@@ -526,6 +526,323 @@ a.chapter-name {
   padding: 0 0.5rem;
 }
 
+/* ---- The book page: the Title page of a Book or Light Novel ---- */
+
+.book {
+  display: grid;
+  grid-template-columns: minmax(9rem, 14rem) minmax(0, 1fr);
+  gap: 2rem;
+  align-items: start;
+}
+
+.book-cover {
+  box-shadow: 0 0.35rem 1.25rem rgb(0 0 0 / 0.18), 0 1px 3px rgb(0 0 0 / 0.15);
+}
+
+/* No cover from any Source: a plain typeset one, like a cloth binding. */
+.cover-typeset {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+  padding: 1.25rem 1rem;
+  text-align: center;
+  background: var(--paper-raised);
+  border: 1px solid var(--rule);
+  outline: 1px solid var(--rule);
+  outline-offset: -0.6rem;
+  overflow: hidden;
+}
+
+.cover-typeset-title {
+  font-family: var(--font-reading);
+  font-weight: 600;
+  font-size: 1.15rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.cover-typeset-rule {
+  width: 2.5rem;
+  border-top: 2px solid var(--accent);
+}
+
+.cover-typeset-author {
+  color: var(--ink-soft);
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.book-info {
+  min-width: 0;
+}
+
+.book-kind {
+  margin: 0 0 0.25rem;
+  color: var(--ink-soft);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.book-name {
+  font-size: 2rem;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.book-byline {
+  margin: 0.35rem 0 0.75rem;
+  font-family: var(--font-reading);
+  font-style: italic;
+  font-size: 1.1rem;
+  color: var(--ink-soft);
+}
+
+.book-fact-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.1rem 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+.book-fact-line li + li::before {
+  content: "·";
+  margin: 0 0.5rem;
+}
+
+.book-genres {
+  margin: 0.2rem 0 0;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+.book-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 0.75rem;
+  margin: 1.5rem 0 1rem;
+}
+
+.book-read {
+  display: inline-block;
+  min-width: 12rem;
+  padding: 0.8rem 1.5rem;
+  border-radius: 0.5rem;
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 700;
+  font-size: 1.05rem;
+  text-align: center;
+  text-decoration: none;
+}
+
+.book-read:hover {
+  background: var(--accent);
+}
+
+.book-read:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.book-read.waiting {
+  opacity: 0.4;
+}
+
+.book-library {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.editions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.5rem;
+  margin: 0 0 1rem;
+  font-size: 0.9rem;
+}
+
+.edition {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.2rem 0.75rem 0.2rem 0.5rem;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.edition:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--paper-raised);
+}
+
+.edition input {
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.edition:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.book-description {
+  max-width: 38rem;
+  font-size: 1.05rem;
+  line-height: 1.65;
+}
+
+.contents {
+  margin-top: 2.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--rule);
+}
+
+.contents-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1rem;
+}
+
+.contents-head h3 {
+  margin: 0;
+  font-family: var(--font-reading);
+  font-weight: 600;
+  font-size: 1.3rem;
+}
+
+.contents-head .status {
+  font-size: 0.9rem;
+}
+
+.contents-options {
+  margin: 0.5rem 0 0.75rem;
+  font-size: 0.9rem;
+}
+
+.contents-options summary {
+  display: inline-block;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.contents-options summary::before {
+  content: "▸ ";
+}
+
+.contents-options[open] summary::before {
+  content: "▾ ";
+}
+
+.contents-options summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.contents-options-body {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid var(--rule);
+  border-radius: 0.5rem;
+}
+
+.contents-options-body .title-downloads {
+  margin: 0;
+}
+
+.contents-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.6rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.contents-row .chapter-name {
+  font-family: var(--font-reading);
+  font-weight: 400;
+  font-size: 1.02rem;
+  text-decoration: none;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.contents-row a.chapter-name:hover {
+  text-decoration: underline;
+}
+
+.contents-row.read .chapter-name {
+  color: var(--ink-soft);
+}
+
+.here-mark {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--accent);
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  padding: 0 0.5rem;
+}
+
+.contents-download {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.5rem;
+  margin-left: auto;
+}
+
+.contents-download button.quiet {
+  border-color: transparent;
+  font-size: 0.85rem;
+}
+
+@media (max-width: 40rem) {
+  .book {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+  .book-cover {
+    width: min(11rem, 55%);
+    justify-self: center;
+  }
+  .book-info {
+    text-align: center;
+  }
+  .book-fact-line,
+  .book-actions,
+  .book-library,
+  .editions {
+    justify-content: center;
+  }
+  .book-name {
+    font-size: 1.6rem;
+  }
+  .book-read {
+    flex: 1 1 100%;
+  }
+  .book-description {
+    text-align: left;
+  }
+}
+
 /* The image reader */
 .reader-header h2 {
   margin: 0 0 0.25rem;
