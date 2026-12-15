@@ -1,19 +1,20 @@
 // The app's only way to reach the server. Holds this device's token.
-import type {
-  ChapterList,
-  LibraryEntry,
-  MediaType,
-  Preferences,
-  ReadingLocation,
-  ReadingPosition,
-  ReadingStatus,
-  Release,
-  ReleaseContent,
-  ScanlationGroup,
-  SearchProgress,
-  Source,
-  Title,
-  TitleDetails,
+import {
+  DEFAULT_PREFERENCES,
+  type ChapterList,
+  type LibraryEntry,
+  type MediaType,
+  type Preferences,
+  type ReadingLocation,
+  type ReadingPosition,
+  type ReadingStatus,
+  type Release,
+  type ReleaseContent,
+  type ScanlationGroup,
+  type SearchProgress,
+  type Source,
+  type Title,
+  type TitleDetails,
 } from "@global-reader/domain";
 
 const TOKEN_KEY = "global-reader.device-token";
@@ -100,16 +101,51 @@ export async function search(
   if (buffered.trim()) onProgress(JSON.parse(buffered) as SearchProgress);
 }
 
-export function getPreferences(): Promise<Preferences> {
-  return call<Preferences>("/api/preferences");
+const PREFERENCES_KEY = "global-reader.preferences";
+
+/** The preferences last heard from the server, kept so readers can open with no connection. */
+function keepPreferences(preferences: Preferences): Preferences {
+  try {
+    localStorage.setItem(PREFERENCES_KEY, JSON.stringify(preferences));
+  } catch {
+    // Storage unavailable: nothing kept.
+  }
+  return preferences;
 }
 
-export function setPreferences(changes: Partial<Preferences>): Promise<Preferences> {
-  return call<Preferences>("/api/preferences", {
-    method: "PATCH",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify(changes),
-  });
+function keptPreferences(): Preferences {
+  try {
+    const kept = localStorage.getItem(PREFERENCES_KEY);
+    if (kept) return { ...DEFAULT_PREFERENCES, ...(JSON.parse(kept) as Partial<Preferences>) };
+  } catch {
+    // Storage unavailable or unreadable: use the defaults.
+  }
+  return DEFAULT_PREFERENCES;
+}
+
+/** True when a request failed because the server couldn't be reached (fetch rejects with a TypeError). */
+export function isOffline(e: unknown): boolean {
+  return e instanceof TypeError;
+}
+
+/** My preferences; with no connection, the ones last heard from the server. */
+export async function getPreferences(): Promise<Preferences> {
+  try {
+    return keepPreferences(await call<Preferences>("/api/preferences"));
+  } catch (e) {
+    if (isOffline(e)) return keptPreferences();
+    throw e;
+  }
+}
+
+export async function setPreferences(changes: Partial<Preferences>): Promise<Preferences> {
+  return keepPreferences(
+    await call<Preferences>("/api/preferences", {
+      method: "PATCH",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(changes),
+    }),
+  );
 }
 
 function titlePath(titleId: Title["id"]): string {
@@ -170,13 +206,81 @@ export async function saveReadingPosition(
   release: Pick<Release, "sourceId" | "id">,
   location: ReadingLocation,
 ): Promise<ReadingPosition> {
-  const body = { sourceId: release.sourceId, releaseId: release.id, location, updatedAt: new Date().toISOString() };
+  const save: PositionSave = { sourceId: release.sourceId, releaseId: release.id, location, updatedAt: new Date().toISOString() };
+  try {
+    return await putReadingPosition(titleId, save);
+  } catch (e) {
+    // Reading a download with no connection: send it once I'm back online.
+    if (isOffline(e)) keepPendingPosition(titleId, save);
+    throw e;
+  }
+}
+
+interface PositionSave {
+  sourceId: Release["sourceId"];
+  releaseId: Release["id"];
+  location: ReadingLocation;
+  updatedAt: string;
+}
+
+async function putReadingPosition(titleId: Title["id"], save: PositionSave): Promise<ReadingPosition> {
   const answer = await call<{ position: ReadingPosition }>(`${titlePath(titleId)}/reading-position`, {
     method: "PUT",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify(body),
+    body: JSON.stringify(save),
   });
+  forgetPendingPosition(titleId, save);
   return answer.position;
+}
+
+const PENDING_POSITIONS_KEY = "global-reader.pending-positions";
+
+function pendingPositions(): Record<Title["id"], PositionSave> {
+  try {
+    return JSON.parse(localStorage.getItem(PENDING_POSITIONS_KEY) ?? "{}") as Record<Title["id"], PositionSave>;
+  } catch {
+    return {};
+  }
+}
+
+function writePendingPositions(pending: Record<Title["id"], PositionSave>): void {
+  try {
+    if (Object.keys(pending).length === 0) localStorage.removeItem(PENDING_POSITIONS_KEY);
+    else localStorage.setItem(PENDING_POSITIONS_KEY, JSON.stringify(pending));
+  } catch {
+    // Storage unavailable: the position is lost, as it would be without this.
+  }
+}
+
+function keepPendingPosition(titleId: Title["id"], save: PositionSave): void {
+  const pending = pendingPositions();
+  const kept = pending[titleId];
+  if (!kept || kept.updatedAt <= save.updatedAt) writePendingPositions({ ...pending, [titleId]: save });
+}
+
+function forgetPendingPosition(titleId: Title["id"], sent: PositionSave): void {
+  const pending = pendingPositions();
+  if (pending[titleId] && pending[titleId].updatedAt <= sent.updatedAt) {
+    delete pending[titleId];
+    writePendingPositions(pending);
+  }
+}
+
+/** Sends Reading Positions saved with no connection. The server keeps whichever is newest. */
+export async function sendPendingPositions(): Promise<void> {
+  for (const [titleId, save] of Object.entries(pendingPositions())) {
+    try {
+      await putReadingPosition(titleId, save);
+    } catch (e) {
+      if (isOffline(e)) return;
+      // Refused (say, a Release that no longer exists): drop it rather than retry forever.
+      forgetPendingPosition(titleId, save);
+    }
+  }
+}
+
+if (typeof window !== "undefined") {
+  window.addEventListener("online", () => void sendPendingPositions());
 }
 
 export interface LibraryFilter {

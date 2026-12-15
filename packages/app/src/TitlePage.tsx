@@ -13,6 +13,8 @@ import {
   setPreferences,
   type ChapterListAnswer,
 } from "./api";
+import { ChapterDownload, TitleDownloads, VolumeDownload } from "./downloads/DownloadControls";
+import { useDownloads, type DownloadRecord, type TitleSnapshot } from "./downloads/downloads";
 import { LibraryToggle, positionLabel, StatusSelect } from "./LibraryPage";
 import { followLink, readerHref } from "./router";
 
@@ -100,6 +102,7 @@ export function TitlePage({ titleId, onLocked }: { titleId: Title["id"]; onLocke
       {title.kind === "ready" && languages && (
         <ChapterListSection
           titleId={titleId}
+          title={title.value}
           languages={languages}
           onLanguagesChange={changeLanguages}
           onFail={(e) => fail(e, "")}
@@ -166,11 +169,13 @@ function TitleHeader({ title }: { title: TitleDetails }) {
 
 function ChapterListSection({
   titleId,
+  title,
   languages,
   onLanguagesChange,
   onFail,
 }: {
   titleId: Title["id"];
+  title: TitleDetails;
   languages: string[];
   onLanguagesChange: (languages: string[]) => void;
   onFail: (e: unknown) => void;
@@ -207,6 +212,8 @@ function ChapterListSection({
   const answer = list.kind === "ready" ? list.value : undefined;
   const allLanguages = [...new Set([...(answer?.languages ?? []), ...languages])].sort();
   const sources = new Map((answer?.sources ?? []).map((s) => [s.id, s]));
+  const downloads = useDownloads();
+  const snapshot = answer && downloadSnapshot(titleId, title, answer, sort);
 
   return (
     <section className="chapters" aria-labelledby="chapters-heading">
@@ -256,6 +263,7 @@ function ChapterListSection({
         </p>
       )}
       {answer && answer.entries.length === 0 && <p className="status">No Chapters in these languages.</p>}
+      {answer && answer.entries.length > 0 && <TitleDownloads snapshot={snapshot} />}
       {answer && answer.entries.length > 0 && (
         <ul className="chapter-list" aria-label="Chapter List">
           {answer.entries.map((entry, i) => {
@@ -266,12 +274,21 @@ function ChapterListSection({
               volume !== undefined && volume !== previous && (
                 <li key={`volume-${volume}-${i}`} role="presentation" className="volume">
                   <h4>Volume {volume}</h4>
+                  <VolumeDownload volume={volume} snapshot={snapshot} />
                 </li>
               ),
               entry.kind === "gap" ? (
                 <GapRow key={key} gap={entry} />
               ) : (
-                <ChapterRow key={key} titleId={titleId} row={entry} sources={sources} onChoose={choose} />
+                <ChapterRow
+                  key={key}
+                  titleId={titleId}
+                  row={entry}
+                  sources={sources}
+                  onChoose={choose}
+                  snapshot={snapshot}
+                  downloads={downloads}
+                />
               ),
             ];
           })}
@@ -279,6 +296,17 @@ function ChapterListSection({
       )}
     </section>
   );
+}
+
+/** What downloads need to know about the Chapter List as shown, in reading order. */
+function downloadSnapshot(
+  titleId: Title["id"],
+  title: TitleDetails,
+  answer: ChapterListAnswer,
+  sort: "oldest" | "newest",
+): TitleSnapshot {
+  const rows = answer.entries.filter((e): e is ChapterListRow => e.kind === "chapter");
+  return { titleId, title, rows: sort === "newest" ? rows.reverse() : rows, sources: answer.sources };
 }
 
 function volumeOf(entry: ChapterListRow | Gap): number | undefined {
@@ -305,11 +333,15 @@ function ChapterRow({
   row,
   sources,
   onChoose,
+  snapshot,
+  downloads,
 }: {
   titleId: Title["id"];
   row: ChapterListRow;
   sources: Map<string, Source>;
   onChoose: (release: Release) => void;
+  snapshot?: TitleSnapshot;
+  downloads: Map<string, DownloadRecord>;
 }) {
   const [open, setOpen] = useState(false);
   const name = chapterName(row);
@@ -327,6 +359,7 @@ function ChapterRow({
             Other Releases
           </button>
         )}
+        <ChapterDownload row={row} snapshot={snapshot} downloads={downloads} />
       </div>
       {open && (
         <ul className="alternatives" aria-label={`Other Releases of ${name.split(":")[0]}`}>

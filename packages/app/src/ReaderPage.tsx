@@ -13,6 +13,7 @@ import type {
 } from "@global-reader/domain";
 import { useEffect, useState } from "react";
 import { getChapterList, getReadingPosition, getReleaseContent, getTitle, UnauthorizedError } from "./api";
+import { autoDownloadAfter, openDownload, type OpenedDownload } from "./downloads/downloads";
 import { ImageReader } from "./ImageReader";
 import { PdfReader } from "./PdfReader";
 import { followLink, readerHref, titleHref } from "./router";
@@ -24,6 +25,8 @@ interface Loaded {
   pages: ImageChapterContent["pages"];
   /** The Chapter List row this Release is in, when the Chapter List shows it. */
   row?: ChapterListRow;
+  /** Every Chapter List row, oldest first. */
+  rows: ChapterListRow[];
   release?: Release;
   next?: ChapterListRow;
   sources: Map<string, Source>;
@@ -31,6 +34,8 @@ interface Loaded {
   /** A Text Chapter's document, for the text reader. */
   text?: TextChapterContent;
   position: ReadingPosition | null;
+  /** The stored download being read, when this Release is downloaded. */
+  download?: OpenedDownload;
 }
 
 type State = { kind: "loading" } | { kind: "failed"; message: string } | { kind: "ready"; value: Loaded };
@@ -38,13 +43,34 @@ type State = { kind: "loading" } | { kind: "failed"; message: string } | { kind:
 const sameRelease = (a: Pick<Release, "sourceId" | "id">, b: Pick<Release, "sourceId" | "id">) =>
   a.sourceId === b.sourceId && a.id === b.id;
 
+/** The server's answer, or what the download kept when the server can't be reached. */
+function orKept<T>(answer: Promise<T>, kept: T): Promise<T> {
+  return answer.catch((e: unknown) => {
+    if (e instanceof UnauthorizedError) throw e;
+    return kept;
+  });
+}
+
 async function load(titleId: Title["id"], release: Pick<Release, "sourceId" | "id">): Promise<Loaded | string> {
+  // A downloaded Release is read from this device's storage, so it opens with no connection.
+  const download = await openDownload(release);
+  const kept = download?.record;
   const [title, content, list, position] = await Promise.all([
-    getTitle(titleId),
-    getReleaseContent(release.sourceId, release.id),
-    getChapterList(titleId, { sort: "oldest" }),
-    getReadingPosition(titleId),
-  ]);
+    kept ? orKept(getTitle(titleId), kept.title) : getTitle(titleId),
+    download ? download.content : getReleaseContent(release.sourceId, release.id),
+    kept
+      ? orKept(getChapterList(titleId, { sort: "oldest" }), {
+          entries: kept.next ? [kept.row, kept.next] : [kept.row],
+          sources: kept.sources,
+          languages: [],
+          scanlationGroups: [],
+        })
+      : getChapterList(titleId, { sort: "oldest" }),
+    kept ? orKept(getReadingPosition(titleId), null) : getReadingPosition(titleId),
+  ]).catch((e: unknown) => {
+    download?.close();
+    throw e;
+  });
   if (content.kind === "image" && content.pages.length === 0) return "This Chapter has no pages.";
   const rows = list.entries.filter((e): e is ChapterListRow => e.kind === "chapter");
   const at = rows.findIndex((r) => [r.chosen, ...r.alternatives].some((x) => sameRelease(x, release)));
@@ -53,12 +79,14 @@ async function load(titleId: Title["id"], release: Pick<Release, "sourceId" | "i
     title,
     pages: content.kind === "image" ? content.pages : [],
     row,
+    rows,
     release: row && [row.chosen, ...row.alternatives].find((x) => sameRelease(x, release)),
     next: at >= 0 ? rows[at + 1] : undefined,
     sources: new Map(list.sources.map((s) => [s.id, s])),
     startPage: content.kind === "image" ? resumePage(position, release, content.pages.length) : 0,
     text: content.kind === "text" ? content : undefined,
     position,
+    download,
   };
 }
 
@@ -82,8 +110,16 @@ export function ReaderPage({
 
   useEffect(() => {
     let live = true;
+    let opened: OpenedDownload | undefined;
     load(titleId, release).then(
-      (value) => live && setState(typeof value === "string" ? { kind: "failed", message: value } : { kind: "ready", value }),
+      (value) => {
+        if (typeof value !== "string") opened = value.download;
+        if (!live) return opened?.close();
+        setState(typeof value === "string" ? { kind: "failed", message: value } : { kind: "ready", value });
+        if (typeof value !== "string" && value.row) {
+          void autoDownloadAfter({ titleId, title: value.title, rows: value.rows, sources: [...value.sources.values()] }, value.row);
+        }
+      },
       (e) => {
         if (e instanceof UnauthorizedError) onLocked();
         if (live) setState({ kind: "failed", message: "This Chapter couldn't be loaded." });
@@ -91,6 +127,7 @@ export function ReaderPage({
     );
     return () => {
       live = false;
+      opened?.close();
     };
     // The page is keyed by Release, so these never change while it is shown.
   }, []);

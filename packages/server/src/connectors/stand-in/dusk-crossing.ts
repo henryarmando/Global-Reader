@@ -1,4 +1,4 @@
-// The made-up plain text of the stand-in Book "The Night Ferry", for Swift
+// The made-up plain text of the stand-in Book "Crossing at Dusk", for Swift
 // Reading tests: each Chapter opens and closes with fixed sentences, with many
 // pages of numbered paragraphs ("[1.7] The ...") between them.
 
@@ -28,7 +28,7 @@ function paragraph(chapter: number, index: number): string {
 }
 
 /** The text of one Chapter, paragraphs separated by blank lines. */
-export function drawNightFerryChapter(chapter: number): string {
+export function drawDuskCrossingChapter(chapter: number): string {
   const middle = Array.from({ length: 23 }, (_, i) => paragraph(chapter, i + 2));
   return [OPENINGS[chapter] ?? "", ...middle, CLOSINGS[chapter] ?? ""].join("\n\n") + "\n";
 }

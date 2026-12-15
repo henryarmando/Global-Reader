@@ -2,7 +2,8 @@
 // List, in the Release that row shows, when it is a Text Chapter with text
 // (EPUB, plain text, or a PDF with selectable text).
 import type { ChapterListRow, Release, Title } from "@global-reader/domain";
-import { getChapterList, getReleaseContent } from "../api";
+import { getChapterList, getReleaseContent, UnauthorizedError } from "../api";
+import { openDownload } from "../downloads/downloads";
 import { openPdf, type PdfDocument } from "../pdf/pdf-document";
 import { openTextDocument, UnreadableTextError, type TextDocument } from "../text/text-document";
 import { chapterName } from "../TitlePage";
@@ -28,22 +29,23 @@ export async function loadChapterAfter(
   titleId: Title["id"],
   release: Pick<Release, "sourceId" | "id">,
 ): Promise<SwiftChapter | null> {
-  const list = await getChapterList(titleId, { sort: "oldest" });
-  const rows = list.entries.filter((e): e is ChapterListRow => e.kind === "chapter");
-  const at = rows.findIndex((r) => [r.chosen, ...r.alternatives].some((x) => sameRelease(x, release)));
-  const next = at >= 0 ? rows[at + 1] : undefined;
+  const next = await rowAfter(titleId, release);
   if (!next) return null;
-  const content = await getReleaseContent(next.chosen.sourceId, next.chosen.id);
-  if (content.kind !== "text") return null;
-  const file = await fetch(content.url);
-  if (!file.ok) return null;
+  // A downloaded Release is read from this device's storage, so this works with no connection.
+  const download = await openDownload(next.chosen);
   let text: TextDocument | null;
   try {
+    const content = download ? download.content : await getReleaseContent(next.chosen.sourceId, next.chosen.id);
+    if (content.kind !== "text") return null;
+    const file = await fetch(content.url);
+    if (!file.ok) return null;
     const bytes = new Uint8Array(await file.arrayBuffer());
     text = content.format === "pdf" ? pdfText(await openPdf(bytes)) : openTextDocument(bytes, content.format);
   } catch (e) {
     if (e instanceof UnreadableTextError) return null;
     throw e;
+  } finally {
+    download?.close();
   }
   if (!text) return null;
   if (!hasText(text)) {
@@ -51,6 +53,22 @@ export async function loadChapterAfter(
     return null;
   }
   return { release: next.chosen, name: chapterName(next), text };
+}
+
+/** The Chapter List row after a Release's: from the server, or from that Release's download when the server can't be reached. */
+async function rowAfter(titleId: Title["id"], release: Pick<Release, "sourceId" | "id">): Promise<ChapterListRow | undefined> {
+  try {
+    const list = await getChapterList(titleId, { sort: "oldest" });
+    const rows = list.entries.filter((e): e is ChapterListRow => e.kind === "chapter");
+    const at = rows.findIndex((r) => [r.chosen, ...r.alternatives].some((x) => sameRelease(x, release)));
+    return at >= 0 ? rows[at + 1] : undefined;
+  } catch (e) {
+    if (e instanceof UnauthorizedError) throw e;
+    const download = await openDownload(release);
+    download?.close();
+    if (!download) throw e;
+    return download.record.next;
+  }
 }
 
 /** A PDF's selectable text, which frees the whole PDF when disposed; null for a scanned PDF. */

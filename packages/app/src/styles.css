@@ -753,4 +753,40 @@ a.chapter-name {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
+/* Downloads */
+
+.title-downloads {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: center;
+  margin: 0.75rem 0;
+}
+
+.download-state {
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+}
+
+.download-state progress {
+  width: 5rem;
+  vertical-align: middle;
+  accent-color: var(--accent);
+}
+
+.chapter-list .volume {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: baseline;
+}
+
+.library-filter label {
+  display: inline-flex;
+  gap: 0.35rem;
+  align-items: center;
+}
+
+.auto-download {
+  margin: 0.5rem 0 1.5rem;
 }

@@ -253,7 +253,12 @@ export interface Preferences {
   textReader: TextReaderSettings;
   /** Swift Reading's pace and mode. */
   swiftReading: SwiftReadingSettings;
+  /** How many Chapters after the one I'm reading are downloaded for offline reading; 0 is off. */
+  autoDownloadNext: number;
 }
+
+/** The most Chapters auto-download fetches ahead. */
+export const AUTO_DOWNLOAD_MAX = 10;
 
 export const DEFAULT_PREFERENCES: Preferences = {
   showAdultContent: false,
@@ -264,6 +269,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   readingDirections: {},
   textReader: DEFAULT_TEXT_READER_SETTINGS,
   swiftReading: DEFAULT_SWIFT_READING_SETTINGS,
+  autoDownloadNext: 0,
 };
 
 // ---- Image reader ----

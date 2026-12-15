@@ -1,8 +1,8 @@
 // Swift Reading: a Text Chapter flashed one word or one sentence at a time at
 // the pace I set, silently, in a panel over the blurred reader. Uses the
-// stand-in Book "The Night Ferry" (plain-text Chapters 1 "Crossing" and
+// stand-in Book "Crossing at Dusk" (plain-text Chapters 1 "Crossing" and
 // 2 "Fog"; their opening and closing sentences are fixed, see
-// packages/server/src/connectors/stand-in/night-ferry.ts). Time in the page
+// packages/server/src/connectors/stand-in/dusk-crossing.ts). Time in the page
 // is a controllable clock, so pace and pauses are checked exactly.
 import { expect, test, type Page } from "@playwright/test";
 import { E2E_PASSPHRASE } from "./support/passphrase";
@@ -25,20 +25,20 @@ async function stopTime(page: Page) {
   await page.clock.pauseAt(clockTime);
 }
 
-async function openFerry(page: Page) {
+async function openCrossing(page: Page) {
   await page.goto("/");
   if (await page.getByLabel("Passphrase").isVisible()) {
     await page.getByLabel("Passphrase").fill(E2E_PASSPHRASE);
     await page.getByRole("button", { name: "Unlock" }).click();
   }
-  await page.getByRole("searchbox", { name: "Search" }).fill("night ferry");
+  await page.getByRole("searchbox", { name: "Search" }).fill("crossing dusk");
   await page.getByRole("button", { name: "Search" }).click();
-  await page.getByRole("list", { name: "Results" }).getByRole("link", { name: "The Night Ferry" }).click();
-  await expect(page.getByRole("heading", { level: 2, name: "The Night Ferry" })).toBeVisible();
+  await page.getByRole("list", { name: "Results" }).getByRole("link", { name: "Crossing at Dusk" }).click();
+  await expect(page.getByRole("heading", { level: 2, name: "Crossing at Dusk" })).toBeVisible();
 }
 
 async function openChapter(page: Page, name: string) {
-  await openFerry(page);
+  await openCrossing(page);
   await page.getByRole("list", { name: "Chapter List" }).getByRole("link", { name }).click();
   await expect(text(page).getByText("[1.2]", { exact: false }).or(text(page).getByText("[2.2]", { exact: false }))).toBeAttached();
 }
@@ -306,7 +306,7 @@ test("goes on into the next Chapter, and stopping there opens it in the reader",
   await expect(status(page)).toHaveText(/Page 1 of/);
 
   // The Chapter it read to the end is marked read.
-  await page.getByRole("link", { name: "The Night Ferry" }).click();
+  await page.getByRole("link", { name: "Crossing at Dusk" }).click();
   const row = (name: string) => page.getByRole("list", { name: "Chapter List" }).getByRole("listitem").filter({ hasText: name });
   await expect(row("Chapter 1").getByText("Read", { exact: true })).toBeVisible();
   await expect(row("Chapter 2").getByText("Read", { exact: true })).toHaveCount(0);

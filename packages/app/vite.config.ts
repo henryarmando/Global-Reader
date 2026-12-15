@@ -57,8 +57,9 @@ export default defineConfig({
         ],
       },
       workbox: {
-        // The app shell and its fonts work offline; API calls always go to the server.
-        globPatterns: ["**/*.{js,css,html,woff2,png,svg}", `${PDFJS_ASSETS}/**/*`],
+        // The app shell, its fonts and the pdf.js worker (.mjs) work offline, so downloaded
+        // Chapters open with no connection; API calls always go to the server.
+        globPatterns: ["**/*.{js,mjs,css,html,woff2,png,svg}", `${PDFJS_ASSETS}/**/*`],
         navigateFallback: "/index.html",
         navigateFallbackDenylist: [/^\/api\//],
       },

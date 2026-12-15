@@ -20,7 +20,7 @@ import {
 } from "../connector";
 import { crc32, deflateSync } from "node:zlib";
 import { drawEpub } from "./epub";
-import { drawNightFerryChapter } from "./night-ferry";
+import { drawDuskCrossingChapter } from "./dusk-crossing";
 import { drawScannedPdf, drawTextPdf } from "./pdf";
 import defaultCatalogue from "./catalogue.json" with { type: "json" };
 
@@ -112,7 +112,7 @@ export function createStandInConnector(options: StandInOptions = {}): Connector 
             ? drawScannedPdf({ pages: 2 })
             : drawTextPdf({ title: listing?.title ?? "Untitled", chapter: release?.chapter.number ?? 1, pages: 3 });
         }
-        if (listing?.id === "night-ferry") return drawNightFerryChapter(release?.chapter.number ?? 1);
+        if (listing?.id === "dusk-crossing") return drawDuskCrossingChapter(release?.chapter.number ?? 1);
         const heading = `${listing?.title ?? "Untitled"}, Chapter ${release?.chapter.number ?? ""}`.trim();
         return `${heading}\n\n${listing?.description ?? ""}\n`;
       }
