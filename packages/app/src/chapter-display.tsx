@@ -1,5 +1,6 @@
 // How a Chapter and its Release are named and credited, wherever they are shown.
-import type { Chapter, ChapterListRow, Release, Source, Title } from "@global-reader/domain";
+import { isExternal, type Chapter, type ChapterListRow, type ExternalLink, type Release, type Source, type Title } from "@global-reader/domain";
+import type { ReactNode } from "react";
 import { followLink, readerHref } from "./router";
 
 /** "Chapter 2: Fog", "Chapter 3", or an extra's own title. */
@@ -27,6 +28,54 @@ export function Credit({ release, sources }: { release: Release; sources: Map<st
   );
 }
 
+/** A link out to an External Release's page on its official platform, in a new tab. */
+export function ExternalLinkOut({ external, className, children }: { external: ExternalLink; className?: string; children: ReactNode }) {
+  return (
+    <a href={external.url} target="_blank" rel="noopener noreferrer" className={className}>
+      {children}
+    </a>
+  );
+}
+
+/** Marks an External Release: where it is read instead of here. */
+export function ExternalMark({ external }: { external: ExternalLink }) {
+  return (
+    <span className="external-mark">
+      Read on {external.platform}
+      <span aria-hidden="true"> ↗</span>
+    </span>
+  );
+}
+
+/**
+ * The link that opens a Release: the reader for one readable here, or the
+ * official platform's page, in a new tab, for an External Release.
+ */
+export function ReleaseLink({
+  titleId,
+  release,
+  className,
+  children,
+}: {
+  titleId: Title["id"];
+  release: Release;
+  className?: string;
+  children: ReactNode;
+}) {
+  if (isExternal(release)) {
+    return (
+      <ExternalLinkOut external={release.external} className={className}>
+        {children} <ExternalMark external={release.external} />
+      </ExternalLinkOut>
+    );
+  }
+  return (
+    <a href={readerHref(titleId, release)} onClick={followLink} className={className}>
+      {children}
+    </a>
+  );
+}
+
 /** The end of a Chapter: the way on to the next one, or why there is none. */
 export function NextChapter({
   titleId,
@@ -40,6 +89,14 @@ export function NextChapter({
   unsure?: boolean;
   onRetry?: () => void;
 }) {
+  if (next && isExternal(next.chosen)) {
+    return (
+      <ExternalLinkOut external={next.chosen.external} className="next-chapter">
+        Next Chapter: read on {next.chosen.external.platform}
+        <span aria-hidden="true"> ↗</span>
+      </ExternalLinkOut>
+    );
+  }
   if (next) {
     return (
       <a href={readerHref(titleId, next.chosen)} onClick={followLink} className="next-chapter">

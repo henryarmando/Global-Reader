@@ -4,6 +4,7 @@
 // Chapter at the end. Its settings are preferences, so every device shares them.
 import {
   DEFAULT_PREFERENCES,
+  isExternal,
   readingDirectionFor,
   type ChapterListRow,
   type ImageChapterContent,
@@ -207,12 +208,15 @@ function Pages({
 
   // Going on past the last page opens the next Chapter, when I want that. With no
   // connection only a downloaded Release of it can open, so it must be one of those.
+  // It never carries on to an External Release: leaving for another site takes a click on its link.
   const downloads = useDownloads();
   const carryOnTo =
     settings.carryOnToNextChapter && next
       ? typeof navigator !== "undefined" && navigator.onLine === false
         ? [next.chosen, ...next.alternatives].find((r) => downloads.get(downloadKey(r))?.state === "done")
-        : next.chosen
+        : isExternal(next.chosen)
+          ? undefined
+          : next.chosen
       : undefined;
   const carryOn = useCallback(() => {
     if (carryOnTo) navigate(readerHref(titleId, carryOnTo));
