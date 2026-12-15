@@ -104,6 +104,8 @@ export interface TitleDetails {
   contentRating: ContentRating;
   /** The Sources that list this Title, each with its Listing id. */
   sources: { source: Source; listingId: Listing["id"] }[];
+  /** Sources of the Title that didn't answer just now, so their details are missing. */
+  unavailableSources: Source[];
 }
 
 // ---- Chapters and releases ----

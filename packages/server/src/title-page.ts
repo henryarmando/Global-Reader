@@ -3,7 +3,7 @@
 import { buildChapterList, chapterKey, type ListingDetails, type ReadingPosition, type Release, type Source, type TitleDetails } from "@global-reader/domain";
 import type { DatabaseSync } from "node:sqlite";
 import type { FastifyInstance, FastifyReply } from "fastify";
-import { ListingNotFoundError } from "./connectors/connector";
+import { ListingNotFoundError, type Connector } from "./connectors/connector";
 import type { ConnectorRegistry } from "./connectors/registry";
 import type { FileUrls } from "./file-urls";
 import type { PreferenceStore } from "./preferences";
@@ -31,45 +31,62 @@ export class TitleSources {
     return refs;
   }
 
-  connector(ref: ListingRef) {
-    const connector = this.registry.get(ref.sourceId);
-    if (!connector) throw new TitleNotFoundError(`no Source "${ref.sourceId}"`);
-    return connector;
-  }
-
+  /** Each Listing's details, from the Sources that answer. */
   async details(
     refs: ListingRef[],
     fileUrls: FileUrls,
-  ): Promise<{ source: Source; listing: ListingDetails }[]> {
-    if (refs.length === 0) throw new TitleNotFoundError("no Listings given");
-    return Promise.all(
-      refs.map(async (ref) => {
-        const connector = this.connector(ref);
-        const listing = await notFound(connector.getListingDetails(ref.listingId));
-        return { source: connector.source, listing: fileUrls.listing(connector, listing) };
-      }),
-    );
+  ): Promise<{ found: { source: Source; listing: ListingDetails }[]; unavailable: Source[] }> {
+    const { answers, unavailable } = await this.fromEach(refs, (connector, ref) => connector.getListingDetails(ref.listingId));
+    return {
+      found: answers.map(({ connector, value }) => ({ source: connector.source, listing: fileUrls.listing(connector, value) })),
+      unavailable,
+    };
   }
 
-  async releases(refs: ListingRef[]): Promise<{ sources: Source[]; releases: Release[] }> {
+  /** Every Release of the Title's Listings, from the Sources that answer. */
+  async releases(refs: ListingRef[]): Promise<{ sources: Source[]; releases: Release[]; unavailable: Source[] }> {
+    const { answers, unavailable } = await this.fromEach(refs, (connector, ref) => connector.getReleases(ref.listingId));
+    const sources = [...new Map(answers.map((a) => [a.connector.source.id, a.connector.source])).values()];
+    return { sources, releases: answers.flatMap((a) => a.value), unavailable };
+  }
+
+  /**
+   * Asks the Source of each Listing at once. A Source that fails is reported as
+   * unavailable while the others' answers are used; when none answers, the
+   * Title can't be shown at all.
+   */
+  private async fromEach<T>(
+    refs: ListingRef[],
+    work: (connector: Connector, ref: ListingRef) => Promise<T>,
+  ): Promise<{ answers: { connector: Connector; value: T }[]; unavailable: Source[] }> {
     if (refs.length === 0) throw new TitleNotFoundError("no Listings given");
-    const answers = await Promise.all(
+    const settled = await Promise.all(
       refs.map(async (ref) => {
-        const connector = this.connector(ref);
-        return { source: connector.source, releases: await notFound(connector.getReleases(ref.listingId)) };
+        const connector = this.registry.get(ref.sourceId);
+        if (!connector) return { ref, error: new TitleNotFoundError(`no Source "${ref.sourceId}"`) };
+        try {
+          return { ref, connector, value: await work(connector, ref) };
+        } catch (error) {
+          return { ref, connector, error };
+        }
       }),
     );
-    const sources = [...new Map(answers.map((a) => [a.source.id, a.source])).values()];
-    return { sources, releases: answers.flatMap((a) => a.releases) };
+    const answers = settled.flatMap((s) => ("value" in s ? [{ connector: s.connector!, value: s.value as T }] : []));
+    const failed = settled.filter((s) => "error" in s);
+    if (answers.length === 0) {
+      const gone = failed.every((f) => f.error instanceof ListingNotFoundError || f.error instanceof TitleNotFoundError);
+      throw gone ? new TitleNotFoundError("no Source has this Title any more") : new SourcesUnavailableError();
+    }
+    const unavailable = failed.map((f) => f.connector?.source ?? { id: f.ref.sourceId, name: f.ref.sourceId });
+    return { answers, unavailable: [...new Map(unavailable.map((u) => [u.id, u])).values()] };
   }
 }
 
-async function notFound<T>(promise: Promise<T>): Promise<T> {
-  try {
-    return await promise;
-  } catch (e) {
-    if (e instanceof ListingNotFoundError) throw new TitleNotFoundError(e.message);
-    throw e;
+/** None of a Title's Sources answered. */
+export class SourcesUnavailableError extends Error {
+  constructor() {
+    super("No Source of this Title answered; try again later");
+    this.name = "SourcesUnavailableError";
   }
 }
 
@@ -118,7 +135,13 @@ export class PreferredGroups {
 const RATING_ORDER = ["Safe", "Suggestive", "Erotica", "Pornographic"] as const;
 
 /** Combines the details of every Listing of one Title. The first Listing leads. */
-export function mergeTitleDetails(found: { source: Source; listing: ListingDetails }[]): TitleDetails {
+export function mergeTitleDetails({
+  found,
+  unavailable,
+}: {
+  found: { source: Source; listing: ListingDetails }[];
+  unavailable: Source[];
+}): TitleDetails {
   const listings = found.map((f) => f.listing);
   const lead = listings[0]!;
   const union = (pick: (l: ListingDetails) => string[]) => [...new Set(listings.flatMap(pick))];
@@ -136,6 +159,7 @@ export function mergeTitleDetails(found: { source: Source; listing: ListingDetai
       .map((l) => l.contentRating)
       .reduce((a, b) => (RATING_ORDER.indexOf(b) > RATING_ORDER.indexOf(a) ? b : a)),
     sources: found.map((f) => ({ source: f.source, listingId: f.listing.id })),
+    unavailableSources: unavailable,
   };
 }
 
@@ -164,7 +188,7 @@ export async function registerTitleRoutes(
     answer(reply, async () => {
       const { query } = req;
       const refs = refsOf(req.params.titleId);
-      const { sources: credited, releases } = await sources.releases(refs);
+      const { sources: credited, releases, unavailable } = await sources.releases(refs);
       const languages = query.language === undefined ? deps.preferences.get().languages : [query.language].flat();
       const entries = buildChapterList(releases, {
         languages,
@@ -177,6 +201,8 @@ export async function registerTitleRoutes(
       return {
         entries,
         sources: credited,
+        /** Sources of the Title that didn't answer just now; their Releases are missing. */
+        unavailableSources: unavailable,
         /** Every language and Scanlation Group the Title has Releases in, to filter by. */
         languages: [...new Set(releases.map((r) => r.language))].sort(),
         scanlationGroups: [...groups.values()].sort((a, b) => a.name.localeCompare(b.name)),
@@ -200,8 +226,11 @@ export async function registerTitleRoutes(
   );
 
   async function findRelease(refs: ListingRef[], sourceId: string, releaseId: string) {
-    const { releases } = await sources.releases(refs);
-    return releases.find((r) => r.sourceId === sourceId && r.id === releaseId);
+    const { releases, unavailable } = await sources.releases(refs);
+    const found = releases.find((r) => r.sourceId === sourceId && r.id === releaseId);
+    // Can't tell whether the Release exists while its Source is down.
+    if (!found && unavailable.some((s) => s.id === sourceId)) throw new SourcesUnavailableError();
+    return found;
   }
 
   api.get<{ Params: { titleId: string } }>("/titles/:titleId/reading-position", async (req, reply) =>
@@ -236,6 +265,7 @@ export async function answer<T>(reply: FastifyReply, work: () => Promise<T>) {
     return await work();
   } catch (e) {
     if (e instanceof TitleNotFoundError) return reply.code(404).send({ error: e.message });
+    if (e instanceof SourcesUnavailableError) return reply.code(502).send({ error: e.message });
     throw e;
   }
 }

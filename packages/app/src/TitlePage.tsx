@@ -161,6 +161,7 @@ function TitleHeader({ title }: { title: TitleDetails }) {
             <dt>Sources</dt>
             <dd>{title.sources.map(({ source }) => source.name).join(", ")}</dd>
           </dl>
+          <UnavailableSources sources={title.unavailableSources} what="details" />
         </section>
       </div>
     </header>
@@ -262,6 +263,7 @@ function ChapterListSection({
           {list.message}
         </p>
       )}
+      {answer && <UnavailableSources sources={answer.unavailableSources} what="Chapters" />}
       {answer && answer.entries.length === 0 && <p className="status">No Chapters in these languages.</p>}
       {answer && answer.entries.length > 0 && <TitleDownloads snapshot={snapshot} />}
       {answer && answer.entries.length > 0 && (
@@ -295,6 +297,17 @@ function ChapterListSection({
         </ul>
       )}
     </section>
+  );
+}
+
+/** Says honestly which of the Title's Sources didn't answer, so what they have is missing. */
+function UnavailableSources({ sources = [], what }: { sources?: Source[]; what: string }) {
+  if (sources.length === 0) return null;
+  const names = sources.map((s) => s.name).join(", ");
+  return (
+    <p role="status" className="status unavailable">
+      {names} didn't answer just now, so {sources.length > 1 ? "their" : "its"} {what} are missing.
+    </p>
   );
 }
 

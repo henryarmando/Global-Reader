@@ -76,6 +76,7 @@ interface ChapterListResponse {
   languages: string[];
   scanlationGroups: { id: string; name: string }[];
   sources: { id: string; name: string }[];
+  unavailableSources: { id: string; name: string }[];
 }
 
 async function chapterList(query: string): Promise<ChapterListResponse> {
@@ -156,6 +157,56 @@ describe("Title page", () => {
     const token = await server.logIn();
     expect((await server.fetch("/api/titles/not-a-title-id", { token })).status).toBe(404);
     expect((await server.fetch("/api/titles/not-a-title-id/chapters", { token })).status).toBe(404);
+  });
+});
+
+describe("when a Source of the Title fails", () => {
+  it("still shows the Title page, Chapter List and Library from the Sources that answer, naming the one that didn't", async () => {
+    const b = source("b", [manga("hl-b")], [rel(2, "y", 2, { listingId: "hl-b" })]);
+    const broken = { up: true };
+    const fails = <T>(work: () => Promise<T>) => (broken.up ? work() : Promise.reject(new Error("b is down")));
+    server = await startTestServer({
+      connectors: [
+        source("a", [manga("hl")], [rel(1, "x", 1)]),
+        {
+          ...b,
+          getListingDetails: (id, signal) => fails(() => b.getListingDetails(id, signal)),
+          getReleases: (id, options, signal) => fails(() => b.getReleases(id, options, signal)),
+        },
+      ],
+    });
+    const token = await server.logIn();
+    const path = await titlePath();
+    broken.up = false;
+
+    const page = await server.fetch(path, { token });
+    expect(page.status).toBe(200);
+    expect(await page.json()).toMatchObject({
+      title: "Hollow Lantern",
+      sources: [{ source: { id: "a" } }],
+      unavailableSources: [{ id: "b", name: "Source b" }],
+    });
+
+    const list = await chapterList("");
+    expect(summary(list)).toEqual(["1 x"]);
+    expect(list).toMatchObject({ unavailableSources: [{ id: "b" }] });
+
+    const added = await server.fetch(path.replace("/api/titles/", "/api/library/"), { method: "PUT", token, json: {} });
+    expect(added.status).toBe(200);
+  });
+
+  it("answers 502 when none of its Sources answer", async () => {
+    const a = source("a", [manga("hl")]);
+    const down = { up: true };
+    server = await startTestServer({
+      connectors: [{ ...a, getListingDetails: (id, signal) => (down.up ? a.getListingDetails(id, signal) : Promise.reject(new Error("down"))) }],
+    });
+    const token = await server.logIn();
+    const path = await titlePath();
+    down.up = false;
+    const res = await server.fetch(path, { token });
+    expect(res.status).toBe(502);
+    expect(await res.json()).toEqual({ error: "No Source of this Title answered; try again later" });
   });
 });
 

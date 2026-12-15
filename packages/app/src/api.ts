@@ -166,6 +166,8 @@ export interface ChapterListQuery {
 export interface ChapterListAnswer {
   entries: ChapterList;
   sources: Source[];
+  /** Sources of the Title that didn't answer just now; their Releases are missing. */
+  unavailableSources: Source[];
   /** Every language and Scanlation Group the Title has Releases in. */
   languages: string[];
   scanlationGroups: ScanlationGroup[];

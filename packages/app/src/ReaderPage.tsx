@@ -62,6 +62,7 @@ async function load(titleId: Title["id"], release: Pick<Release, "sourceId" | "i
       ? orKept(getChapterList(titleId, { sort: "oldest" }), {
           entries: kept.next ? [kept.row, kept.next] : [kept.row],
           sources: kept.sources,
+          unavailableSources: [],
           languages: [],
           scanlationGroups: [],
         })
