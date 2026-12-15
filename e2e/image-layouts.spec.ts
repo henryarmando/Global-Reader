@@ -210,3 +210,32 @@ test("zooms with buttons, keys, Ctrl + wheel, double-click, double-tap and pinch
   await expect(touch.getByText("Zoom 200%")).toBeVisible();
   await phone.close();
 });
+
+test("turning a touch device to landscape shows a two-page spread, unless that is turned off", async ({ browser }) => {
+  const phone = await browser.newContext({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+  const page = await phone.newPage();
+  await readChapterOne(page, "Ink Garden");
+  await choose(page, "Layout", "Single page");
+  for (let i = 0; i < 6 && (await page.getByRole("button", { name: "Previous page" }).isEnabled()); i++) {
+    await turn(page, "Previous page");
+  }
+  await turn(page, "Next page");
+  await turn(page, "Next page");
+  const portrait = "Page 3 of 6";
+  await expect(page.getByText(portrait)).toBeVisible();
+  const pair = "Pages 2–3 of 6";
+
+  await page.setViewportSize({ width: 844, height: 390 });
+  await expect(page.getByText(pair)).toBeVisible();
+  await expect(page.getByLabel("Layout")).toHaveValue("single");
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.getByText(portrait)).toBeVisible();
+
+  const saved = page.waitForResponse((r) => r.url().endsWith("/api/preferences") && r.request().method() === "PATCH");
+  await page.getByLabel("Two pages in landscape").uncheck();
+  await saved;
+  await page.setViewportSize({ width: 844, height: 390 });
+  await expect(page.getByText(portrait)).toBeVisible();
+  await phone.close();
+});
