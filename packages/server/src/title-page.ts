@@ -92,13 +92,26 @@ export class PreferredGroups {
     return newest?.group_id;
   }
 
-  set(refs: ListingRef[], groupId: string): void {
+  /** I picked this group myself: it stays until I pick another. */
+  pick(refs: ListingRef[], groupId: string): void {
+    this.set(refs, groupId, true);
+  }
+
+  /** I read a Release of this group: it becomes preferred unless I have picked one myself. */
+  followReading(refs: ListingRef[], groupId: string): void {
+    const picked = this.db.prepare("SELECT 1 FROM preferred_groups WHERE source_id = ? AND listing_id = ? AND picked = 1");
+    if (refs.some((ref) => picked.get(ref.sourceId, ref.listingId))) return;
+    this.set(refs, groupId, false);
+  }
+
+  private set(refs: ListingRef[], groupId: string, picked: boolean): void {
     const upsert = this.db.prepare(
-      `INSERT INTO preferred_groups (source_id, listing_id, group_id, updated_at) VALUES (?, ?, ?, ?)
-       ON CONFLICT (source_id, listing_id) DO UPDATE SET group_id = excluded.group_id, updated_at = excluded.updated_at`,
+      `INSERT INTO preferred_groups (source_id, listing_id, group_id, updated_at, picked) VALUES (?, ?, ?, ?, ?)
+       ON CONFLICT (source_id, listing_id) DO UPDATE SET
+         group_id = excluded.group_id, updated_at = excluded.updated_at, picked = excluded.picked`,
     );
     const now = new Date().toISOString();
-    for (const ref of refs) upsert.run(ref.sourceId, ref.listingId, groupId, now);
+    for (const ref of refs) upsert.run(ref.sourceId, ref.listingId, groupId, now, picked ? 1 : 0);
   }
 }
 
@@ -181,7 +194,7 @@ export async function registerTitleRoutes(
         if (typeof groupId !== "string" || groupId === "") {
           return reply.code(400).send({ error: "Give a scanlationGroupId" });
         }
-        preferredGroups.set(refs, groupId);
+        preferredGroups.pick(refs, groupId);
         return reply.code(204).send();
       }),
   );
@@ -211,8 +224,8 @@ export async function registerTitleRoutes(
       if (isAtEnd(position.location)) readChapters.add(refs, chapterKey({ ...position, id: position.releaseId }));
       if (current && current.updatedAt > position.updatedAt) return { position: current };
       positions.set(refs, position);
-      // The preferred group follows the last Release I read (until I pick one).
-      if (read?.scanlationGroup) preferredGroups.set(refs, read.scanlationGroup.id);
+      // The preferred group follows the last Release I read, until I pick one myself.
+      if (read?.scanlationGroup) preferredGroups.followReading(refs, read.scanlationGroup.id);
       return { position };
     }),
   );

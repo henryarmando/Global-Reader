@@ -128,6 +128,11 @@ describe("Reading Position", () => {
     await save(token, position("old-1", 0, 10, at(0)));
 
     expect(await chosenGroups()).toEqual(["old", "old"]);
+
+    // Once I pick a group myself, reading another group's Release no longer changes it.
+    await server.fetch(`${await titlePath()}/preferred-group`, { method: "PUT", token, json: { scanlationGroupId: "new" } });
+    await save(token, position("old-2", 0, 10, at(5)));
+    expect(await chosenGroups()).toEqual(["new", "new"]);
   });
 
   it("refuses a Reading Position that is malformed or names a Release the Title doesn't have", async () => {
