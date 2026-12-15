@@ -20,6 +20,8 @@ import { InvalidPreferenceError, PreferenceStore } from "./preferences";
 import { searchAllSources, type SearchTiming } from "./search/aggregator";
 import { registerLibraryRoutes } from "./library";
 import { registerTitleRoutes } from "./title-page";
+import { DEFAULT_RELEASE_CACHE_TIMING, ReleaseCache, type ReleaseCacheTiming } from "./release-cache";
+import type { Clock } from "./connectors/rate-limiter";
 import { KnownTitles } from "./known-titles";
 
 export interface ServerOptions {
@@ -35,6 +37,10 @@ export interface ServerOptions {
   fileLimits?: Partial<FileLimits>;
   /** How long Sources get to answer a search. */
   search?: SearchTiming;
+  /** The time, for how long a Listing's Releases are kept; the system clock unless a test gives one. */
+  clock?: Clock;
+  /** How long a Listing's Releases are kept; defaults to DEFAULT_RELEASE_CACHE_TIMING. */
+  releaseCache?: Partial<ReleaseCacheTiming>;
 }
 
 export async function createServer(options: ServerOptions): Promise<FastifyInstance> {
@@ -50,6 +56,7 @@ export async function createServer(options: ServerOptions): Promise<FastifyInsta
     if (chosen) preferences.update({ readingDirections: { [into]: chosen, ...others } });
   });
   const fileLimits = { ...DEFAULT_FILE_LIMITS, ...options.fileLimits };
+  const releaseCache = new ReleaseCache(options.clock, { ...DEFAULT_RELEASE_CACHE_TIMING, ...options.releaseCache });
 
   const app = Fastify({ logger: options.logger ?? false });
   app.addHook("onClose", async () => db.close());
@@ -119,7 +126,7 @@ export async function createServer(options: ServerOptions): Promise<FastifyInsta
           }
         });
 
-        await registerTitleRoutes(protectedApi, { registry, db, preferences, fileUrls, titles });
+        await registerTitleRoutes(protectedApi, { registry, db, preferences, fileUrls, titles, releaseCache });
         await registerLibraryRoutes(protectedApi, { registry, db, fileUrls, titles });
       });
 

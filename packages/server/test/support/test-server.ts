@@ -1,7 +1,7 @@
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { createServer, createStandInConnector, type Connector, type FileLimits } from "../../src/index";
+import { createServer, createStandInConnector, type Clock, type Connector, type FileLimits } from "../../src/index";
 
 export interface TestServerOptions {
   passphrase?: string;
@@ -11,6 +11,8 @@ export interface TestServerOptions {
   fileLimits?: Partial<FileLimits>;
   /** How long before a Source counts as "still searching"; defaults to the server's own. */
   stillSearchingAfterMs?: number;
+  /** The server's clock (how long it keeps a Listing's Releases); defaults to the system clock. */
+  clock?: Clock;
 }
 
 export interface FetchOptions {
@@ -46,6 +48,7 @@ async function start(
     connectors: options.connectors ?? [createStandInConnector()],
     fileLimits: options.fileLimits,
     search: { stillSearchingAfterMs: options.stillSearchingAfterMs },
+    clock: options.clock,
   });
   const url = await app.listen({ host: "127.0.0.1", port: 0 });
 
