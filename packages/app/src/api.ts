@@ -1,10 +1,12 @@
 // The app's only way to reach the server. Holds this device's token.
 import type {
   ChapterList,
+  LibraryEntry,
   MediaType,
   Preferences,
   ReadingLocation,
   ReadingPosition,
+  ReadingStatus,
   Release,
   ReleaseContent,
   ScanlationGroup,
@@ -175,4 +177,40 @@ export async function saveReadingPosition(
     body: JSON.stringify(body),
   });
   return answer.position;
+}
+
+export interface LibraryFilter {
+  mediaType?: MediaType;
+  status?: ReadingStatus;
+}
+
+/** The Titles in my Library, newest first, optionally narrowed. */
+export async function getLibrary(filter: LibraryFilter = {}): Promise<LibraryEntry[]> {
+  const params = new URLSearchParams();
+  if (filter.mediaType) params.set("mediaType", filter.mediaType);
+  if (filter.status) params.set("status", filter.status);
+  return (await call<{ entries: LibraryEntry[] }>(`/api/library?${params}`)).entries;
+}
+
+function libraryPath(titleId: Title["id"]): string {
+  return `/api/library/${encodeURIComponent(titleId)}`;
+}
+
+/** The Title's Library entry, or null when it isn't in my Library. */
+export async function getLibraryEntry(titleId: Title["id"]): Promise<LibraryEntry | null> {
+  return (await call<{ entry: LibraryEntry | null }>(libraryPath(titleId))).entry;
+}
+
+/** Adds a Title to my Library (Plan to Read unless a status is given), or sets its Reading Status. */
+export async function saveToLibrary(titleId: Title["id"], status?: ReadingStatus): Promise<LibraryEntry> {
+  const answer = await call<{ entry: LibraryEntry }>(libraryPath(titleId), {
+    method: "PUT",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(status ? { status } : {}),
+  });
+  return answer.entry;
+}
+
+export async function removeFromLibrary(titleId: Title["id"]): Promise<void> {
+  await send(libraryPath(titleId), { method: "DELETE" });
 }

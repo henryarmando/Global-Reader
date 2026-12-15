@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { storedToken } from "./api";
+import { LibraryPage } from "./LibraryPage";
 import { ReaderPage } from "./ReaderPage";
-import { useRoute } from "./router";
+import { followLink, useRoute } from "./router";
 import { SearchPage } from "./SearchPage";
 import { TitlePage } from "./TitlePage";
 import { UnlockPage } from "./UnlockPage";
@@ -14,6 +15,16 @@ export function App() {
     <div className="app">
       <header className="app-header">
         <h1>Global Reader</h1>
+        {unlocked && (
+          <nav aria-label="Main">
+            <a href="/" onClick={followLink} aria-current={route.page === "search" ? "page" : undefined}>
+              Search
+            </a>
+            <a href="/library" onClick={followLink} aria-current={route.page === "library" ? "page" : undefined}>
+              Library
+            </a>
+          </nav>
+        )}
       </header>
       <main>
         {!unlocked ? (
@@ -25,6 +36,8 @@ export function App() {
             release={{ sourceId: route.sourceId, id: route.releaseId }}
             onLocked={lock}
           />
+        ) : route.page === "library" ? (
+          <LibraryPage onLocked={lock} />
         ) : route.page === "title" ? (
           <TitlePage key={route.titleId} titleId={route.titleId} onLocked={lock} />
         ) : (

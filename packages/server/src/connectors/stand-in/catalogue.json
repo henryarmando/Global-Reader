@@ -85,6 +85,18 @@
       "description": "A made-up Manhwa long strip.",
       "genres": ["Slice of Life"],
       "status": "Ongoing"
+    },
+    {
+      "id": "kettle-hill",
+      "title": "Kettle Hill",
+      "alternateTitles": [],
+      "mediaType": "Manga",
+      "authors": ["Rin Sato"],
+      "coverColour": "#3d6b5a",
+      "contentRating": "Safe",
+      "description": "A made-up Title for keeping in the Library.",
+      "genres": ["Slice of Life"],
+      "status": "Ongoing"
     }
   ],
   "releases": [
@@ -97,7 +109,8 @@
     { "id": "lanterns-1-en", "listingId": "paper-lanterns", "chapter": { "number": 1, "volume": 1 }, "language": "en", "scanlationGroup": { "id": "g-wick", "name": "Wick Scans" }, "publishedAt": "2024-04-01T00:00:00Z" },
     { "id": "lanterns-2-en", "listingId": "paper-lanterns", "chapter": { "number": 2, "volume": 1 }, "language": "en", "scanlationGroup": { "id": "g-wick", "name": "Wick Scans" }, "publishedAt": "2024-04-08T00:00:00Z" },
     { "id": "garden-1-en", "listingId": "ink-garden", "chapter": { "number": 1 }, "language": "en", "scanlationGroup": { "id": "g-moss", "name": "Moss Scans" }, "publishedAt": "2024-05-01T00:00:00Z" },
-    { "id": "rooftop-1-en", "listingId": "rooftop-strip", "chapter": { "number": 1 }, "language": "en", "scanlationGroup": { "id": "g-moss", "name": "Moss Scans" }, "publishedAt": "2024-05-02T00:00:00Z" }
+    { "id": "rooftop-1-en", "listingId": "rooftop-strip", "chapter": { "number": 1 }, "language": "en", "scanlationGroup": { "id": "g-moss", "name": "Moss Scans" }, "publishedAt": "2024-05-02T00:00:00Z" },
+    { "id": "kettle-1-en", "listingId": "kettle-hill", "chapter": { "number": 1, "volume": 1 }, "language": "en", "scanlationGroup": { "id": "g-steam", "name": "Steam Scans" }, "publishedAt": "2024-05-01T00:00:00Z" }
   ],
   "contents": {
     "magus-1-en": { "kind": "image", "pages": [{ "url": "stand-in:magus-1-en/1" }, { "url": "stand-in:magus-1-en/2" }] },
@@ -109,6 +122,7 @@
     "lanterns-1-en": { "kind": "image", "pages": [{ "url": "stand-in:lanterns-1-en/1" }, { "url": "stand-in:lanterns-1-en/2" }, { "url": "stand-in:lanterns-1-en/3" }, { "url": "stand-in:lanterns-1-en/4" }, { "url": "stand-in:lanterns-1-en/5" }] },
     "lanterns-2-en": { "kind": "image", "pages": [{ "url": "stand-in:lanterns-2-en/1" }, { "url": "stand-in:lanterns-2-en/2" }] },
     "garden-1-en": { "kind": "image", "pages": [{ "url": "stand-in:garden-1-en/1" }, { "url": "stand-in:garden-1-en/2" }, { "url": "stand-in:garden-1-en/3" }, { "url": "stand-in:garden-1-en/4" }, { "url": "stand-in:garden-1-en/5" }, { "url": "stand-in:garden-1-en/6" }] },
-    "rooftop-1-en": { "kind": "image", "pages": [{ "url": "stand-in:rooftop-1-en/1" }, { "url": "stand-in:rooftop-1-en/2" }, { "url": "stand-in:rooftop-1-en/3" }, { "url": "stand-in:rooftop-1-en/4" }] }
+    "rooftop-1-en": { "kind": "image", "pages": [{ "url": "stand-in:rooftop-1-en/1" }, { "url": "stand-in:rooftop-1-en/2" }, { "url": "stand-in:rooftop-1-en/3" }, { "url": "stand-in:rooftop-1-en/4" }] },
+    "kettle-1-en": { "kind": "image", "pages": [{ "url": "stand-in:kettle-1-en/1" }, { "url": "stand-in:kettle-1-en/2" }, { "url": "stand-in:kettle-1-en/3" }] }
   }
 }

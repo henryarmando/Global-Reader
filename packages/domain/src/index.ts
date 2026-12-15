@@ -235,8 +235,16 @@ export type ReadingStatus = (typeof READING_STATUSES)[number];
 export interface LibraryEntry {
   titleId: Title["id"];
   status: ReadingStatus;
+  /** ISO 8601 date-time it was added. */
   addedAt: string;
+  /** What the Title looked like when added, so the Library shows without asking every Source. */
+  title: LibraryTitle;
+  /** Where I am in the Title, when I have started it. */
+  position: ReadingPosition | null;
 }
+
+/** The parts of a Title the Library shows. */
+export type LibraryTitle = Pick<TitleDetails, "title" | "mediaType" | "authors" | "coverUrl">;
 
 /** Where you are in a Chapter: the page in an Image Chapter, a spot in the text of a Text Chapter. */
 export type ReadingLocation =
