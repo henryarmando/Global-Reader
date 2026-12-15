@@ -1,7 +1,8 @@
-import { expect, test, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { expect, test } from "./support/own-server";
 import { E2E_PASSPHRASE } from "./support/passphrase";
 
-// Uses the stand-in Manga "Kettle Hill", which no other spec touches.
+// Uses the stand-in Manga "Kettle Hill".
 
 async function unlockAndSearch(page: Page, text: string) {
   await page.goto("/");

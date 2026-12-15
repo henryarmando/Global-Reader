@@ -2,7 +2,8 @@
 // Uses the stand-in Book "The Harbour Pilot's Notebook": Chapter 1 is a PDF of 3
 // pages with selectable text (lines marked "[p2.3]" for page 2, line 3), Chapter 2
 // a PDF of 2 scanned pages with no text.
-import { expect, test, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { expect, test } from "./support/own-server";
 import { E2E_PASSPHRASE } from "./support/passphrase";
 
 async function openNotebook(page: Page) {
@@ -59,8 +60,6 @@ test("shows a PDF with selectable text as fixed pages, with page controls, zoom 
   await expect(text.getByRole("region", { name: "Page 1" })).toContainText("[p1.1]");
   await expect(text.getByRole("region", { name: "Page 3" })).toContainText("[p3.8]");
   await expect(page.getByText("scanned pages")).toHaveCount(0);
-
-  await turn(page, "Previous page");
 });
 
 test("shows a scanned PDF as fixed pages, with no text to read", async ({ page }) => {
