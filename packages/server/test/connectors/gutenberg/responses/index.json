@@ -1,0 +1,10 @@
+{
+  "https://www.gutenberg.org/cache/epub/feeds/pg_catalog.csv.gz": {
+    "file": "pg_catalog.csv.gz",
+    "contentType": "application/gzip"
+  },
+  "https://www.gutenberg.org/cache/epub/84/pg84.rdf": {
+    "file": "pg84.rdf",
+    "contentType": "application/rdf+xml"
+  }
+}
