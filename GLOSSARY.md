@@ -24,6 +24,10 @@ _Avoid_: Plugin, extension, scraper
 A label from the app's one shared list (Action, Romance, Mystery…); each **Source**'s own tags are mapped onto it.
 _Avoid_: Tag, category
 
+**Content Rating**:
+A **Title**'s maturity level: Safe, Suggestive, Erotica or Pornographic.
+_Avoid_: Age rating, NSFW flag
+
 **Listing**:
 One **Title**'s entry on one **Source**. A **Title** found on three **Sources** has three **Listings**.
 _Avoid_: Result, entry
