@@ -4,8 +4,8 @@ import { AUTO_DOWNLOAD_MAX, type Title } from "@global-reader/domain";
 import { useEffect, useState } from "react";
 import { getPreferences, setPreferences, UnauthorizedError } from "../api";
 import { followLink, readerHref, titleHref } from "../router";
-import { Credit } from "../TitlePage";
-import { downloadProgress, shortChapterName } from "./DownloadControls";
+import { Credit, shortChapterName } from "../chapter-display";
+import { DownloadState } from "./DownloadControls";
 import { removeDownload, useDownloads, type DownloadRecord } from "./downloads";
 
 export function DownloadsPage({ onLocked }: { onLocked: () => void }) {
@@ -45,7 +45,7 @@ function inReadingOrder(a: DownloadRecord, b: DownloadRecord): number {
 }
 
 function DownloadRow({ record }: { record: DownloadRecord }) {
-  const name = shortChapterName(record.row);
+  const name = shortChapterName(record.row.chapter);
   const sources = new Map(record.sources.map((s) => [s.id, s]));
   return (
     <li className="chapter-row">
@@ -58,12 +58,7 @@ function DownloadRow({ record }: { record: DownloadRecord }) {
           <span className="chapter-name">{name}</span>
         )}
         <Credit release={record.row.chosen} sources={sources} />
-        <span className="download-state">
-          {record.state === "downloading" && record.fileCount > 0 && (
-            <progress max={record.fileCount} value={record.filesDone} aria-label={`Downloading ${name}`} />
-          )}{" "}
-          {downloadProgress(record)}
-        </span>
+        <DownloadState record={record} name={name} />
         <button
           type="button"
           className="quiet"

@@ -1,6 +1,6 @@
 // The app's few pages live at plain URLs so reloads and the back button work.
 import { useEffect, useState, type MouseEvent } from "react";
-import type { Release, Title } from "@global-reader/domain";
+import type { Release, Title, ReleaseRef } from "@global-reader/domain";
 
 export type Route =
   | { page: "search" }
@@ -14,7 +14,7 @@ export function titleHref(titleId: Title["id"]): string {
 }
 
 /** Where a Release of a Title is read. */
-export function readerHref(titleId: Title["id"], release: Pick<Release, "sourceId" | "id">): string {
+export function readerHref(titleId: Title["id"], release: ReleaseRef): string {
   return `${titleHref(titleId)}/read/${encodeURIComponent(release.sourceId)}/${encodeURIComponent(release.id)}`;
 }
 

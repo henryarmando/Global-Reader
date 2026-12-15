@@ -2,8 +2,8 @@
 // layout is kept and it gets the image reader's page controls, zoom and Reading
 // Position. Pages are drawn in the browser, starting at the page I open on. A PDF
 // with selectable text also shows that text; a scanned PDF says it has none.
-import type { ReadingPosition, Release, SwiftReadingSettings, TextChapterContent, Title } from "@global-reader/domain";
-import { DEFAULT_SWIFT_READING_SETTINGS, formatTextLocator, parseTextLocator } from "@global-reader/domain";
+import type { ReadingPosition, SwiftReadingSettings, TextChapterContent, Title, ReleaseRef } from "@global-reader/domain";
+import { DEFAULT_SWIFT_READING_SETTINGS, formatTextLocator, pageToResume } from "@global-reader/domain";
 import { useEffect, useState } from "react";
 import { getPreferences, saveReadingPosition, UnauthorizedError } from "./api";
 import { ImageReader, type ImageChapter } from "./ImageReader";
@@ -31,17 +31,6 @@ async function load(content: TextChapterContent): Promise<PdfDocument | string> 
   }
 }
 
-/**
- * The page to open on: where I stopped, when my Reading Position is in this Release.
- * A text spot (as Swift Reading saves) counts its section as the page.
- */
-function resumePage(position: ReadingPosition | null, release: Pick<Release, "sourceId" | "id">, pageCount: number) {
-  if (!position || position.sourceId !== release.sourceId || position.releaseId !== release.id) return 0;
-  const { location } = position;
-  const index = location.kind === "page" ? location.index : (parseTextLocator(location.locator)?.section ?? 0);
-  return Math.max(0, Math.min(index, pageCount - 1));
-}
-
 /** A blank page of the printed size, shown until the page is drawn. */
 function blankPage({ width, height }: PdfPageSize): string {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><rect width="100%" height="100%" fill="#ffffff"/></svg>`;
@@ -63,7 +52,7 @@ export function PdfReader({
   onLocked,
 }: {
   titleId: Title["id"];
-  release: Pick<Release, "sourceId" | "id">;
+  release: ReleaseRef;
   content: TextChapterContent;
   position: ReadingPosition | null;
   chapter: Omit<ImageChapter, "pages" | "startPage">;
@@ -104,7 +93,7 @@ export function PdfReader({
         if (typeof value === "string") return live && setState({ kind: "failed", message: value });
         opened = value;
         if (!live) return value.dispose();
-        const startPage = resumePage(position, release, value.pages.length);
+        const startPage = pageToResume(position, release, value.pages.length);
         const pages = value.pages.map((size) => ({ url: blankPage(size), width: size.width, height: size.height }));
         setState({ kind: "ready", pdf: value, pages, startPage });
         drawAll(value, startPage).catch(() => {

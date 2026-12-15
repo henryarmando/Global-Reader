@@ -15,6 +15,7 @@ import {
   type Source,
   type Title,
   type TitleDetails,
+  type ReleaseRef,
 } from "@global-reader/domain";
 
 const TOKEN_KEY = "global-reader.device-token";
@@ -205,7 +206,7 @@ export async function getReadingPosition(titleId: Title["id"]): Promise<ReadingP
 /** Saves where I am now. Answers with the position that stands: a newer one from another device wins. */
 export async function saveReadingPosition(
   titleId: Title["id"],
-  release: Pick<Release, "sourceId" | "id">,
+  release: ReleaseRef,
   location: ReadingLocation,
 ): Promise<ReadingPosition> {
   const save: PositionSave = { sourceId: release.sourceId, releaseId: release.id, location, updatedAt: new Date().toISOString() };

@@ -8,12 +8,12 @@ import {
   formatTextLocator,
   parseTextLocator,
   type ReadingPosition,
-  type Release,
   type SwiftReadingSettings,
   type TextChapterContent,
   type TextLocator,
   type TextReaderSettings,
   type Title,
+  type ReleaseRef,
 } from "@global-reader/domain";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { getPreferences, saveReadingPosition, setPreferences, UnauthorizedError } from "./api";
@@ -53,7 +53,7 @@ async function load(
 }
 
 /** Where to open: my Reading Position when it is in this Release, else the start. */
-function startingLocator(position: ReadingPosition | null, release: Pick<Release, "sourceId" | "id">): TextLocator {
+function startingLocator(position: ReadingPosition | null, release: ReleaseRef): TextLocator {
   const start = { section: 0, offset: 0 };
   if (!position || position.location.kind !== "text") return start;
   if (position.sourceId !== release.sourceId || position.releaseId !== release.id) return start;
@@ -71,7 +71,7 @@ export function TextReader({
   onLocked,
 }: {
   titleId: Title["id"];
-  release: Pick<Release, "sourceId" | "id">;
+  release: ReleaseRef;
   content: TextChapterContent;
   position: ReadingPosition | null;
   /** The Chapter's name, such as "Chapter 1: Spring Tides". */
@@ -142,7 +142,7 @@ function TextPages({
   onLocked,
 }: {
   titleId: Title["id"];
-  release: Pick<Release, "sourceId" | "id">;
+  release: ReleaseRef;
   text: TextDocument;
   initialSettings: TextReaderSettings;
   swiftReading: SwiftReadingSettings;

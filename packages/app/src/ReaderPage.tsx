@@ -10,7 +10,9 @@ import type {
   TextChapterContent,
   Title,
   TitleDetails,
+  ReleaseRef,
 } from "@global-reader/domain";
+import { pageToResume, rowOf, sameRelease } from "@global-reader/domain";
 import { useEffect, useState } from "react";
 import { getChapterList, getReadingPosition, getReleaseContent, getTitle, UnauthorizedError } from "./api";
 import { autoDownloadAfter, openDownload, type OpenedDownload } from "./downloads/downloads";
@@ -18,7 +20,7 @@ import { ImageReader } from "./ImageReader";
 import { PdfReader } from "./PdfReader";
 import { followLink, readerHref, titleHref } from "./router";
 import { TextReader } from "./TextReader";
-import { chapterName, Credit } from "./TitlePage";
+import { chapterName, Credit } from "./chapter-display";
 
 interface Loaded {
   title: TitleDetails;
@@ -40,9 +42,6 @@ interface Loaded {
 
 type State = { kind: "loading" } | { kind: "failed"; message: string } | { kind: "ready"; value: Loaded };
 
-const sameRelease = (a: Pick<Release, "sourceId" | "id">, b: Pick<Release, "sourceId" | "id">) =>
-  a.sourceId === b.sourceId && a.id === b.id;
-
 /** The server's answer, or what the download kept when the server can't be reached. */
 function orKept<T>(answer: Promise<T>, kept: T): Promise<T> {
   return answer.catch((e: unknown) => {
@@ -51,7 +50,7 @@ function orKept<T>(answer: Promise<T>, kept: T): Promise<T> {
   });
 }
 
-async function load(titleId: Title["id"], release: Pick<Release, "sourceId" | "id">): Promise<Loaded | string> {
+async function load(titleId: Title["id"], release: ReleaseRef): Promise<Loaded | string> {
   // A downloaded Release is read from this device's storage, so it opens with no connection.
   const download = await openDownload(release);
   const kept = download?.record;
@@ -74,7 +73,7 @@ async function load(titleId: Title["id"], release: Pick<Release, "sourceId" | "i
   });
   if (content.kind === "image" && content.pages.length === 0) return "This Chapter has no pages.";
   const rows = list.entries.filter((e): e is ChapterListRow => e.kind === "chapter");
-  const at = rows.findIndex((r) => [r.chosen, ...r.alternatives].some((x) => sameRelease(x, release)));
+  const at = rowOf(rows, release);
   const row = at >= 0 ? rows[at] : undefined;
   return {
     title,
@@ -84,18 +83,11 @@ async function load(titleId: Title["id"], release: Pick<Release, "sourceId" | "i
     release: row && [row.chosen, ...row.alternatives].find((x) => sameRelease(x, release)),
     next: at >= 0 ? rows[at + 1] : undefined,
     sources: new Map(list.sources.map((s) => [s.id, s])),
-    startPage: content.kind === "image" ? resumePage(position, release, content.pages.length) : 0,
+    startPage: content.kind === "image" ? pageToResume(position, release, content.pages.length) : 0,
     text: content.kind === "text" ? content : undefined,
     position,
     download,
   };
-}
-
-/** The page to open on: where I stopped, when my Reading Position is in this Release. */
-function resumePage(position: ReadingPosition | null, release: Pick<Release, "sourceId" | "id">, pageCount: number) {
-  if (!position || position.location.kind !== "page") return 0;
-  if (!sameRelease({ sourceId: position.sourceId, id: position.releaseId }, release)) return 0;
-  return Math.min(position.location.index, pageCount - 1);
 }
 
 export function ReaderPage({
@@ -104,7 +96,7 @@ export function ReaderPage({
   onLocked,
 }: {
   titleId: Title["id"];
-  release: Pick<Release, "sourceId" | "id">;
+  release: ReleaseRef;
   onLocked: () => void;
 }) {
   const [state, setState] = useState<State>({ kind: "loading" });

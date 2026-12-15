@@ -9,7 +9,7 @@
 //     file is fetched, so short-lived Source URLs are never handed out.
 //   Covers:        /api/sources/:sourceId/covers?url=<Source URL>&sig=
 import { createHmac, timingSafeEqual } from "node:crypto";
-import type { Listing, ReleaseContent } from "@global-reader/domain";
+import { withFileUrls, type Listing, type ReleaseContent } from "@global-reader/domain";
 import type { Connector } from "./connectors/connector";
 
 export class FileUrls {
@@ -45,9 +45,7 @@ export class FileUrls {
 
   /** Release content with every file URL swapped for a server URL. */
   content(sourceId: string, releaseId: string, content: ReleaseContent): ReleaseContent {
-    return content.kind === "image"
-      ? { kind: "image", pages: content.pages.map((page, i) => ({ ...page, url: this.releaseFile(sourceId, releaseId, i) })) }
-      : { ...content, url: this.releaseFile(sourceId, releaseId, 0) };
+    return withFileUrls(content, (i) => this.releaseFile(sourceId, releaseId, i));
   }
 
   #sign(subject: string): string {

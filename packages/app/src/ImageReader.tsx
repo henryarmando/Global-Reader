@@ -15,6 +15,7 @@ import {
   type Release,
   type Source,
   type Title,
+  type ReleaseRef,
 } from "@global-reader/domain";
 import {
   useCallback,
@@ -27,7 +28,7 @@ import {
 } from "react";
 import { getPreferences, saveReadingPosition, setPreferences, UnauthorizedError } from "./api";
 import { followLink, readerHref } from "./router";
-import { chapterName, Credit } from "./TitlePage";
+import { chapterName, Credit } from "./chapter-display";
 
 /** How many pages after the ones shown are fetched ahead. */
 const PRELOAD_PAGES = 3;
@@ -67,7 +68,7 @@ export function ImageReader({
   onLocked,
 }: {
   titleId: Title["id"];
-  release: Pick<Release, "sourceId" | "id">;
+  release: ReleaseRef;
   chapter: ImageChapter;
   /** Told the page I am on (from 0) whenever it changes. */
   onPageChange?: (page: number) => void;
@@ -154,7 +155,7 @@ function Pages({
   onLocked,
 }: {
   titleId: Title["id"];
-  release: Pick<Release, "sourceId" | "id">;
+  release: ReleaseRef;
   chapter: ImageChapter;
   settings: ReaderSettings;
   change: (changes: Partial<ReaderSettings>) => void;

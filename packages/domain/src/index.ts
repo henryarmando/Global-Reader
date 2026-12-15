@@ -208,6 +208,26 @@ export interface TextChapterContent {
 
 export type ReleaseContent = ImageChapterContent | TextChapterContent;
 
+/** Names one Release: its id is unique only within its Source. */
+export type ReleaseRef = Pick<Release, "sourceId" | "id">;
+
+/** Whether two refs name the same Release. */
+export function sameRelease(a: ReleaseRef, b: ReleaseRef): boolean {
+  return a.sourceId === b.sourceId && a.id === b.id;
+}
+
+/** The files of a Release's content, in order: its pages, or its one text document. */
+export function contentFiles(content: ReleaseContent): string[] {
+  return content.kind === "image" ? content.pages.map((page) => page.url) : [content.url];
+}
+
+/** The same content with each file's URL swapped, by its index in `contentFiles`. */
+export function withFileUrls<C extends ReleaseContent>(content: C, url: (index: number) => string): C {
+  return content.kind === "image"
+    ? { ...content, pages: content.pages.map((page, i) => ({ ...page, url: url(i) })) }
+    : { ...content, url: url(0) };
+}
+
 /** A Chapter in the Chapter List that no Source has a Release for. */
 export interface Gap {
   kind: "gap";
@@ -385,5 +405,6 @@ export interface ReadingPosition {
   /** ISO 8601 date-time of the reading that set it, as the reading device saw it. */
   updatedAt: string;
 }
-export { buildChapterList, chapterKey, type ChapterListOptions } from "./chapter-list";
+export { buildChapterList, chapterKey, rowOf, type ChapterListOptions } from "./chapter-list";
+export { pageToResume } from "./resume";
 export { formatTextLocator, parseTextLocator, type TextLocator } from "./text-locator";

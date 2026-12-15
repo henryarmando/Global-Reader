@@ -4,13 +4,13 @@ import {
   READING_STATUSES,
   type LibraryItem,
   type MediaType,
-  type ReadingPosition,
   type ReadingStatus,
   type Title,
 } from "@global-reader/domain";
 import { useEffect, useState } from "react";
 import { getLibrary, removeFromLibrary, saveToLibrary, UnauthorizedError, type LibraryFilter } from "./api";
 import { downloadedTitleIds } from "./downloads/downloads";
+import { positionLabel, StatusSelect } from "./library-controls";
 import { followLink, readerHref, titleHref } from "./router";
 
 type Load<T> = { kind: "loading" } | { kind: "failed"; message: string } | { kind: "ready"; value: T };
@@ -168,57 +168,5 @@ function Cover({ item }: { item: LibraryItem }) {
     <img className="cover" src={item.title.coverUrl} alt={`Cover of ${item.title.title}`} loading="lazy" />
   ) : (
     <div className="cover cover-missing" aria-hidden="true" />
-  );
-}
-
-export function StatusSelect({ status, onChange }: { status: ReadingStatus; onChange: (status: ReadingStatus) => void }) {
-  return (
-    <select aria-label="Reading Status" value={status} onChange={(e) => onChange(e.target.value as ReadingStatus)}>
-      {READING_STATUSES.map((s) => (
-        <option key={s}>{s}</option>
-      ))}
-    </select>
-  );
-}
-
-/** "Chapter 3, page 5": where a Reading Position is, for the current layout. */
-export function positionLabel(position: ReadingPosition): string {
-  const { number, title } = position.chapter;
-  const chapter = number === undefined ? (title ?? "Extra") : `Chapter ${number}`;
-  return position.location.kind === "page" ? `${chapter}, page ${position.location.index + 1}` : chapter;
-}
-
-/** Adds a Title to my Library or takes it out. `inLibrary` undefined means still finding out. */
-export function LibraryToggle({
-  titleId,
-  inLibrary,
-  onChange,
-  onFail,
-}: {
-  titleId: Title["id"];
-  inLibrary: boolean | undefined;
-  onChange: (item: LibraryItem | null) => void;
-  onFail: (e: unknown) => void;
-}) {
-  const [busy, setBusy] = useState(false);
-  async function toggle() {
-    setBusy(true);
-    try {
-      if (inLibrary) {
-        await removeFromLibrary(titleId);
-        onChange(null);
-      } else {
-        onChange(await saveToLibrary(titleId));
-      }
-    } catch (e) {
-      onFail(e);
-    } finally {
-      setBusy(false);
-    }
-  }
-  return (
-    <button type="button" className="quiet" disabled={busy || inLibrary === undefined} onClick={toggle}>
-      {inLibrary ? "Remove from Library" : "Add to Library"}
-    </button>
   );
 }

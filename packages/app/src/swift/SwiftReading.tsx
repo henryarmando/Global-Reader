@@ -7,11 +7,11 @@ import {
   formatTextLocator,
   SWIFT_READING_MODES,
   SWIFT_READING_PACE,
-  type Release,
   type SwiftReadingMode,
   type SwiftReadingSettings,
   type TextLocator,
   type Title,
+  type ReleaseRef,
 } from "@global-reader/domain";
 import { useEffect, useRef, useState } from "react";
 import { saveReadingPosition, setPreferences, UnauthorizedError } from "../api";
@@ -23,7 +23,7 @@ import { focusLetter, readSwiftText, wordAt, type SwiftText } from "./swift-text
 
 /** Where Swift Reading stopped. */
 export interface SwiftStop {
-  release: Pick<Release, "sourceId" | "id">;
+  release: ReleaseRef;
   locator: TextLocator;
   /** True when it read to the end of the Chapter (and there was no next one to go on to). */
   atEnd: boolean;

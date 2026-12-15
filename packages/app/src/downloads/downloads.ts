@@ -1,7 +1,8 @@
 // Downloads for offline reading: a queue that fetches one Release at a time
 // into this browser's storage (storage.ts), progress the pages can watch, and
 // reading a downloaded Release back with its files served from storage.
-import type { ChapterListRow, Release, ReleaseContent, Source, Title, TitleDetails } from "@global-reader/domain";
+import type { ChapterListRow, ReleaseContent, Source, Title, TitleDetails, ReleaseRef } from "@global-reader/domain";
+import { contentFiles, withFileUrls } from "@global-reader/domain";
 import { useEffect, useState } from "react";
 import { getPreferences, getReleaseContent } from "../api";
 import {
@@ -141,7 +142,7 @@ async function fetchRelease(start: DownloadRecord) {
   try {
     if (!(await update(record))) return;
     const content = await getReleaseContent(record.row.chosen.sourceId, record.row.chosen.id);
-    const urls = fileUrls(content);
+    const urls = contentFiles(content);
     record = { ...record, content, fileCount: urls.length };
     if (!(await update(record))) return;
     for (const [index, url] of urls.entries()) {
@@ -161,10 +162,6 @@ async function fetchRelease(start: DownloadRecord) {
   } catch (e) {
     await update({ ...record, state: "failed", error: e instanceof Error ? e.message : "The download failed." });
   }
-}
-
-function fileUrls(content: ReleaseContent): string[] {
-  return content.kind === "image" ? content.pages.map((p) => p.url) : [content.url];
 }
 
 /** Removes a download, stopping it if it is still on its way. */
@@ -205,7 +202,7 @@ export interface OpenedDownload {
 }
 
 /** A finished download of this Release, ready to read with no connection; undefined if there is none. */
-export async function openDownload(release: Pick<Release, "sourceId" | "id">): Promise<OpenedDownload | undefined> {
+export async function openDownload(release: ReleaseRef): Promise<OpenedDownload | undefined> {
   let record: DownloadRecord | undefined;
   try {
     record = await getRecord(downloadKey(release));
@@ -216,9 +213,6 @@ export async function openDownload(release: Pick<Release, "sourceId" | "id">): P
   const files = await getFiles(record.key, record.fileCount);
   if (files.some((f) => !f)) return undefined;
   const urls = files.map((f) => URL.createObjectURL(f!));
-  const content: ReleaseContent =
-    record.content.kind === "image"
-      ? { ...record.content, pages: record.content.pages.map((page, i) => ({ ...page, url: urls[i]! })) }
-      : { ...record.content, url: urls[0]! };
+  const content = withFileUrls(record.content, (i) => urls[i]!);
   return { record, content, close: () => urls.forEach((url) => URL.revokeObjectURL(url)) };
 }

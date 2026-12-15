@@ -15,7 +15,8 @@ import {
 } from "./api";
 import { ChapterDownload, TitleDownloads, VolumeDownload } from "./downloads/DownloadControls";
 import { useDownloads, type DownloadRecord, type TitleSnapshot } from "./downloads/downloads";
-import { LibraryToggle, positionLabel, StatusSelect } from "./LibraryPage";
+import { chapterName, Credit } from "./chapter-display";
+import { LibraryToggle, positionLabel, StatusSelect } from "./library-controls";
 import { followLink, readerHref } from "./router";
 
 type Load<T> = { kind: "loading" } | { kind: "failed"; message: string } | { kind: "ready"; value: T };
@@ -326,12 +327,6 @@ function volumeOf(entry: ChapterListRow | Gap): number | undefined {
   return entry.kind === "gap" ? entry.volume : entry.chapter.volume;
 }
 
-export function chapterName(row: ChapterListRow): string {
-  const { number, title } = row.chapter;
-  if (number === undefined) return title ?? "Extra";
-  return title ? `Chapter ${number}: ${title}` : `Chapter ${number}`;
-}
-
 function GapRow({ gap }: { gap: Gap }) {
   return (
     <li className="chapter-row gap">
@@ -397,18 +392,5 @@ function ChapterRow({
         </ul>
       )}
     </li>
-  );
-}
-
-/** Credits the Scanlation Group and the Source of a Release. */
-export function Credit({ release, sources }: { release: Release; sources: Map<string, Source> }) {
-  const source = sources.get(release.sourceId);
-  const date = new Date(release.publishedAt).toLocaleDateString(undefined, { dateStyle: "medium" });
-  return (
-    <span className="credit">
-      {release.scanlationGroup?.name ?? "No group"} · {release.language} ·{" "}
-      {source?.homepage ? <a href={source.homepage}>{source.name}</a> : (source?.name ?? release.sourceId)} ·{" "}
-      <time dateTime={release.publishedAt}>{date}</time>
-    </span>
   );
 }

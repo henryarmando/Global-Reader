@@ -1,16 +1,16 @@
 // Where Swift Reading goes when a Chapter ends: the next row of the Chapter
 // List, in the Release that row shows, when it is a Text Chapter with text
 // (EPUB, plain text, or a PDF with selectable text).
-import type { ChapterListRow, Release, Title } from "@global-reader/domain";
+import { rowOf, type ChapterListRow, type ReleaseRef, type Title } from "@global-reader/domain";
 import { getChapterList, getReleaseContent, UnauthorizedError } from "../api";
 import { openDownload } from "../downloads/downloads";
 import { openPdf, type PdfDocument } from "../pdf/pdf-document";
 import { openTextDocument, UnreadableTextError, type TextDocument } from "../text/text-document";
-import { chapterName } from "../TitlePage";
+import { chapterName } from "../chapter-display";
 
 /** One Chapter as Swift Reading reads it. */
 export interface SwiftChapter {
-  release: Pick<Release, "sourceId" | "id">;
+  release: ReleaseRef;
   /** The Chapter's name, such as "Chapter 2: Fog". */
   name: string;
   text: TextDocument;
@@ -21,13 +21,10 @@ export function hasText(text: TextDocument): boolean {
   return text.sections.some((s) => s.text.trim() !== "");
 }
 
-const sameRelease = (a: Pick<Release, "sourceId" | "id">, b: Pick<Release, "sourceId" | "id">) =>
-  a.sourceId === b.sourceId && a.id === b.id;
-
 /** The Chapter after a Release's, opened for Swift Reading; null when there is none or it has no text. The caller disposes it. */
 export async function loadChapterAfter(
   titleId: Title["id"],
-  release: Pick<Release, "sourceId" | "id">,
+  release: ReleaseRef,
 ): Promise<SwiftChapter | null> {
   const next = await rowAfter(titleId, release);
   if (!next) return null;
@@ -56,11 +53,11 @@ export async function loadChapterAfter(
 }
 
 /** The Chapter List row after a Release's: from the server, or from that Release's download when the server can't be reached. */
-async function rowAfter(titleId: Title["id"], release: Pick<Release, "sourceId" | "id">): Promise<ChapterListRow | undefined> {
+async function rowAfter(titleId: Title["id"], release: ReleaseRef): Promise<ChapterListRow | undefined> {
   try {
     const list = await getChapterList(titleId, { sort: "oldest" });
     const rows = list.entries.filter((e): e is ChapterListRow => e.kind === "chapter");
-    const at = rows.findIndex((r) => [r.chosen, ...r.alternatives].some((x) => sameRelease(x, release)));
+    const at = rowOf(rows, release);
     return at >= 0 ? rows[at + 1] : undefined;
   } catch (e) {
     if (e instanceof UnauthorizedError) throw e;

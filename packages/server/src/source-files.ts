@@ -2,6 +2,7 @@
 // content's file URLs and Listing covers are rewritten to signed server URLs
 // (see file-urls.ts); the server fetches each file itself and passes it through
 // the file safety gate before sending it on.
+import { contentFiles } from "@global-reader/domain";
 import type { FastifyInstance, FastifyReply } from "fastify";
 import { ImageNotAllowedError, ReleaseNotFoundError, type Connector } from "./connectors/connector";
 import type { ConnectorRegistry } from "./connectors/registry";
@@ -49,13 +50,9 @@ export function sourceFileRoutes(registry: ConnectorRegistry, urls: FileUrls, li
         const found = await loadContent(registry, req.params);
         if (!found) return reply.code(404).send({ error: "No such Release" });
         const { connector, content } = found;
-        const file: { url: string; expected: ExpectedFile } | undefined =
-          content.kind === "image"
-            ? content.pages[index] && { url: content.pages[index].url, expected: "image" }
-            : index === 0
-              ? { url: content.url, expected: content.format }
-              : undefined;
-        if (!file) return reply.code(404).send({ error: "No such file in this Release" });
+        const url = contentFiles(content)[index];
+        if (url === undefined) return reply.code(404).send({ error: "No such file in this Release" });
+        const file: { url: string; expected: ExpectedFile } = { url, expected: content.kind === "image" ? "image" : content.format };
         return serve(reply, await download(connector, file.url, file.expected, limits), file.expected, limits);
       },
     );

@@ -1,6 +1,6 @@
 // The Chapter List rule: merge every Release of a Title into one ordered list
 // with one chosen Release per Chapter. See GLOSSARY.md (Chapter List, Gap).
-import type { Chapter, ChapterList, ChapterListRow, Gap, Release } from "./index";
+import { sameRelease, type Chapter, type ChapterList, type ChapterListRow, type Gap, type Release, type ReleaseRef } from "./index";
 
 export interface ChapterListOptions {
   /** Only Releases in these languages (BCP 47). Omitted means every language. */
@@ -65,6 +65,11 @@ export function chapterKey(release: Pick<Release, "chapter" | "sourceId" | "id">
   const { number, title } = release.chapter;
   if (number !== undefined) return `n:${number}`;
   return title ? `t:${title.trim().toLowerCase()}` : `r:${release.sourceId}/${release.id}`;
+}
+
+/** The index of the row that shows a Release, chosen or as an alternative; -1 when none does. */
+export function rowOf(rows: ChapterListRow[], release: ReleaseRef): number {
+  return rows.findIndex((row) => [row.chosen, ...row.alternatives].some((r) => sameRelease(r, release)));
 }
 
 function toRow(candidates: Release[], preferredGroupId: string | undefined, read: boolean): ChapterListRow {

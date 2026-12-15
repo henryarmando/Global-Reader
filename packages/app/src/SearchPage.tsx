@@ -9,7 +9,7 @@ import {
 } from "@global-reader/domain";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { getLibrary, getPreferences, search, setPreferences, UnauthorizedError } from "./api";
-import { LibraryToggle } from "./LibraryPage";
+import { LibraryToggle } from "./library-controls";
 import { followLink, titleHref } from "./router";
 
 type State =

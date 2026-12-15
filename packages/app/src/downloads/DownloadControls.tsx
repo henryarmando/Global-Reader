@@ -2,16 +2,24 @@
 // everything I haven't read. Each always takes the Release its row shows.
 import type { ChapterListRow } from "@global-reader/domain";
 import { useState } from "react";
+import { shortChapterName } from "../chapter-display";
 import { downloadChapters, downloadKey, removeDownload, type DownloadRecord, type TitleSnapshot } from "./downloads";
 
-/** "Chapter 3" or the extra's title: a row's short name. */
-export function shortChapterName(row: ChapterListRow): string {
-  const { number, title } = row.chapter;
-  return number === undefined ? (title ?? "Extra") : `Chapter ${number}`;
+
+/** How a download of the Chapter `name` is going, with a progress bar while it runs. */
+export function DownloadState({ record, name }: { record: DownloadRecord; name: string }) {
+  return (
+    <span className="download-state">
+      {record.state === "downloading" && record.fileCount > 0 && (
+        <progress max={record.fileCount} value={record.filesDone} aria-label={`Downloading ${name}`} />
+      )}{" "}
+      {downloadProgress(record)}
+    </span>
+  );
 }
 
 /** How far a download has got, in words. */
-export function downloadProgress(record: DownloadRecord): string {
+function downloadProgress(record: DownloadRecord): string {
   switch (record.state) {
     case "waiting":
       return "Waiting to download";
@@ -35,7 +43,7 @@ export function ChapterDownload({
   downloads: Map<string, DownloadRecord>;
 }) {
   const record = downloads.get(downloadKey(row.chosen));
-  const name = shortChapterName(row);
+  const name = shortChapterName(row.chapter);
   if (!record || record.state === "failed") {
     return (
       <>
@@ -58,12 +66,7 @@ export function ChapterDownload({
   }
   return (
     <>
-      <span className="download-state">
-        {record.state === "downloading" && record.fileCount > 0 && (
-          <progress max={record.fileCount} value={record.filesDone} aria-label={`Downloading ${name}`} />
-        )}{" "}
-        {downloadProgress(record)}
-      </span>
+      <DownloadState record={record} name={name} />
       <button type="button" className="quiet" aria-label={`Remove download of ${name}`} onClick={() => void removeDownload(record.key)}>
         Remove download
       </button>

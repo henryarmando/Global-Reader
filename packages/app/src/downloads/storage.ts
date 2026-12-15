@@ -1,7 +1,7 @@
 // Where downloads are kept: this browser's IndexedDB. One record per downloaded
 // Release (what it is and how far it got) and its files' bytes stored separately,
 // so updating progress never rewrites the bytes.
-import type { ChapterListRow, Release, ReleaseContent, Source, Title, TitleDetails } from "@global-reader/domain";
+import type { ChapterListRow, ReleaseContent, Source, Title, TitleDetails, ReleaseRef } from "@global-reader/domain";
 
 export type DownloadState = "waiting" | "downloading" | "done" | "failed";
 
@@ -29,7 +29,7 @@ const DB_NAME = "global-reader-downloads";
 const RECORDS = "chapters";
 const FILES = "files";
 
-export function downloadKey(release: Pick<Release, "sourceId" | "id">): string {
+export function downloadKey(release: ReleaseRef): string {
   return `${release.sourceId}/${release.id}`;
 }
 
