@@ -7,6 +7,8 @@ export interface TestServerOptions {
   passphrase?: string;
   /** Defaults to one stand-in Connector with its built-in Listings. */
   connectors?: Connector[];
+  /** How long before a Source counts as "still searching"; defaults to the server's own. */
+  stillSearchingAfterMs?: number;
 }
 
 export interface FetchOptions {
@@ -40,6 +42,7 @@ async function start(
     passphrase,
     dataDir,
     connectors: options.connectors ?? [createStandInConnector()],
+    search: { stillSearchingAfterMs: options.stillSearchingAfterMs },
   });
   const url = await app.listen({ host: "127.0.0.1", port: 0 });
 
