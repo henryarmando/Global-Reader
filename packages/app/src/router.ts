@@ -4,6 +4,7 @@ import type { Release, Title } from "@global-reader/domain";
 
 export type Route =
   | { page: "search" }
+  | { page: "library" }
   | { page: "title"; titleId: Title["id"] }
   | { page: "reader"; titleId: Title["id"]; sourceId: Release["sourceId"]; releaseId: Release["id"] };
 
@@ -24,6 +25,7 @@ function currentRoute(): Route {
       const [titleId, sourceId, releaseId] = reader.slice(1).map((part) => decodeURIComponent(part!));
       return { page: "reader", titleId: titleId!, sourceId: sourceId!, releaseId: releaseId! };
     }
+    if (path === "/library") return { page: "library" };
     const title = /^\/titles\/([^/]+)$/.exec(path);
     if (title) return { page: "title", titleId: decodeURIComponent(title[1]!) };
   } catch {

@@ -8,7 +8,8 @@ import {
   type Title,
 } from "@global-reader/domain";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { getPreferences, search, setPreferences, UnauthorizedError } from "./api";
+import { getLibrary, getPreferences, search, setPreferences, UnauthorizedError } from "./api";
+import { LibraryToggle } from "./LibraryPage";
 import { followLink, titleHref } from "./router";
 
 type State =
@@ -29,6 +30,8 @@ export function SearchPage({ onLocked }: { onLocked: () => void }) {
   const [showAdult, setShowAdult] = useState<boolean | undefined>(undefined);
   const [state, setState] = useState<State>({ kind: "idle" });
   const running = useRef<AbortController | null>(null);
+  /** Ids of the Titles in my Library; undefined until known. */
+  const [library, setLibrary] = useState<Set<Title["id"]> | undefined>(undefined);
 
   const handle = (e: unknown, message: string) => {
     if (e instanceof UnauthorizedError) return onLocked();
@@ -39,6 +42,11 @@ export function SearchPage({ onLocked }: { onLocked: () => void }) {
   useEffect(() => {
     getPreferences()
       .then((p) => setShowAdult(p.showAdultContent))
+      .catch((e: unknown) => {
+        if (e instanceof UnauthorizedError) onLocked();
+      });
+    getLibrary()
+      .then((entries) => setLibrary(new Set(entries.map((e) => e.titleId))))
       .catch((e: unknown) => {
         if (e instanceof UnauthorizedError) onLocked();
       });
@@ -121,7 +129,21 @@ export function SearchPage({ onLocked }: { onLocked: () => void }) {
           ) : (
             <ul className="results" aria-label="Results">
               {progress.titles.map((title) => (
-                <ResultCard key={title.id} title={title} sourceNames={sourceNames} />
+                <ResultCard
+                  key={title.id}
+                  title={title}
+                  sourceNames={sourceNames}
+                  inLibrary={library?.has(title.id)}
+                  onLibraryChange={(inLibrary) =>
+                    setLibrary((ids) => {
+                      const next = new Set(ids);
+                      if (inLibrary) next.add(title.id);
+                      else next.delete(title.id);
+                      return next;
+                    })
+                  }
+                  onFail={(e) => handle(e, "Couldn't change your Library. Check your connection and try again.")}
+                />
               ))}
             </ul>
           )}
@@ -144,7 +166,19 @@ function SourceStates({ sources }: { sources: { source: Source; state: SourceSea
   );
 }
 
-function ResultCard({ title, sourceNames }: { title: Title; sourceNames: Map<string, string> }) {
+function ResultCard({
+  title,
+  sourceNames,
+  inLibrary,
+  onLibraryChange,
+  onFail,
+}: {
+  title: Title;
+  sourceNames: Map<string, string>;
+  inLibrary: boolean | undefined;
+  onLibraryChange: (inLibrary: boolean) => void;
+  onFail: (e: unknown) => void;
+}) {
   return (
     <li className="result">
       {title.coverUrl ? (
@@ -166,6 +200,12 @@ function ResultCard({ title, sourceNames }: { title: Title; sourceNames: Map<str
         <p className="meta sources">
           {title.listings.map((l) => sourceNames.get(l.sourceId) ?? l.sourceId).join(" · ")}
         </p>
+        <LibraryToggle
+          titleId={title.id}
+          inLibrary={inLibrary}
+          onChange={(entry) => onLibraryChange(entry !== null)}
+          onFail={onFail}
+        />
       </div>
     </li>
   );
