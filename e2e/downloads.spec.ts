@@ -316,3 +316,36 @@ test("shows downloaded Titles in the Library and on their Title page with no con
   await expect(page.getByText("Page 1 of 1")).toBeVisible();
   await expectPageShown(page, "Page 1");
 });
+
+test("reads a Chapter delivered as a comic book archive (CBZ), downloads it and reads it with no connection", async ({
+  page,
+  context,
+}) => {
+  await start(page);
+  await openTitle(page, "Lamplight Gazette");
+  const address = await readerAddress(page, "Chapter 1");
+
+  await page.goto(address);
+  await expect(page.getByText("Page 1 of 3")).toBeVisible();
+  await expectPageShown(page, "Page 1");
+  await page.getByRole("button", { name: "Next page" }).click();
+  await expectPageShown(page, "Page 2");
+
+  await openTitle(page, "Lamplight Gazette");
+  const row = chapterRow(page, "Chapter 1");
+  await row.getByRole("button", { name: "Download Chapter 1" }).click();
+  await expect(row.getByText("Downloaded", { exact: true })).toBeVisible();
+
+  await goOffline(context);
+  await page.goto(address);
+  await expect(page.getByRole("heading", { name: "Chapter 1" })).toBeVisible();
+  // Every page comes from the download, wherever the Reading Position opens the Chapter.
+  const shown = page.getByText(/^Page \d of 3$/);
+  await expect(shown).toBeVisible();
+  for (let n = Number(/Page (\d)/.exec((await shown.textContent())!)![1]); ; n++) {
+    await expectPageShown(page, `Page ${n}`);
+    if (n === 3) break;
+    await page.getByRole("button", { name: "Next page" }).click();
+    await expect(page.getByText(`Page ${n + 1} of 3`)).toBeVisible();
+  }
+});
