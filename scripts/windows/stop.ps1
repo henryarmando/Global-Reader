@@ -6,7 +6,7 @@ try {
   $owners = Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue |
     Select-Object -ExpandProperty OwningProcess -Unique
   if (-not $owners) {
-    Show-Message "Global Reader isn't running."
+    Show-Message "The Global Reader server wasn't running, so there was nothing to stop. To open Global Reader, use the 'Global Reader' shortcut." 'Stop Global Reader'
     exit 0
   }
   foreach ($id in $owners) {

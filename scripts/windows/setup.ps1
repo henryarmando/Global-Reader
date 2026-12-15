@@ -89,19 +89,20 @@ $desktop = [Environment]::GetFolderPath('Desktop')
 $powershell = (Get-Process -Id $PID).Path  # whichever PowerShell setup.cmd found
 $shell = New-Object -ComObject WScript.Shell
 
-function New-Shortcut([string]$Name, [string]$Script, [string]$Description) {
+function New-Shortcut([string]$Name, [string]$Script, [string]$Description, [string]$Icon) {
   $link = $shell.CreateShortcut((Join-Path $desktop "$Name.lnk"))
   $link.TargetPath = $powershell
   $link.Arguments = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$(Join-Path $PSScriptRoot $Script)`""
   $link.WorkingDirectory = $RepoRoot
-  $link.IconLocation = "$IconFile,0"
+  $link.IconLocation = $Icon
   $link.WindowStyle = 7  # start minimized, so no console window flashes up
   $link.Description = $Description
   $link.Save()
 }
 
-New-Shortcut 'Global Reader' 'start.ps1' 'Start Global Reader and open it'
-New-Shortcut 'Stop Global Reader' 'stop.ps1' 'Stop the Global Reader server'
+New-Shortcut 'Global Reader' 'start.ps1' 'Start Global Reader and open it' "$IconFile,0"
+# Stop gets PowerShell's own icon, so it can't be mistaken for the book icon.
+New-Shortcut 'Stop Global Reader' 'stop.ps1' 'Stop the Global Reader server' "$powershell,0"
 
 Step 'Done'
 Write-Host "Double-click 'Global Reader' on your desktop. Your data is in $ConfigDir"
