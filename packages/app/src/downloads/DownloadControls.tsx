@@ -1,0 +1,134 @@
+// Download controls for the Title page: per Chapter, per Volume, a range, and
+// everything I haven't read. Each always takes the Release its row shows.
+import type { ChapterListRow } from "@global-reader/domain";
+import { useState } from "react";
+import { downloadChapters, downloadKey, removeDownload, type DownloadRecord, type TitleSnapshot } from "./downloads";
+
+/** "Chapter 3" or the extra's title: a row's short name. */
+export function shortChapterName(row: ChapterListRow): string {
+  const { number, title } = row.chapter;
+  return number === undefined ? (title ?? "Extra") : `Chapter ${number}`;
+}
+
+/** How far a download has got, in words. */
+export function downloadProgress(record: DownloadRecord): string {
+  switch (record.state) {
+    case "waiting":
+      return "Waiting to download";
+    case "downloading":
+      return record.fileCount ? `Downloading ${record.filesDone} of ${record.fileCount}` : "Downloading";
+    case "done":
+      return "Downloaded";
+    case "failed":
+      return `Download failed: ${record.error ?? "unknown reason"}`;
+  }
+}
+
+/** One Chapter row's download button, or its progress and a way to remove it. */
+export function ChapterDownload({
+  row,
+  snapshot,
+  downloads,
+}: {
+  row: ChapterListRow;
+  snapshot?: TitleSnapshot;
+  downloads: Map<string, DownloadRecord>;
+}) {
+  const record = downloads.get(downloadKey(row.chosen));
+  const name = shortChapterName(row);
+  if (!record || record.state === "failed") {
+    return (
+      <>
+        {record && (
+          <span className="download-state" role="status">
+            {downloadProgress(record)}
+          </span>
+        )}
+        <button
+          type="button"
+          className="quiet"
+          aria-label={`Download ${name}`}
+          disabled={!snapshot}
+          onClick={() => snapshot && void downloadChapters(snapshot, [row])}
+        >
+          Download
+        </button>
+      </>
+    );
+  }
+  return (
+    <>
+      <span className="download-state">
+        {record.state === "downloading" && record.fileCount > 0 && (
+          <progress max={record.fileCount} value={record.filesDone} aria-label={`Downloading ${name}`} />
+        )}{" "}
+        {downloadProgress(record)}
+      </span>
+      <button type="button" className="quiet" aria-label={`Remove download of ${name}`} onClick={() => void removeDownload(record.key)}>
+        Remove download
+      </button>
+    </>
+  );
+}
+
+/** Downloads a Volume's rows. */
+export function VolumeDownload({ volume, snapshot }: { volume: number; snapshot?: TitleSnapshot }) {
+  return (
+    <button
+      type="button"
+      className="quiet"
+      disabled={!snapshot}
+      onClick={() => snapshot && void downloadChapters(snapshot, snapshot.rows.filter((r) => r.chapter.volume === volume))}
+    >
+      Download Volume {volume}
+    </button>
+  );
+}
+
+/** Downloads every unread Chapter, or a range of Chapters. */
+export function TitleDownloads({ snapshot }: { snapshot?: TitleSnapshot }) {
+  const numbers = [...new Set((snapshot?.rows ?? []).flatMap((r) => (r.chapter.number === undefined ? [] : [r.chapter.number])))];
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
+  const first = from || String(numbers[0] ?? "");
+  const last = to || String(numbers.at(-1) ?? "");
+  function downloadRange() {
+    if (!snapshot) return;
+    const [low, high] = [Number(first), Number(last)].sort((a, b) => a - b);
+    const inRange = snapshot.rows.filter((r) => r.chapter.number !== undefined && r.chapter.number >= low! && r.chapter.number <= high!);
+    void downloadChapters(snapshot, inRange);
+  }
+  return (
+    <div className="title-downloads" role="group" aria-label="Downloads">
+      <button
+        type="button"
+        className="quiet"
+        disabled={!snapshot}
+        onClick={() => snapshot && void downloadChapters(snapshot, snapshot.rows.filter((r) => !r.read))}
+      >
+        Download unread
+      </button>
+      <span className="range">
+        <label>
+          From{" "}
+          <select aria-label="From Chapter" value={first} onChange={(e) => setFrom(e.target.value)}>
+            {numbers.map((n) => (
+              <option key={n}>{n}</option>
+            ))}
+          </select>
+        </label>{" "}
+        <label>
+          to{" "}
+          <select aria-label="To Chapter" value={last} onChange={(e) => setTo(e.target.value)}>
+            {numbers.map((n) => (
+              <option key={n}>{n}</option>
+            ))}
+          </select>
+        </label>{" "}
+        <button type="button" className="quiet" disabled={!snapshot || numbers.length === 0} onClick={downloadRange}>
+          Download range
+        </button>
+      </span>
+    </div>
+  );
+}
