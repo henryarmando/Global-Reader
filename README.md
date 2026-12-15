@@ -52,6 +52,19 @@ GLOBAL_READER_PASSPHRASE=dev npm run dev:server
 npm run dev:app        # http://localhost:5173
 ```
 
+## Windows desktop shortcut
+
+On Windows, `scripts\windows\setup.cmd` does the install, build and passphrase for you and puts two shortcuts on the desktop:
+
+1. Get the repo onto your PC: `git clone`, or **Code → Download ZIP** on GitHub and unzip it (for example into `E:\Global Reader`).
+2. Double-click `scripts\windows\setup.cmd`. It checks for Node.js 22.13 or newer and offers to install the current LTS with winget. It then runs `npm ci` and `npm run build`, asks for a passphrase, and creates the shortcuts. If Windows warns about a file from the internet, choose **More info → Run anyway**.
+3. Double-click **Global Reader** on the desktop. It starts the server in the background if it isn't running and opens the app in its own Edge or Chrome window. Enter the passphrase once.
+
+- **Stop Global Reader** stops the server. Closing the window leaves it running.
+- Your data, the encrypted passphrase and `server.log` live in `%LOCALAPPDATA%\GlobalReader`, outside the repo, so updating the repo keeps them.
+- To update, get the new code and run `setup.cmd` again. To change the passphrase, run `setup.cmd -ResetPassphrase`.
+- The shortcut leaves out the made-up stand-in Source (`GLOBAL_READER_STAND_IN=0`) and listens on 127.0.0.1 only.
+
 ## Test
 
 ```sh
