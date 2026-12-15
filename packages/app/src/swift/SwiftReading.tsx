@@ -13,11 +13,12 @@ import {
   type TextLocator,
   type Title,
 } from "@global-reader/domain";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { saveReadingPosition, setPreferences, UnauthorizedError } from "../api";
 import type { TextDocument } from "../text/text-document";
 import { loadChapterAfter, type SwiftChapter } from "./next-chapter";
-import { focusLetter, readSwiftText, showFor, wordAt, type SwiftText } from "./swift-text";
+import { SwiftPlayer, type SwiftPlayerState } from "./swift-player";
+import { focusLetter, readSwiftText, wordAt, type SwiftText } from "./swift-text";
 
 /** Where Swift Reading stopped. */
 export interface SwiftStop {
@@ -33,13 +34,6 @@ const MODE_NAMES: Record<SwiftReadingMode, string> = { word: "Word", sentence: "
 function endOf(text: TextDocument): TextLocator {
   const section = Math.max(0, text.sections.length - 1);
   return { section, offset: text.sections[section]?.text.length ?? 0 };
-}
-
-/** The words shown together starting at a word: just it, or the rest of its sentence. */
-function unitAt(text: SwiftText, index: number, mode: SwiftReadingMode): { from: number; to: number } {
-  if (mode === "word") return { from: index, to: index + 1 };
-  const next = text.sentenceStarts[text.words[index]!.sentence + 1];
-  return { from: index, to: next ?? text.words.length };
 }
 
 export function SwiftReading({
@@ -62,100 +56,107 @@ export function SwiftReading({
   onSettingsChange: (settings: SwiftReadingSettings) => void;
   onLocked: () => void;
 }) {
-  const [chapter, setChapter] = useState(first);
-  const words = useMemo(() => readSwiftText(chapter.text.sections), [chapter]);
-  const [index, setIndex] = useState(() => wordAt(words, start));
-  const [playing, setPlaying] = useState(true);
+  /** The Chapter being read and the player's state, as last shown. */
+  const [shown, setShown] = useState<{ chapter: SwiftChapter; text: SwiftText; state: SwiftPlayerState } | undefined>();
   const [settings, setSettings] = useState(initialSettings);
-  /** Fetching the next Chapter, or there is none ("finished"). */
+  /** Opening the next Chapter, or there is none ("finished"). */
   const [ending, setEnding] = useState<"loading" | "finished" | undefined>(undefined);
+  const player = useRef<SwiftPlayer | undefined>(undefined);
+  const current = useRef<{ chapter: SwiftChapter; text: SwiftText } | undefined>(undefined);
   const panel = useRef<HTMLDivElement>(null);
+  const locked = useRef(onLocked);
+  locked.current = onLocked;
+  const failed = (e: unknown) => {
+    if (e instanceof UnauthorizedError) locked.current();
+  };
 
-  const failed = useCallback(
-    (e: unknown) => {
-      if (e instanceof UnauthorizedError) onLocked();
-    },
-    [onLocked],
-  );
-
-  // Chapters opened here are disposed of here; the first belongs to the reader.
-  const opened = useRef<SwiftChapter[]>([]);
-  useEffect(() => () => opened.current.forEach((c) => c.text.dispose()), []);
-
-  useEffect(() => panel.current?.focus(), []);
-
-  const chapterEnded = useCallback(() => {
-    if (ending) return;
-    setEnding("loading");
-    setIndex(words.words.length);
-    // The Chapter is read to its end: that marks it read.
-    saveReadingPosition(titleId, chapter.release, { kind: "text", locator: formatTextLocator(endOf(chapter.text)), atEnd: true }).catch(failed);
-    loadChapterAfter(titleId, chapter.release).then(
-      (next) => {
-        if (!next) {
-          setEnding("finished");
-          setPlaying(false);
-          return;
-        }
-        opened.current.push(next);
-        setChapter(next);
-        setIndex(0);
-        setEnding(undefined);
-      },
-      (e) => {
-        failed(e);
-        setEnding("finished");
-        setPlaying(false);
-      },
-    );
-  }, [ending, words, titleId, chapter, failed]);
-
-  const atWord = index < words.words.length;
-  const unit = atWord ? unitAt(words, index, settings.mode) : undefined;
-
-  // The clock: each word or sentence stays for its time, then the next comes.
   useEffect(() => {
-    if (!playing || ending || !unit) return;
-    const last = words.words[unit.to - 1]!;
-    const timer = setTimeout(
-      () => (unit.to < words.words.length ? setIndex(unit.to) : chapterEnded()),
-      showFor(unit.to - unit.from, last.endsSentence, settings.wordsPerMinute),
-    );
-    return () => clearTimeout(timer);
-  }, [playing, ending, unit?.from, unit?.to, words, settings.wordsPerMinute, chapterEnded]);
+    let live = true;
+    let loading = false;
+    /** Chapters opened here are disposed of here; the first belongs to the reader. */
+    const opened: SwiftChapter[] = [];
+    current.current = { chapter: first, text: readSwiftText(first.text.sections) };
+    const show = () => setShown({ ...current.current!, state: p.state });
+
+    const chapterEnded = () => {
+      if (loading) return;
+      loading = true;
+      setEnding("loading");
+      const { chapter } = current.current!;
+      // The Chapter is read to its end: that marks it read.
+      saveReadingPosition(titleId, chapter.release, {
+        kind: "text",
+        locator: formatTextLocator(endOf(chapter.text)),
+        atEnd: true,
+      }).catch(failed);
+      loadChapterAfter(titleId, chapter.release).then(
+        (next) => {
+          if (!live) return next?.text.dispose();
+          loading = false;
+          if (!next) {
+            setEnding("finished");
+            p.setPlaying(false);
+            return;
+          }
+          opened.push(next);
+          current.current = { chapter: next, text: readSwiftText(next.text.sections) };
+          setEnding(undefined);
+          p.setText(current.current.text, 0);
+        },
+        (e) => {
+          failed(e);
+          if (!live) return;
+          loading = false;
+          setEnding("finished");
+          p.setPlaying(false);
+        },
+      );
+    };
+
+    const text = current.current.text;
+    const p = new SwiftPlayer({ text, index: wordAt(text, start), settings: initialSettings, onChange: show, onChapterEnd: chapterEnded });
+    player.current = p;
+    show();
+    panel.current?.focus();
+    return () => {
+      live = false;
+      p.dispose();
+      opened.forEach((c) => c.text.dispose());
+    };
+  }, []);
+
+  const toggle = () => {
+    const p = player.current;
+    if (p && ending !== "finished") p.setPlaying(!p.state.playing);
+  };
 
   const back = () => {
-    if (ending === "loading" || words.words.length === 0) return;
-    const current = words.words[Math.min(index, words.words.length - 1)]!;
-    const sentenceStart = words.sentenceStarts[current.sentence]!;
-    setIndex(index > sentenceStart ? sentenceStart : words.sentenceStarts[Math.max(0, current.sentence - 1)]!);
+    if (ending === "loading") return;
+    player.current?.back();
     if (ending === "finished") setEnding(undefined);
   };
 
   const skip = () => {
-    if (!atWord || ending) return;
-    const next = words.sentenceStarts[words.words[index]!.sentence + 1];
-    if (next === undefined) chapterEnded();
-    else setIndex(next);
+    if (!ending) player.current?.skip();
   };
 
   const stop = () => {
-    const finished = ending === "finished";
-    onStop({
-      release: chapter.release,
-      locator: atWord ? words.words[index]!.at : endOf(chapter.text),
-      atEnd: finished || !atWord,
-    });
+    const p = player.current;
+    const at = current.current;
+    if (!p || !at) return;
+    const word = at.text.words[p.state.index];
+    onStop({ release: at.chapter.release, locator: word ? word.at : endOf(at.chapter.text), atEnd: !word });
   };
 
   const change = (next: SwiftReadingSettings) => {
     setSettings(next);
+    player.current?.setSettings(next);
     onSettingsChange(next);
     setPreferences({ swiftReading: next }).catch(failed);
   };
 
-  const keys = useRef({ back, skip, stop, toggle: () => setPlaying((p) => !p) });
-  keys.current = { back, skip, stop, toggle: () => setPlaying((p) => !p) };
+  const keys = useRef({ back, skip, stop, toggle });
+  keys.current = { back, skip, stop, toggle };
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       const control = event.target instanceof HTMLElement && event.target.closest("input, select, textarea, button");
@@ -171,12 +172,13 @@ export function SwiftReading({
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const shownWords = unit ? words.words.slice(unit.from, unit.to).map((w) => w.text) : [];
+  const playing = shown?.state.playing ?? true;
+  const shownWords = shown ? shown.text.words.slice(shown.state.index, shown.state.to).map((w) => w.text) : [];
 
   return (
     <div className="swift-reading" role="dialog" aria-modal="true" aria-label="Swift Reading">
       <div className="swift-panel" ref={panel} tabIndex={-1}>
-        <p className="swift-chapter">{chapter.name}</p>
+        <p className="swift-chapter">{shown?.chapter.name ?? first.name}</p>
         <div role="marquee" aria-label="Now showing" className={`swift-shown ${settings.mode}`}>
           {settings.mode === "word" && shownWords[0] !== undefined ? (
             <FocusedWord word={shownWords[0]} />
@@ -191,7 +193,7 @@ export function SwiftReading({
           <button type="button" onClick={back}>
             Back a sentence
           </button>
-          <button type="button" onClick={() => setPlaying((p) => !p)} disabled={ending === "finished"}>
+          <button type="button" onClick={toggle} disabled={ending === "finished"}>
             {playing ? "Pause" : "Resume"}
           </button>
           <button type="button" onClick={skip} disabled={!!ending}>

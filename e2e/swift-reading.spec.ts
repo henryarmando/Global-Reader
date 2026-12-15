@@ -93,3 +93,48 @@ test("is offered only on Text Chapters", async ({ page }) => {
   await expect(page.getByRole("img", { name: /Page 1/ })).toBeVisible();
   await expect(page.getByRole("button", { name: "Swift Reading" })).toHaveCount(0);
 });
+
+test("highlights a focus letter slightly left of each word's centre, always at the same spot", async ({ page }) => {
+  await installClock(page);
+  await openChapter(page, "Chapter 1: Crossing");
+  await stopTime(page);
+  await page.getByRole("button", { name: "Swift Reading" }).click();
+
+  const focus = shown(page).getByRole("mark");
+  const centreOf = async () => {
+    const box = (await focus.boundingBox())!;
+    return box.x + box.width / 2;
+  };
+  await expect(shown(page)).toHaveText("The");
+  await expect(focus).toHaveText("T");
+  const spot = await centreOf();
+
+  await page.clock.runFor(200);
+  await expect(shown(page)).toHaveText("ferry");
+  await expect(focus).toHaveText("e");
+  expect(Math.abs((await centreOf()) - spot)).toBeLessThan(2);
+
+  await page.clock.runFor(200 * 3);
+  await expect(shown(page)).toHaveText("dawn.");
+  await expect(focus).toHaveText("a"); // the full stop doesn't count
+  await page.clock.runFor(200 * 3);
+  await expect(shown(page)).toHaveText("counted");
+  await expect(focus).toHaveText("u");
+  expect(Math.abs((await centreOf()) - spot)).toBeLessThan(2);
+});
+
+test("pauses a little longer at the end of each sentence", async ({ page }) => {
+  await installClock(page);
+  await openChapter(page, "Chapter 1: Crossing");
+  await stopTime(page);
+  await page.getByRole("button", { name: "Swift Reading" }).click();
+
+  // "The ferry left at dawn." at 200 ms a word: "dawn." shows at 800 ms and stays an extra word's time.
+  expect(await after(page, 800)).toBe("dawn.");
+  expect(await after(page, 399)).toBe("dawn.");
+  expect(await after(page, 1)).toBe("Mara");
+  // "Mara counted seven gulls on the rail!" ends with "!", and pauses too.
+  expect(await after(page, 200 * 6)).toBe("rail!");
+  expect(await after(page, 399)).toBe("rail!");
+  expect(await after(page, 1)).toBe("Nobody");
+});
