@@ -166,6 +166,8 @@ function readSearchResults(page: HTMLElement): Listing[] {
           .map((name) => name.text.trim()),
         coverUrl: cover ? new URL(cover, BASE).href : undefined,
         contentRating: "Safe",
+        // Standard Ebooks only publishes finished books.
+        status: "Completed",
       },
     ];
   });

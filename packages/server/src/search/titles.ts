@@ -47,6 +47,7 @@ export function titleOf(id: string, group: Listing[]): Title {
     coverUrl: listings.find((l) => l.coverUrl)?.coverUrl,
     contentRating: lead.contentRating,
     latestChapter: lead.latestChapter,
+    status: listings.find((l) => l.status && l.status !== "Unknown")?.status ?? "Unknown",
     listings,
   };
 }

@@ -148,6 +148,7 @@ function toListing(book: Book): Listing {
     authors: book.authors,
     coverUrl: gutenbergUrls.cover(book.id),
     contentRating: "Safe",
+    status: "Completed",
   };
 }
 

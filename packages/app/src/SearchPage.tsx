@@ -195,8 +195,13 @@ function ResultCard({
         <p className="meta">
           <span className="media-type">{title.mediaType}</span>
           {title.authors.length > 0 && <span> · {title.authors.join(", ")}</span>}
+          {title.status !== "Unknown" && <span className="publication-status"> · {title.status}</span>}
         </p>
-        {title.latestChapter && <p className="meta">Latest: {chapterLabel(title.latestChapter)}</p>}
+        {title.latestChapter && (
+          <p className="meta">
+            Latest: {chapterLabel(title.latestChapter)} on {sourceNames.get(title.listings[0]!.sourceId) ?? title.listings[0]!.sourceId}
+          </p>
+        )}
         <p className="meta sources">
           {title.listings.map((l) => sourceNames.get(l.sourceId) ?? l.sourceId).join(" · ")}
         </p>

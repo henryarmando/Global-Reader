@@ -59,6 +59,11 @@ export interface Connector {
   fetchFile?(url: string, signal?: AbortSignal): Promise<Response>;
 }
 
+/** What a search answer gives of a Listing whose full details a Connector already has. */
+export function searchListing({ description, genres, ...listing }: ListingDetails): Listing {
+  return listing;
+}
+
 export interface SourceImage {
   /** What the Source declared; ignored by the file safety gate, which goes by the bytes. */
   contentType: string;

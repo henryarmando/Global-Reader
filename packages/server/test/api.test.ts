@@ -257,6 +257,15 @@ describe("combining Listings into Titles", () => {
     expect(titles[0]?.latestChapter?.number).toBe(41);
   });
 
+  it("gives each Title its publication status, from the first Source that knows it", async () => {
+    const titles = await searchAcross(
+      "pride",
+      catalogue("shelf-a", [{ ...book("a-1", "Pride and Prejudice", "Jane Austen"), status: "Unknown" }]),
+      catalogue("shelf-b", [book("b-1", "Pride and Prejudice", "Jane Austen")]),
+    );
+    expect(titles.map((t) => t.status)).toEqual(["Completed"]);
+  });
+
   async function searchAcross(query: string, ...shelves: StandInCatalogue[]): Promise<Title[]> {
     server = await startTestServer({
       connectors: shelves.map((shelf) => createStandInConnector({ catalogue: shelf })),

@@ -37,7 +37,7 @@ function fakeClock(): Clock & { sleeps: number[] } {
 }
 
 describe("MangaDex search", () => {
-  it("finds Listings with English titles, authors, cover, Media Type and Content Rating", async () => {
+  it("finds Listings with English titles, authors, cover, Media Type, Content Rating and status", async () => {
     const { connector } = connect();
     const [magus] = await connector.search({ text: MAGUS_QUERY });
     expect(magus).toEqual({
@@ -49,6 +49,7 @@ describe("MangaDex search", () => {
       coverUrl: `https://uploads.mangadex.org/covers/${MAGUS_BRIDE}/2247a839-758e-4fd5-b179-cbea596044fb.jpg.512.jpg`,
       contentRating: "Safe",
       alternateTitles: expect.arrayContaining(["魔法使いの嫁", "Mahou Tsukai no Yome", "The Magician's Bride"]),
+      status: "Ongoing",
     });
     expect(magus!.alternateTitles).not.toContain(magus!.title);
     expect(magus!.latestChapter).toBeUndefined();

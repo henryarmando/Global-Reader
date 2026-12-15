@@ -14,6 +14,7 @@ import type {
 import {
   ListingNotFoundError,
   ReleaseNotFoundError,
+  searchListing,
   type Connector,
   type RateLimit,
   type SearchQuery,
@@ -74,7 +75,8 @@ export function createStandInConnector(options: StandInOptions = {}): Connector 
   });
 
   // Like a real Source's search answer: alternate titles and the latest Chapter, no description.
-  const toListing = ({ description, genres, status, ...listing }: ListingDetails): Listing => {
+  const toListing = (details: ListingDetails): Listing => {
+    const listing = searchListing(details);
     const latest = catalogue.releases
       .filter((r) => r.listingId === listing.id)
       .sort((a, b) => (a.chapter.number ?? -1) - (b.chapter.number ?? -1) || a.publishedAt.localeCompare(b.publishedAt))

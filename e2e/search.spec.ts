@@ -15,13 +15,15 @@ async function search(page: Page, text: string) {
 
 const results = (page: Page) => page.getByRole("list", { name: "Results" }).getByRole("listitem");
 
-test("each result shows its Sources and latest Chapter, and the search reports each Source", async ({ page }) => {
+test("each result shows its Sources, status and latest Chapter with the Source that has it, and the search reports each Source", async ({ page }) => {
   await logIn(page);
   await search(page, "magus");
 
   const manga = results(page).filter({ hasText: "Manga" });
   await expect(manga).toContainText("Stand-in Library");
-  await expect(manga).toContainText("Chapter 2");
+  await expect(manga).toContainText("Ongoing");
+  await expect(manga).toContainText("Latest: Chapter 2 on Stand-in Library");
+  await expect(results(page).filter({ hasText: "Light Novel" })).toContainText("Completed");
   await expect(page.getByRole("status")).toContainText("Stand-in Library: done");
 });
 

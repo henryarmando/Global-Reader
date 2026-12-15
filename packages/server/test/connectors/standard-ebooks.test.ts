@@ -27,6 +27,7 @@ describe("Standard Ebooks", () => {
         /^https:\/\/standardebooks\.org\/images\/covers\/jane-austen_pride-and-prejudice\/[0-9a-f]+\/cover@2x\.jpg$/,
       ),
       contentRating: "Safe",
+      status: "Completed",
     });
   });
 

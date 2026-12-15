@@ -14,6 +14,7 @@ import {
   ImageNotAllowedError,
   ListingNotFoundError,
   ReleaseNotFoundError,
+  searchListing,
   type Connector,
   type SearchQuery,
   type SourceImage,
@@ -131,7 +132,7 @@ class MangaDexConnector implements Connector {
 
     const body = (await this.#getJson(`${API}/manga?${params}`, signal)) as { data: MangaEntity[] };
     return body.data
-      .map((manga) => toListing(toDetails(manga)))
+      .map((manga) => searchListing(toDetails(manga)))
       .filter((l) => wanted.includes(l.mediaType))
       .filter((l) => !contentRatings || contentRatings.includes(l.contentRating));
   }
@@ -371,9 +372,6 @@ function toDetails(manga: MangaEntity): ListingDetails {
 // The search answer carries every title, so Listings keep their alternate titles
 // for combining with other Sources. It names the latest uploaded chapter only by
 // id, with no number or date, so search Listings have no latestChapter.
-function toListing({ description, genres, status, ...listing }: ListingDetails): Listing {
-  return listing;
-}
 
 function toRelease(chapter: ChapterEntity, listingId: string, sourceId: string): Release | undefined {
   const a = chapter.attributes;

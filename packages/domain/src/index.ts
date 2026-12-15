@@ -40,6 +40,8 @@ export interface Listing {
   alternateTitles?: string[];
   /** The most recent Chapter this Source has, when its search answer includes it. */
   latestChapter?: LatestChapter;
+  /** Whether the Title is still coming out, when its search answer includes it. */
+  status?: PublicationStatus;
 }
 
 /** The most recent Chapter a Listing has a Release for. */
@@ -68,6 +70,8 @@ export interface Title {
   contentRating: ContentRating;
   /** The most recent Chapter any of its Sources has. */
   latestChapter?: LatestChapter;
+  /** Whether it is still coming out, from the first of its Listings that knows. */
+  status: PublicationStatus;
   /** Its Listings, one per Source, the Source with the most recent Chapter first. */
   listings: Listing[];
 }
