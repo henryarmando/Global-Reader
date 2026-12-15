@@ -66,3 +66,5 @@ The three test points (see the spec, issue #1):
 ## Adding a Source
 
 Write a Connector (`packages/server/src/connectors/connector.ts`), add saved responses and a contract test for it, and register it in `packages/server/src/connectors/index.ts`. Only Sources that may legally distribute their content get Connectors (ADR 0001).
+
+The app never fetches from a Source. It asks the server for a Release's content (`GET /api/sources/:sourceId/releases/:releaseId/content`), whose file URLs point back at the server; the server fetches each file (through the Connector's optional `fetchFile`, or plain `fetch`) and passes it through the file safety gate in `packages/server/src/file-safety/`. The gate accepts only EPUB, PDF, JPEG, PNG, WebP, GIF, AVIF and UTF-8 text, identified by content, enforces size and archive limits, strips active content from EPUBs, and refuses anything else with HTTP 422 and a reason.
