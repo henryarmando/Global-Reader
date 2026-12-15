@@ -1,0 +1,794 @@
+/* The look: calm and book-like. Warm off-white and ink, a true dark mode,
+   Literata for reading text, Atkinson Hyperlegible for interface text. */
+:root {
+  --paper: #fbf7ef;
+  --paper-raised: #f3ede1;
+  --ink: #221f1c;
+  --ink-soft: #5e554b;
+  --rule: #e2d9c8;
+  --accent: #7a4a2b;
+  --danger: #9b2c1f;
+
+  --font-reading: "Literata", Georgia, "Times New Roman", serif;
+  --font-interface: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #141210;
+    --paper-raised: #1f1c19;
+    --ink: #ece4d6;
+    --ink-soft: #a89e8f;
+    --rule: #34302b;
+    --accent: #d9a47a;
+    --danger: #f08a7a;
+    color-scheme: dark;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-interface);
+  font-size: 1rem;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.app {
+  max-width: 56rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+.app-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  margin: 0.5rem 0 1.5rem;
+}
+
+.app-header h1 {
+  font-family: var(--font-reading);
+  font-weight: 600;
+  font-size: 1.5rem;
+  margin: 0;
+}
+
+.app-header nav {
+  display: flex;
+  gap: 1.25rem;
+}
+
+.app-header nav a {
+  text-decoration: none;
+  font-weight: 700;
+}
+
+.app-header nav a[aria-current="page"] {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+input,
+select,
+button {
+  font: inherit;
+  color: inherit;
+}
+
+input,
+select {
+  background: var(--paper-raised);
+  border: 1px solid var(--rule);
+  border-radius: 0.5rem;
+  padding: 0.65rem 0.8rem;
+  min-width: 0;
+}
+
+input:focus-visible,
+select:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+button {
+  background: var(--ink);
+  color: var(--paper);
+  border: 0;
+  border-radius: 0.5rem;
+  padding: 0.65rem 1.1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.unlock {
+  display: grid;
+  gap: 1rem;
+  max-width: 24rem;
+}
+
+.lede {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+.field {
+  display: grid;
+  gap: 0.35rem;
+  font-weight: 700;
+}
+
+.error {
+  color: var(--danger);
+  margin: 0;
+}
+
+.status {
+  color: var(--ink-soft);
+}
+
+.search {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.search input {
+  flex: 1;
+  min-width: 0;
+}
+
+.search {
+  flex-wrap: wrap;
+  margin-bottom: 0.75rem;
+}
+
+.setting input {
+  accent-color: var(--accent);
+}
+
+.setting {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+.source-states {
+  list-style: none;
+  margin: 0 0 1rem;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+}
+
+.source-state-still-searching {
+  font-style: italic;
+}
+
+.source-state-unavailable {
+  color: var(--danger);
+}
+
+.title-cards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  gap: 1.5rem 1rem;
+}
+
+.title-card {
+  display: grid;
+  gap: 0.5rem;
+  align-content: start;
+}
+
+.cover {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: 0.35rem;
+  background: var(--paper-raised);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.15);
+}
+
+.title-name {
+  font-family: var(--font-reading);
+  font-weight: 600;
+  font-size: 1.05rem;
+  line-height: 1.3;
+  margin: 0;
+}
+
+.meta {
+  margin: 0.15rem 0 0;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+.media-type {
+  font-weight: 700;
+}
+
+a {
+  color: var(--accent);
+}
+
+.title-name a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.title-name a:hover {
+  text-decoration: underline;
+}
+
+select {
+  font: inherit;
+  color: inherit;
+  background: var(--paper-raised);
+  border: 1px solid var(--rule);
+  border-radius: 0.5rem;
+  padding: 0.4rem 0.6rem;
+}
+
+button.quiet {
+  background: transparent;
+  color: var(--accent);
+  border: 1px solid var(--rule);
+  padding: 0.25rem 0.6rem;
+  font-weight: 400;
+  font-size: 0.9rem;
+}
+
+.back {
+  text-decoration: none;
+}
+
+/* ---- Title page ---- */
+
+.title-header {
+  display: grid;
+  grid-template-columns: minmax(8rem, 12rem) 1fr;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+@media (max-width: 32rem) {
+  .title-header {
+    grid-template-columns: 1fr;
+  }
+  .title-header .cover {
+    max-width: 12rem;
+  }
+}
+
+.title-page-name {
+  font-size: 1.6rem;
+}
+
+.description {
+  font-family: var(--font-reading);
+  margin: 0.75rem 0;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.25rem 1rem;
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.facts dt {
+  color: var(--ink-soft);
+}
+
+.facts dd {
+  margin: 0;
+}
+
+.chapters {
+  margin-top: 2rem;
+}
+
+.chapters h3 {
+  font-family: var(--font-reading);
+  font-weight: 600;
+}
+
+.chapter-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.languages {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.languages legend {
+  float: left;
+  margin-right: 0.5rem;
+  color: var(--ink-soft);
+}
+
+.languages label {
+  display: inline-flex;
+  gap: 0.3rem;
+  align-items: center;
+}
+
+.chapter-list,
+.alternatives {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.volume h4 {
+  margin: 1.25rem 0 0.25rem;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-soft);
+}
+
+.chapter-row {
+  border-bottom: 1px solid var(--rule);
+  padding: 0.6rem 0;
+}
+
+.chapter-main {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  align-items: baseline;
+}
+
+.chapter-name {
+  font-weight: 700;
+}
+
+.credit {
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+.group-change {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--accent);
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  padding: 0 0.5rem;
+}
+
+.gap .chapter-name {
+  color: var(--ink-soft);
+  font-style: italic;
+}
+
+.alternatives {
+  margin: 0.5rem 0 0 1rem;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.alternatives li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: baseline;
+}
+
+/* Reading Position and read Chapters */
+.continue .button,
+.next-chapter {
+  display: inline-block;
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: 0.5rem;
+  padding: 0.65rem 1.1rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+a.chapter-name {
+  color: inherit;
+}
+
+.chapter-row.read .chapter-name {
+  color: var(--ink-soft);
+}
+
+.read-mark {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  padding: 0 0.5rem;
+}
+
+/* The image reader */
+.reader-header h2 {
+  margin: 0 0 0.25rem;
+}
+
+.reader-settings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin: 0.75rem 0;
+}
+
+.zoom-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* The pages, zoomed by --zoom; a zoomed page is panned by scrolling. */
+.page-viewport {
+  --page-height: 80vh;
+  margin: 1rem 0;
+  overflow: auto;
+  touch-action: pan-x pan-y;
+}
+
+.page-viewport:not(.layout-scroll) {
+  max-height: calc(var(--page-height) + 1rem);
+}
+
+.page-stage {
+  display: flex;
+  justify-content: center;
+  margin: 0 auto;
+}
+
+.page-stage img {
+  display: block;
+  background: var(--paper-raised);
+  aspect-ratio: auto 2 / 3;
+}
+
+.layout-scroll .page-stage {
+  flex-direction: column;
+  align-items: center;
+}
+
+.fit-width .page-stage {
+  width: calc(100% * var(--zoom, 1));
+}
+
+.fit-width img {
+  width: 100%;
+  height: auto;
+}
+
+.fit-width.layout-spread img {
+  width: 50%;
+}
+
+.fit-height .page-stage {
+  width: max-content;
+  min-width: 100%;
+}
+
+.fit-height img {
+  height: calc(var(--page-height) * var(--zoom, 1));
+  width: auto;
+}
+
+.reader-position {
+  text-align: center;
+}
+
+.reader-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.reader-controls button:disabled {
+  opacity: 0.4;
+}
+
+.chapter-end {
+  text-align: center;
+}
+
+/* ---- PDF reader ---- */
+
+.pdf-text {
+  margin-top: 1.5rem;
+}
+
+.pdf-text p {
+  font-family: var(--font-reading);
+  margin: 0.25rem 0;
+}
+
+/* ---- Text reader ---- */
+
+.text-reader-tools {
+  display: flex;
+  justify-content: flex-end;
+  margin: 0.5rem 0;
+}
+
+.text-settings {
+  display: grid;
+  gap: 0.75rem 1.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  padding: 0.75rem 1rem;
+  margin-bottom: 0.75rem;
+  border: 1px solid var(--rule);
+  border-radius: 0.5rem;
+  background: var(--paper-raised);
+}
+
+.text-settings fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+}
+
+.text-settings legend,
+.text-settings .setting > span {
+  font-weight: 700;
+  margin-right: 0.5rem;
+}
+
+.text-settings .setting {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.text-settings .setting input[type="range"] {
+  flex: 1;
+  min-width: 6rem;
+}
+
+.text-view {
+  border: 1px solid var(--rule);
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+
+.text-view iframe {
+  display: block;
+  width: 100%;
+  height: max(18rem, calc(100dvh - 16rem));
+  border: 0;
+}
+
+/* ---- Library ---- */
+
+.library-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 1rem 0 0;
+}
+
+.library-page h3 {
+  font-family: var(--font-reading);
+  font-weight: 600;
+  margin: 1.5rem 0 0.75rem;
+}
+
+.library-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  border: 0;
+  padding: 0;
+  margin: 1.5rem 0 1rem;
+}
+
+.library-filter legend {
+  font-weight: 700;
+  padding: 0;
+  margin-bottom: 0.35rem;
+}
+
+.library-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 1rem;
+}
+
+.library-item {
+  display: grid;
+  grid-template-columns: 4.5rem 1fr;
+  gap: 1rem;
+  align-items: start;
+}
+
+.library-item .library-actions {
+  margin-top: 0.5rem;
+}
+
+.library-item .button {
+  display: inline-block;
+  margin-top: 0.4rem;
+}
+
+/* ---- Swift Reading: a zoomed panel over the blurred reader ---- */
+
+.behind-swift,
+.text-view.behind-swift + .reader-controls {
+  filter: blur(6px);
+}
+
+.swift-reading {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: color-mix(in srgb, var(--paper) 45%, transparent);
+}
+
+.swift-panel {
+  width: min(44rem, 100%);
+  box-sizing: border-box;
+  padding: 1.5rem;
+  background: var(--paper-raised);
+  border: 1px solid var(--rule);
+  border-radius: 0.75rem;
+  box-shadow: 0 1.5rem 3rem rgb(0 0 0 / 0.18);
+  outline: none;
+}
+
+.swift-chapter,
+.swift-note {
+  margin: 0;
+  min-height: 1.4em;
+  color: var(--ink-soft);
+  text-align: center;
+}
+
+.swift-shown {
+  display: grid;
+  align-items: center;
+  min-height: 9rem;
+  margin: 1rem 0;
+  font-family: var(--font-reading);
+  color: var(--ink);
+}
+
+.swift-shown.word {
+  font-size: clamp(2.25rem, 8vw, 3.5rem);
+}
+
+.swift-shown.sentence {
+  font-size: clamp(1.25rem, 4vw, 1.9rem);
+  line-height: 1.35;
+  text-align: center;
+}
+
+/* The focus letter sits in the middle column, so it is at the same spot for every word. */
+.swift-word {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  white-space: pre;
+}
+
+.swift-word .before {
+  text-align: right;
+}
+
+.swift-word mark {
+  background: none;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.swift-controls,
+.swift-settings {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-top: 1rem;
+}
+
+.swift-settings fieldset {
+  display: flex;
+  gap: 0.75rem;
+  border: none;
+  margin: 0;
+  padding: 0;
+}
+
+.swift-pace {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Downloads */
+
+.title-downloads {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: center;
+  margin: 0.75rem 0;
+}
+
+.download-state {
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+}
+
+.download-state progress {
+  width: 5rem;
+  vertical-align: middle;
+  accent-color: var(--accent);
+}
+
+.chapter-list .volume {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: baseline;
+}
+
+.library-filter label {
+  display: inline-flex;
+  gap: 0.35rem;
+  align-items: center;
+}
+
+.auto-download {
+  margin: 0.5rem 0 1.5rem;
+}

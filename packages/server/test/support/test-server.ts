@@ -1,0 +1,79 @@
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { createServer, createStandInConnector, type Connector, type FileLimits } from "../../src/index";
+
+export interface TestServerOptions {
+  passphrase?: string;
+  /** Defaults to one stand-in Connector with its built-in Listings. */
+  connectors?: Connector[];
+  /** Limits for the file safety gate; defaults to the server's. */
+  fileLimits?: Partial<FileLimits>;
+  /** How long before a Source counts as "still searching"; defaults to the server's own. */
+  stillSearchingAfterMs?: number;
+}
+
+export interface FetchOptions {
+  method?: string;
+  token?: string;
+  json?: unknown;
+}
+
+export interface TestServer {
+  url: string;
+  fetch(path: string, options?: FetchOptions): Promise<Response>;
+  /** Logs in with the server's passphrase and returns the device token. */
+  logIn(): Promise<string>;
+  /** Stops the server and starts a new one on the same data directory. */
+  restart(): Promise<TestServer>;
+  close(): Promise<void>;
+}
+
+export async function startTestServer(options: TestServerOptions = {}): Promise<TestServer> {
+  const dataDir = mkdtempSync(join(tmpdir(), "global-reader-test-"));
+  return start(dataDir, options, true);
+}
+
+async function start(
+  dataDir: string,
+  options: TestServerOptions,
+  ownsDataDir: boolean,
+): Promise<TestServer> {
+  const passphrase = options.passphrase ?? "test passphrase";
+  const app = await createServer({
+    passphrase,
+    dataDir,
+    connectors: options.connectors ?? [createStandInConnector()],
+    fileLimits: options.fileLimits,
+    search: { stillSearchingAfterMs: options.stillSearchingAfterMs },
+  });
+  const url = await app.listen({ host: "127.0.0.1", port: 0 });
+
+  const server: TestServer = {
+    url,
+    fetch(path, { method = "GET", token, json } = {}) {
+      const headers: Record<string, string> = {};
+      if (token) headers.authorization = `Bearer ${token}`;
+      if (json !== undefined) headers["content-type"] = "application/json";
+      return fetch(url + path, {
+        method,
+        headers,
+        body: json === undefined ? undefined : JSON.stringify(json),
+      });
+    },
+    async logIn() {
+      const res = await server.fetch("/api/session", { method: "POST", json: { passphrase } });
+      if (res.status !== 201) throw new Error(`log in failed: ${res.status}`);
+      return ((await res.json()) as { token: string }).token;
+    },
+    async restart() {
+      await app.close();
+      return start(dataDir, options, ownsDataDir);
+    },
+    async close() {
+      await app.close();
+      if (ownsDataDir) rmSync(dataDir, { recursive: true, force: true });
+    },
+  };
+  return server;
+}

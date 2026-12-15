@@ -1,0 +1,72 @@
+import { expect, test, type Page } from "@playwright/test";
+import { E2E_PASSPHRASE } from "./support/passphrase";
+
+async function openMagusManga(page: Page) {
+  await page.goto("/");
+  await page.getByLabel("Passphrase").fill(E2E_PASSPHRASE);
+  await page.getByRole("button", { name: "Unlock" }).click();
+  await page.getByRole("searchbox", { name: "Search" }).fill("magus");
+  await page.getByRole("button", { name: "Search" }).click();
+  await page
+    .getByRole("list", { name: "Titles found" })
+    .getByRole("listitem")
+    .filter({ hasText: "Manga" })
+    .getByRole("link", { name: "The Ancient Magus' Bride" })
+    .click();
+  await expect(page.getByRole("heading", { level: 2, name: "The Ancient Magus' Bride" })).toBeVisible();
+}
+
+const chapterRows = (page: Page) => page.getByRole("list", { name: "Chapter List" }).getByRole("listitem");
+
+test("opening a search result shows the Title page and its Chapter List", async ({ page }) => {
+  await openMagusManga(page);
+
+  await expect(page.getByRole("img", { name: "Cover of The Ancient Magus' Bride" })).toBeVisible();
+  await expect(page.getByText("A girl with nothing left is bought by a mage")).toBeVisible();
+  const facts = page.getByRole("region", { name: "About this Title" });
+  await expect(facts).toContainText("Kore Yamazaki");
+  await expect(facts).toContainText("Fantasy, Romance");
+  await expect(facts).toContainText("Ongoing");
+  await expect(facts).toContainText("Safe");
+  await expect(facts).toContainText("Stand-in Library");
+
+  await expect(page.getByRole("heading", { name: "Volume 1" })).toBeVisible();
+  await expect(chapterRows(page)).toHaveCount(2);
+  await expect(chapterRows(page).first()).toContainText("Chapter 1");
+  await expect(chapterRows(page).first()).toContainText("Hearth Scans");
+  await expect(chapterRows(page).first()).toContainText("Stand-in Library");
+
+  await page.getByRole("combobox", { name: "Sort" }).selectOption("newest");
+  await expect(chapterRows(page).first()).toContainText("Chapter 2");
+
+  // Reloading keeps the Title page.
+  await page.reload();
+  await expect(page.getByRole("heading", { level: 2, name: "The Ancient Magus' Bride" })).toBeVisible();
+});
+
+test("filters by language and picks another Release, which makes its group preferred", async ({ page }) => {
+  await openMagusManga(page);
+  const spanish = page.getByRole("checkbox", { name: "es" });
+
+  await spanish.check();
+  const first = chapterRows(page).first();
+  await expect(first).toContainText("Lumbre");
+  // Chapter 2 is only in Hearth Scans, so the chosen group changes there.
+  await expect(chapterRows(page).nth(1).getByText("New group")).toBeVisible();
+
+  await first.getByRole("button", { name: "Other Releases" }).click();
+  const others = first.getByRole("list", { name: "Other Releases of Chapter 1" });
+  await expect(others).toContainText("Hearth Scans");
+  await expect(others).toContainText("en");
+  await others.getByRole("button", { name: /Choose Hearth Scans/ }).click();
+
+  await expect(first).toContainText("Hearth Scans");
+  await expect(first.getByText("Lumbre")).toHaveCount(0);
+  await expect(page.getByText("New group")).toHaveCount(0);
+
+  // My languages are synced: a reload keeps Spanish selected. Restore afterwards.
+  await page.reload();
+  await expect(page.getByRole("checkbox", { name: "es" })).toBeChecked();
+  await page.getByRole("checkbox", { name: "es" }).uncheck();
+  await expect(page.getByRole("checkbox", { name: "es" })).not.toBeChecked();
+});
