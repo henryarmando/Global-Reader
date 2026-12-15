@@ -86,7 +86,7 @@ try {
 # 5. Desktop shortcuts
 Step 'Adding desktop shortcuts'
 $desktop = [Environment]::GetFolderPath('Desktop')
-$powershell = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
+$powershell = (Get-Process -Id $PID).Path  # whichever PowerShell setup.cmd found
 $shell = New-Object -ComObject WScript.Shell
 
 function New-Shortcut([string]$Name, [string]$Script, [string]$Description) {

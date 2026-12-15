@@ -3,6 +3,22 @@
 
 $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 
+# Some PCs have a PATH without the Windows system folders; programs started
+# from these scripts (npm, the build, the server) need them.
+function Add-SystemFoldersToPath {
+  $folders = @(
+    (Join-Path $env:SystemRoot 'System32'),
+    $env:SystemRoot,
+    (Join-Path $env:SystemRoot 'System32\Wbem'),
+    (Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0')
+  )
+  $current = $env:Path -split ';'
+  foreach ($folder in $folders) {
+    if ($current -notcontains $folder) { $env:Path = "$folder;$env:Path" }
+  }
+}
+Add-SystemFoldersToPath
+
 # Everything personal lives outside the repo, so a fresh download of the
 # repo keeps your Library, Reading Positions and passphrase.
 $ConfigDir = Join-Path $env:LOCALAPPDATA 'GlobalReader'
@@ -43,6 +59,7 @@ function Update-PathFromRegistry {
   $machine = [Environment]::GetEnvironmentVariable('Path', 'Machine')
   $user = [Environment]::GetEnvironmentVariable('Path', 'User')
   $env:Path = "$machine;$user"
+  Add-SystemFoldersToPath
 }
 
 function Show-Message([string]$Text, [string]$Title = 'Global Reader') {
