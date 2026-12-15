@@ -6,6 +6,8 @@ import { DeviceTokens } from "./auth";
 import type { Connector } from "./connectors/connector";
 import { ConnectorRegistry } from "./connectors/registry";
 import { openDatabase } from "./database";
+import { PreferenceStore, registerPreferenceRoutes } from "./preferences";
+import { registerTitleRoutes } from "./titles";
 
 export interface ServerOptions {
   /** The passphrase that issues device tokens. */
@@ -57,6 +59,10 @@ export async function createServer(options: ServerOptions): Promise<FastifyInsta
             return { listings };
           },
         );
+
+        const preferences = new PreferenceStore(db);
+        await registerPreferenceRoutes(protectedApi, preferences);
+        await registerTitleRoutes(protectedApi, { registry, db, preferences });
       });
 
       api.setNotFoundHandler((_req, reply) => reply.code(404).send({ error: "Not found" }));

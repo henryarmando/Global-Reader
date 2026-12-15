@@ -57,6 +57,21 @@ export interface Title {
   listings: Listing[];
 }
 
+/** What the Title page shows: a Title's details merged across its Listings. */
+export interface TitleDetails {
+  title: string;
+  mediaType: MediaType;
+  coverUrl?: string;
+  description?: string;
+  authors: string[];
+  alternateTitles: string[];
+  genres: Genre[];
+  status: PublicationStatus;
+  contentRating: ContentRating;
+  /** The Sources that list this Title, each with its Listing id. */
+  sources: { source: Source; listingId: Listing["id"] }[];
+}
+
 // ---- Chapters and releases ----
 
 /** A Chapter number; may be a decimal such as 45.5. Absent for one-shots and extras. */
@@ -112,6 +127,8 @@ export type ReleaseContent = ImageChapterContent | TextChapterContent;
 export interface Gap {
   kind: "gap";
   number: ChapterNumber;
+  /** The Volume the Gap falls in, when the Chapters on both sides agree on one. */
+  volume?: Volume["number"];
 }
 
 export interface ChapterListRow {
@@ -148,3 +165,4 @@ export interface ReadingPosition {
   location: { kind: "page"; index: number } | { kind: "text"; locator: string };
   updatedAt: string;
 }
+export { buildChapterList, type ChapterListOptions } from "./chapter-list";

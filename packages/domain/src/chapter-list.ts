@@ -1,0 +1,126 @@
+// The Chapter List rule: merge every Release of a Title into one ordered list
+// with one chosen Release per Chapter. See GLOSSARY.md (Chapter List, Gap).
+import type { Chapter, ChapterList, ChapterListRow, Gap, Release } from "./index";
+
+export interface ChapterListOptions {
+  /** Only Releases in these languages (BCP 47). Omitted means every language. */
+  languages?: string[];
+  /** The Title's preferred Scanlation Group: its Release is chosen whenever it has one. */
+  preferredGroupId?: string;
+  /** Only Chapters this Scanlation Group has released, showing its Release. Gaps are kept. */
+  scanlationGroupId?: string;
+  /** Oldest-first (story order) unless "newest". */
+  sort?: "oldest" | "newest";
+}
+
+/**
+ * Builds a Title's Chapter List from the Releases of all its Listings.
+ *
+ * - One row per Chapter number; Releases are never matched across different
+ *   numbers, so two Sources that number a Chapter differently give two rows.
+ * - The chosen Release is the preferred Scanlation Group's, else the newest.
+ * - A Chapter without a number sorts by release date after the numbered
+ *   Chapter it follows; extras with the same title share a row.
+ * - A missing whole-number Chapter between the lowest and highest known one is
+ *   a Gap; missing decimal Chapters are not.
+ * - `groupChanged` marks the row (in story order) where the chosen group changes.
+ */
+export function buildChapterList(releases: Release[], options: ChapterListOptions = {}): ChapterList {
+  const { languages, scanlationGroupId, sort = "oldest" } = options;
+  const preferredGroupId = scanlationGroupId ?? options.preferredGroupId;
+  const readable = releases.filter((r) => !languages || languages.includes(r.language));
+
+  const chapters = new Map<string, Release[]>();
+  for (const release of readable) {
+    const key = chapterKey(release);
+    chapters.set(key, [...(chapters.get(key) ?? []), release]);
+  }
+
+  const numbered: ChapterListRow[] = [];
+  const extras: ChapterListRow[] = [];
+  for (const candidates of chapters.values()) {
+    const row = toRow(candidates, preferredGroupId);
+    (row.chapter.number === undefined ? extras : numbered).push(row);
+  }
+  numbered.sort((a, b) => a.chapter.number! - b.chapter.number!);
+
+  const rows = placeExtras(numbered, extras);
+  rows.forEach((row, i) => {
+    if (i > 0) row.groupChanged = groupOf(row) !== groupOf(rows[i - 1]!);
+  });
+
+  const shown = scanlationGroupId ? rows.filter((r) => groupOf(r) === scanlationGroupId) : rows;
+  const list = withGaps(shown, gapsBetween(numbered));
+  return sort === "newest" ? list.reverse() : list;
+}
+
+function chapterKey(release: Release): string {
+  const { number, title } = release.chapter;
+  if (number !== undefined) return `n:${number}`;
+  return title ? `t:${title.trim().toLowerCase()}` : `r:${release.sourceId}/${release.id}`;
+}
+
+function toRow(candidates: Release[], preferredGroupId: string | undefined): ChapterListRow {
+  const sorted = [...candidates].sort((a, b) => time(b) - time(a));
+  const chosen = sorted.find((r) => preferredGroupId && r.scanlationGroup?.id === preferredGroupId) ?? sorted[0]!;
+  const chapter: Chapter = {
+    ...chosen.chapter,
+    volume: chosen.chapter.volume ?? sorted.find((r) => r.chapter.volume !== undefined)?.chapter.volume,
+  };
+  return {
+    kind: "chapter",
+    chapter,
+    chosen,
+    alternatives: sorted.filter((r) => r !== chosen),
+    groupChanged: false,
+  };
+}
+
+/** Puts each unnumbered Chapter after the last numbered Chapter released before it. */
+function placeExtras(numbered: ChapterListRow[], extras: ChapterListRow[]): ChapterListRow[] {
+  const firstSeen = (row: ChapterListRow) => Math.min(...[row.chosen, ...row.alternatives].map(time));
+  const placed = numbered.map((row) => ({ row, anchor: row.chapter.number!, extra: 0, at: firstSeen(row) }));
+  for (const row of extras) {
+    const at = firstSeen(row);
+    const before = placed.filter((p) => !p.extra && p.at <= at).map((p) => p.anchor);
+    placed.push({ row, anchor: before.length ? Math.max(...before) : -Infinity, extra: 1, at });
+  }
+  placed.sort((a, b) => a.anchor - b.anchor || a.extra - b.extra || a.at - b.at);
+  return placed.map((p) => p.row);
+}
+
+/** Every missing whole-number Chapter between the lowest and highest known one. */
+function gapsBetween(numbered: ChapterListRow[]): Gap[] {
+  const gaps: Gap[] = [];
+  for (let i = 1; i < numbered.length; i++) {
+    const before = numbered[i - 1]!.chapter;
+    const after = numbered[i]!.chapter;
+    // A Gap sits in a Volume only when the Chapters on both sides agree on it.
+    const volume = before.volume === after.volume ? before.volume : undefined;
+    for (let n = Math.floor(before.number!) + 1; n < after.number!; n++) {
+      gaps.push(volume === undefined ? { kind: "gap", number: n } : { kind: "gap", number: n, volume });
+    }
+  }
+  return gaps;
+}
+
+/** Inserts each Gap before the first row with a higher Chapter number. */
+function withGaps(rows: ChapterListRow[], gaps: Gap[]): ChapterList {
+  const list: ChapterList = [];
+  let next = 0;
+  for (const row of rows) {
+    const number = row.chapter.number;
+    while (number !== undefined && next < gaps.length && gaps[next]!.number < number) list.push(gaps[next++]!);
+    list.push(row);
+  }
+  list.push(...gaps.slice(next));
+  return list;
+}
+
+function groupOf(row: ChapterListRow): string | undefined {
+  return row.chosen.scanlationGroup?.id;
+}
+
+function time(release: Release): number {
+  return Date.parse(release.publishedAt);
+}
