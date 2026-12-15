@@ -122,3 +122,56 @@ test("downloads a whole Volume and a range of Chapters, shows progress and remov
   await expect(downloads).toHaveCount(3);
   await expect(downloads.filter({ hasText: "Chapter 3" })).toHaveCount(0);
 });
+
+/** Opens a Chapter of the Title page shown and waits for its Reading Position to be saved. */
+async function readChapter(page: Page, chapter: string) {
+  const saved = page.waitForResponse((r) => r.url().includes("/reading-position") && r.request().method() === "PUT");
+  await chapterRow(page, chapter).getByRole("link", { name: chapter }).click();
+  await saved;
+  await page.getByRole("link", { name: "← Night Ferry" }).click();
+}
+
+test("downloads every Chapter I haven't read", async ({ page }) => {
+  await start(page);
+  await openTitle(page, "Night Ferry");
+  // Each Chapter is one page, so opening it reads it to the end.
+  await readChapter(page, "Chapter 1");
+  await expect(chapterRow(page, "Chapter 1").getByText("Read", { exact: true })).toBeVisible();
+
+  await page.getByRole("button", { name: "Download unread" }).click();
+  for (const chapter of ["Chapter 2", "Chapter 3", "Chapter 4", "Chapter 5"]) {
+    await expect(chapterRow(page, chapter).getByText("Downloaded", { exact: true })).toBeVisible();
+  }
+  await expect(chapterRow(page, "Chapter 1").getByRole("button", { name: "Download Chapter 1" })).toBeVisible();
+});
+
+test("auto-downloads the next few Chapters of what I'm reading once I turn it on", async ({ page }) => {
+  await start(page);
+  await page.getByRole("link", { name: "Downloads" }).click();
+  const setting = page.getByLabel("Auto-download next Chapters");
+  await expect(setting).toHaveValue("0");
+  await expect(setting.locator("option:checked")).toHaveText("Off");
+
+  await openTitle(page, "Night Ferry");
+  await readChapter(page, "Chapter 2");
+  await expect(chapterRow(page, "Chapter 3").getByRole("button", { name: "Download Chapter 3" })).toBeVisible();
+
+  await page.getByRole("link", { name: "Downloads" }).click();
+  const saved = page.waitForResponse((r) => r.url().endsWith("/api/preferences") && r.request().method() === "PATCH");
+  await setting.selectOption({ label: "Next 2" });
+  await saved;
+  try {
+    await openTitle(page, "Night Ferry");
+    await readChapter(page, "Chapter 3");
+    for (const chapter of ["Chapter 4", "Chapter 5"]) {
+      await expect(chapterRow(page, chapter).getByText("Downloaded", { exact: true })).toBeVisible();
+    }
+    await expect(chapterRow(page, "Chapter 2").getByRole("button", { name: "Download Chapter 2" })).toBeVisible();
+  } finally {
+    // The server is shared with other tests: turn it back off.
+    await page.request.patch("/api/preferences", {
+      data: { autoDownloadNext: 0 },
+      headers: { authorization: `Bearer ${await page.evaluate(() => localStorage.getItem("global-reader.device-token"))}` },
+    });
+  }
+});

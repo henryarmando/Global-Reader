@@ -76,6 +76,9 @@ export async function downloadedTitleIds(): Promise<Set<Title["id"]>> {
 // ---- Downloading ----
 
 const queue: string[] = [];
+/** Downloads being removed: their progress must not be saved again. */
+const removing = new Set<string>();
+const wanted = (key: string) => records.has(key) && !removing.has(key);
 let running = false;
 
 /**
@@ -87,7 +90,7 @@ export async function downloadChapters(snapshot: TitleSnapshot, chosen: ChapterL
   for (const row of chosen) {
     const key = downloadKey(row.chosen);
     const existing = records.get(key);
-    if (existing && existing.state !== "failed") continue;
+    if ((existing && existing.state !== "failed") || removing.has(key)) continue;
     const at = snapshot.rows.findIndex((r) => downloadKey(r.chosen) === key);
     const record: DownloadRecord = {
       key,
@@ -127,7 +130,7 @@ async function work() {
 
 /** Saves progress unless the download was removed meanwhile. */
 async function update(record: DownloadRecord): Promise<boolean> {
-  if (!records.has(record.key)) return false;
+  if (!wanted(record.key)) return false;
   await putRecord(record);
   changed(record);
   return true;
@@ -148,7 +151,7 @@ async function fetchRelease(start: DownloadRecord) {
         throw new Error(reason ?? `The server answered ${res.status}.`);
       }
       const file = await res.blob();
-      if (!records.has(record.key)) return;
+      if (!wanted(record.key)) return;
       await putFile(record.key, index, file);
       record = { ...record, filesDone: index + 1 };
       if (!(await update(record))) return;
@@ -168,8 +171,13 @@ function fileUrls(content: ReleaseContent): string[] {
 export async function removeDownload(key: string): Promise<void> {
   const index = queue.indexOf(key);
   if (index >= 0) queue.splice(index, 1);
-  changed({ key, removed: true });
-  await deleteDownload(key);
+  removing.add(key);
+  try {
+    await deleteDownload(key);
+    changed({ key, removed: true });
+  } finally {
+    removing.delete(key);
+  }
 }
 
 /** With auto-download on, fetches the next few Chapters after the one I'm reading. */
