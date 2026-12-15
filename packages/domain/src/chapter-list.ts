@@ -23,8 +23,8 @@ export interface ChapterListOptions {
  * - The chosen Release is the preferred Scanlation Group's, else the newest.
  * - A Chapter without a number sorts by release date after the numbered
  *   Chapter it follows; extras with the same title share a row.
- * - A missing whole-number Chapter between the lowest and highest known one is
- *   a Gap; missing decimal Chapters are not.
+ * - A whole-number Chapter between the lowest and highest known one that no
+ *   Source has in any language is a Gap; missing decimal Chapters are not.
  * - `groupChanged` marks the row (in story order) where the chosen group changes.
  */
 export function buildChapterList(releases: Release[], options: ChapterListOptions = {}): ChapterList {
@@ -53,7 +53,7 @@ export function buildChapterList(releases: Release[], options: ChapterListOption
   });
 
   const shown = scanlationGroupId ? rows.filter((r) => groupOf(r) === scanlationGroupId) : rows;
-  const list = withGaps(shown, gapsBetween(numbered));
+  const list = withGaps(shown, gapsBetween(releases));
   return sort === "newest" ? list.reverse() : list;
 }
 
@@ -97,12 +97,23 @@ function placeExtras(numbered: ChapterListRow[], extras: ChapterListRow[]): Chap
   return placed.map((p) => p.row);
 }
 
-/** Every missing whole-number Chapter between the lowest and highest known one. */
-function gapsBetween(numbered: ChapterListRow[]): Gap[] {
+/**
+ * Every missing whole-number Chapter between the lowest and highest known one.
+ * Counts Releases in every language: a Chapter some Source has, even only in a
+ * language I don't read, is not a Gap.
+ */
+function gapsBetween(releases: Release[]): Gap[] {
+  const known = new Map<number, Chapter>();
+  for (const { chapter } of releases) {
+    if (chapter.number === undefined) continue;
+    const seen = known.get(chapter.number);
+    known.set(chapter.number, { number: chapter.number, volume: seen?.volume ?? chapter.volume });
+  }
+  const numbered = [...known.values()].sort((a, b) => a.number! - b.number!);
   const gaps: Gap[] = [];
   for (let i = 1; i < numbered.length; i++) {
-    const before = numbered[i - 1]!.chapter;
-    const after = numbered[i]!.chapter;
+    const before = numbered[i - 1]!;
+    const after = numbered[i]!;
     // A Gap sits in a Volume only when the Chapters on both sides agree on it.
     const volume = before.volume === after.volume ? before.volume : undefined;
     for (let n = Math.floor(before.number!) + 1; n < after.number!; n++) {

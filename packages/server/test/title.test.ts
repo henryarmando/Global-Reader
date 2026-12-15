@@ -278,6 +278,13 @@ describe("Chapter List", () => {
     expect(summary(await chapterList(""))).toEqual(["1 x", "1.5 x", "gap 2", "gap 3", "4 x", "4.5 x"]);
   });
 
+  it("shows no Gap for a Chapter that some Source has, only in another language", async () => {
+    server = await startTestServer({
+      connectors: [source("a", [manga("hl")], [rel(1, "x", 1), rel(2, "lumbre", 2, { language: "es" }), rel(3, "x", 3), rel(5, "x", 5)])],
+    });
+    expect(summary(await chapterList(""))).toEqual(["1 x", "3 x", "gap 4", "5 x"]);
+  });
+
   it("groups Chapters under their Volume when known", async () => {
     server = await startTestServer({
       connectors: [
