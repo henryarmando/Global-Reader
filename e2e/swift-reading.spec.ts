@@ -175,3 +175,49 @@ test("pauses, goes back a sentence and skips ahead, from buttons or keys", async
   await page.keyboard.press("Space");
   expect(await after(page, 200)).toBe("spoke.");
 });
+
+test("shows whole sentences at my pace, from 100 to 1,000 words per minute, remembered on my other devices", async ({ page, browser }) => {
+  await installClock(page);
+  await openChapter(page, "Chapter 1: Crossing");
+  await stopTime(page);
+  await page.getByRole("button", { name: "Swift Reading" }).click();
+  await panel(page).getByRole("button", { name: "Pause" }).click();
+
+  const pace = panel(page).getByRole("slider", { name: "Pace" });
+  await expect(pace).toHaveAttribute("min", "100");
+  await expect(pace).toHaveAttribute("max", "1000");
+  await pace.fill("600"); // 100 ms a word
+  await expect(panel(page).getByText("600 words per minute")).toBeVisible();
+  const saved = page.waitForResponse((r) => r.url().includes("/api/preferences") && r.request().method() === "PATCH");
+  await panel(page).getByRole("radio", { name: "Sentence" }).check();
+  await saved;
+
+  await expect(shown(page)).toHaveText("The ferry left at dawn.");
+  await panel(page).getByRole("button", { name: "Resume" }).click();
+  // Five words and the pause at its end: 600 ms.
+  expect(await after(page, 599)).toBe("The ferry left at dawn.");
+  expect(await after(page, 1)).toBe("Mara counted seven gulls on the rail!");
+  expect(await after(page, 800)).toBe("Nobody spoke.");
+
+  // The slider's ends: 1,000 and 100 words per minute.
+  await pace.press("End");
+  await expect(panel(page).getByText("1000 words per minute")).toBeVisible();
+  await pace.press("Home");
+  await expect(panel(page).getByText("100 words per minute")).toBeVisible();
+  await pace.fill("700");
+  await expect(panel(page).getByText("700 words per minute")).toBeVisible();
+
+  const otherDevice = await browser.newContext({ viewport: { width: 800, height: 900 } });
+  const other = await otherDevice.newPage();
+  await openChapter(other, "Chapter 1: Crossing");
+  await other.getByRole("button", { name: "Swift Reading" }).click();
+  await expect(panel(other).getByRole("radio", { name: "Sentence" })).toBeChecked();
+  await expect(panel(other).getByRole("slider", { name: "Pace" })).toHaveValue("700");
+  await otherDevice.close();
+
+  // Back to the defaults for the tests that follow.
+  await panel(page).getByRole("radio", { name: "Word" }).check();
+  const reset = page.waitForResponse((r) => r.url().includes("/api/preferences") && r.request().method() === "PATCH");
+  await pace.fill("300");
+  await reset;
+});
