@@ -100,7 +100,7 @@ test("highlights a focus letter slightly left of each word's centre, always at t
   await stopTime(page);
   await page.getByRole("button", { name: "Swift Reading" }).click();
 
-  const focus = shown(page).getByRole("mark");
+  const focus = shown(page).locator("mark");
   const centreOf = async () => {
     const box = (await focus.boundingBox())!;
     return box.x + box.width / 2;
@@ -280,15 +280,22 @@ test("goes on into the next Chapter, and stopping there opens it in the reader",
   await installClock(page);
   await openChapter(page, "Chapter 1: Crossing");
   const nextPage = page.getByRole("button", { name: "Next page" });
-  while (await nextPage.isEnabled()) await nextPage.click();
+  const toLastPage = async () => {
+    await expect(status(page)).toHaveText(/Page \d+ of \d+/);
+    while (await nextPage.isEnabled()) await nextPage.click();
+  };
+  await toLastPage();
   await stopTime(page);
 
   await page.getByRole("button", { name: "Swift Reading" }).click();
   await expect(panel(page).getByText("Chapter 1: Crossing")).toBeVisible();
   const skip = panel(page).getByRole("button", { name: "Skip ahead" });
-  for (let i = 0; i < 80 && !(await panel(page).getByText("Chapter 2: Fog").isVisible()); i++) {
-    if (await skip.isEnabled()) await skip.click();
-  }
+  // Skip to the last sentence, "The bell rang twice.", then let it play out.
+  for (let i = 0; i < 80 && (await after(page, 200)) !== "bell"; i++) await skip.click();
+  expect(await showing(page)).toBe("bell");
+  expect(await after(page, 200)).toBe("rang");
+  expect(await after(page, 200)).toBe("twice.");
+  await page.clock.runFor(400);
   await expect(panel(page).getByText("Chapter 2: Fog")).toBeVisible();
   await expect(shown(page)).toHaveText("Fog");
   expect(await after(page, 200)).toBe("lay");
@@ -306,7 +313,7 @@ test("goes on into the next Chapter, and stopping there opens it in the reader",
 
   // At the end of the last Chapter it says so and stops.
   await row("Chapter 2").getByRole("link", { name: /Chapter 2/ }).click();
-  while (await nextPage.isEnabled()) await nextPage.click();
+  await toLastPage();
   await page.getByRole("button", { name: "Swift Reading" }).click();
   for (let i = 0; i < 80 && (await skip.isEnabled()); i++) await skip.click();
   await expect(panel(page).getByText("There is no next Chapter to read on into.")).toBeVisible();
@@ -353,8 +360,10 @@ test("reads a PDF with selectable text from the page I'm on, and never a scanned
   await page.getByRole("button", { name: "Search" }).click();
   await page.getByRole("list", { name: "Results" }).getByRole("link", { name: "The Harbour Pilot's Notebook" }).click();
   await page.getByRole("list", { name: "Chapter List" }).getByRole("link", { name: "Chapter 1: Soundings" }).click();
-  await expect(page.getByText(/Page 1 of 3/)).toBeVisible();
-  await andSaved(page, () => page.getByRole("button", { name: "Next page" }).click());
+  // Wherever the PDF opens (other tests read it too), go to page 2.
+  await expect(page.getByText(/Page \d of 3/)).toBeVisible();
+  if (await page.getByText(/Page 1 of 3/).isVisible()) await andSaved(page, () => page.getByRole("button", { name: "Next page" }).click());
+  if (await page.getByText(/Page 3 of 3/).isVisible()) await andSaved(page, () => page.getByRole("button", { name: "Previous page" }).click());
   await expect(page.getByText(/Page 2 of 3/)).toBeVisible();
   await stopTime(page);
 
