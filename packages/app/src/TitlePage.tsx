@@ -160,7 +160,8 @@ function TitleHeader({ title }: { title: TitleDetails }) {
             <dt>Content Rating</dt>
             <dd>{title.contentRating}</dd>
             <dt>Sources</dt>
-            <dd>{title.sources.map(({ source }) => source.name).join(", ")}</dd>
+            {/* A Source with two Listings of the Title (two editions) is named once. */}
+            <dd>{[...new Set(title.sources.map(({ source }) => source.name))].join(", ")}</dd>
           </dl>
           <UnavailableSources sources={title.unavailableSources} what="details" />
         </section>
