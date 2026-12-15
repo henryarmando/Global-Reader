@@ -2,7 +2,7 @@
 import {
   MEDIA_TYPES,
   READING_STATUSES,
-  type LibraryEntry,
+  type LibraryItem,
   type MediaType,
   type ReadingPosition,
   type ReadingStatus,
@@ -19,8 +19,8 @@ export function LibraryPage({ onLocked }: { onLocked: () => void }) {
   const [filter, setFilter] = useState<LibraryFilter>({});
   /** Only Titles with Chapters downloaded to this device: downloads live here, not on the server. */
   const [downloadedOnly, setDownloadedOnly] = useState(false);
-  const [entries, setEntries] = useState<Load<LibraryEntry[]>>({ kind: "loading" });
-  const [reading, setReading] = useState<LibraryEntry[]>([]);
+  const [items, setItems] = useState<Load<LibraryItem[]>>({ kind: "loading" });
+  const [reading, setReading] = useState<LibraryItem[]>([]);
   const [version, setVersion] = useState(0);
   const reload = () => setVersion((v) => v + 1);
 
@@ -32,10 +32,10 @@ export function LibraryPage({ onLocked }: { onLocked: () => void }) {
     let live = true;
     Promise.all([getLibrary(filter), downloadedOnly ? downloadedTitleIds() : undefined]).then(
       ([value, downloaded]) =>
-        live && setEntries({ kind: "ready", value: downloaded ? value.filter((e) => downloaded.has(e.titleId)) : value }),
+        live && setItems({ kind: "ready", value: downloaded ? value.filter((e) => downloaded.has(e.titleId)) : value }),
       (e) => {
         fail(e);
-        if (live) setEntries({ kind: "failed", message: "The Library couldn't be loaded." });
+        if (live) setItems({ kind: "failed", message: "The Library couldn't be loaded." });
       },
     );
     getLibrary({ status: "Reading" }).then((value) => live && setReading(value), fail);
@@ -69,22 +69,22 @@ export function LibraryPage({ onLocked }: { onLocked: () => void }) {
         <section aria-labelledby="continue-heading">
           <h3 id="continue-heading">Continue reading</h3>
           <ul className="library-list" aria-label="Continue reading">
-            {reading.map((entry) => (
-              <li key={entry.titleId} className="library-entry">
-                <Cover entry={entry} />
+            {reading.map((item) => (
+              <li key={item.titleId} className="library-item">
+                <Cover item={item} />
                 <div>
                   <h4 className="title-name">
-                    <a href={titleHref(entry.titleId)} onClick={followLink}>
-                      {entry.title.title}
+                    <a href={titleHref(item.titleId)} onClick={followLink}>
+                      {item.title.title}
                     </a>
                   </h4>
-                  {entry.position ? (
+                  {item.position ? (
                     <a
                       className="button"
-                      href={readerHref(entry.titleId, { sourceId: entry.position.sourceId, id: entry.position.releaseId })}
+                      href={readerHref(item.titleId, { sourceId: item.position.sourceId, id: item.position.releaseId })}
                       onClick={followLink}
                     >
-                      Continue: {positionLabel(entry.position)}
+                      Continue: {positionLabel(item.position)}
                     </a>
                   ) : (
                     <p className="meta">Not started yet</p>
@@ -124,33 +124,33 @@ export function LibraryPage({ onLocked }: { onLocked: () => void }) {
         </label>
       </fieldset>
 
-      {entries.kind === "loading" && <p className="status">Loading…</p>}
-      {entries.kind === "failed" && (
+      {items.kind === "loading" && <p className="status">Loading…</p>}
+      {items.kind === "failed" && (
         <p role="alert" className="error">
-          {entries.message}
+          {items.message}
         </p>
       )}
-      {entries.kind === "ready" &&
-        (entries.value.length === 0 ? (
+      {items.kind === "ready" &&
+        (items.value.length === 0 ? (
           <p className="status">Nothing here yet. Add Titles from search or their Title page.</p>
         ) : (
           <ul className="library-list" aria-label="Library">
-            {entries.value.map((entry) => (
-              <li key={entry.titleId} className="library-entry">
-                <Cover entry={entry} />
+            {items.value.map((item) => (
+              <li key={item.titleId} className="library-item">
+                <Cover item={item} />
                 <div>
                   <h4 className="title-name">
-                    <a href={titleHref(entry.titleId)} onClick={followLink}>
-                      {entry.title.title}
+                    <a href={titleHref(item.titleId)} onClick={followLink}>
+                      {item.title.title}
                     </a>
                   </h4>
                   <p className="meta">
-                    <span className="media-type">{entry.title.mediaType}</span>
-                    {entry.title.authors.length > 0 && <span> · {entry.title.authors.join(", ")}</span>}
+                    <span className="media-type">{item.title.mediaType}</span>
+                    {item.title.authors.length > 0 && <span> · {item.title.authors.join(", ")}</span>}
                   </p>
                   <div className="library-actions">
-                    <StatusSelect status={entry.status} onChange={(s) => changeStatus(entry.titleId, s)} />
-                    <button type="button" className="quiet" onClick={() => remove(entry.titleId)}>
+                    <StatusSelect status={item.status} onChange={(s) => changeStatus(item.titleId, s)} />
+                    <button type="button" className="quiet" onClick={() => remove(item.titleId)}>
                       Remove from Library
                     </button>
                   </div>
@@ -163,9 +163,9 @@ export function LibraryPage({ onLocked }: { onLocked: () => void }) {
   );
 }
 
-function Cover({ entry }: { entry: LibraryEntry }) {
-  return entry.title.coverUrl ? (
-    <img className="cover" src={entry.title.coverUrl} alt={`Cover of ${entry.title.title}`} loading="lazy" />
+function Cover({ item }: { item: LibraryItem }) {
+  return item.title.coverUrl ? (
+    <img className="cover" src={item.title.coverUrl} alt={`Cover of ${item.title.title}`} loading="lazy" />
   ) : (
     <div className="cover cover-missing" aria-hidden="true" />
   );
@@ -197,7 +197,7 @@ export function LibraryToggle({
 }: {
   titleId: Title["id"];
   inLibrary: boolean | undefined;
-  onChange: (entry: LibraryEntry | null) => void;
+  onChange: (item: LibraryItem | null) => void;
   onFail: (e: unknown) => void;
 }) {
   const [busy, setBusy] = useState(false);

@@ -21,7 +21,7 @@ async function openTitle(page: Page, name: string) {
   await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Search" }).click();
   await page.getByRole("searchbox", { name: "Search" }).fill(name);
   await page.getByRole("button", { name: "Search" }).click();
-  await page.getByRole("list", { name: "Results" }).getByRole("link", { name, exact: true }).click();
+  await page.getByRole("list", { name: "Titles found" }).getByRole("link", { name, exact: true }).click();
   await expect(page.getByRole("heading", { level: 2, name })).toBeVisible();
 }
 

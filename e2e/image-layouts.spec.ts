@@ -18,7 +18,7 @@ async function readChapterOne(page: Page, title: string) {
   else await page.goto("/");
   await page.getByRole("searchbox", { name: "Search" }).fill(title);
   await page.getByRole("button", { name: "Search" }).click();
-  await page.getByRole("list", { name: "Results" }).getByRole("link", { name: title }).click();
+  await page.getByRole("list", { name: "Titles found" }).getByRole("link", { name: title }).click();
   await page
     .getByRole("list", { name: "Chapter List" })
     .getByRole("listitem")

@@ -38,17 +38,17 @@ const id = async (listingId: string) =>
   NAMES[listingId] ? (await findTitle(server!, await server!.logIn(), NAMES[listingId])).id : `never-given-out-${listingId}`;
 const entryPath = async (listingId: string) => `/api/library/${encodeURIComponent(await id(listingId))}`;
 
-interface Entry {
+interface Item {
   titleId: string;
   status: string;
   title: { title: string; mediaType: string };
   position: { releaseId: string; location: unknown } | null;
 }
 
-async function library(token: string, query = ""): Promise<Entry[]> {
+async function library(token: string, query = ""): Promise<Item[]> {
   const res = await server!.fetch(`/api/library${query}`, { token });
   expect(res.status).toBe(200);
-  return ((await res.json()) as { entries: Entry[] }).entries;
+  return ((await res.json()) as { items: Item[] }).items;
 }
 
 const add = async (token: string, listingId: string, status?: string) =>
@@ -113,8 +113,8 @@ describe("Library", () => {
       { titleId: await id("m"), position: { sourceId: "a", releaseId: "m2", chapter: { number: 2 }, location: { index: 1 } } },
     ]);
     const one = await server.fetch(await entryPath("m"), { token });
-    expect(await one.json()).toMatchObject({ entry: { status: "Reading", position: { releaseId: "m2" } } });
-    expect(await (await server.fetch(await entryPath("w"), { token })).json()).toEqual({ entry: null });
+    expect(await one.json()).toMatchObject({ item: { status: "Reading", position: { releaseId: "m2" } } });
+    expect(await (await server.fetch(await entryPath("w"), { token })).json()).toEqual({ item: null });
   });
 
   it("refuses unknown Titles, unknown statuses and filters, and devices without a token", async () => {

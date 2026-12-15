@@ -1,9 +1,9 @@
 // The Title page: a Title's details and its one Chapter List merged across all its Listings.
-import type { ChapterListRow, Gap, LibraryEntry, ReadingPosition, Release, Source, Title, TitleDetails } from "@global-reader/domain";
+import type { ChapterListRow, Gap, LibraryItem, ReadingPosition, Release, Source, Title, TitleDetails } from "@global-reader/domain";
 import { useCallback, useEffect, useState } from "react";
 import {
   getChapterList,
-  getLibraryEntry,
+  getLibraryItem,
   getPreferences,
   getReadingPosition,
   getTitle,
@@ -24,8 +24,8 @@ export function TitlePage({ titleId, onLocked }: { titleId: Title["id"]; onLocke
   const [title, setTitle] = useState<Load<TitleDetails>>({ kind: "loading" });
   const [languages, setLanguages] = useState<string[] | null>(null);
   const [position, setPosition] = useState<ReadingPosition | null>(null);
-  /** My Library entry for this Title: null when it isn't in my Library, undefined until known. */
-  const [entry, setEntry] = useState<LibraryEntry | null | undefined>(undefined);
+  /** My Library item for this Title: null when it isn't in my Library, undefined until known. */
+  const [item, setItem] = useState<LibraryItem | null | undefined>(undefined);
 
   const fail = useCallback(
     (e: unknown, message: string) => {
@@ -45,8 +45,8 @@ export function TitlePage({ titleId, onLocked }: { titleId: Title["id"]; onLocke
       (value) => live && setPosition(value),
       (e) => fail(e, ""),
     );
-    getLibraryEntry(titleId).then(
-      (value) => live && setEntry(value),
+    getLibraryItem(titleId).then(
+      (value) => live && setItem(value),
       (e) => fail(e, ""),
     );
     getPreferences().then(
@@ -86,16 +86,16 @@ export function TitlePage({ titleId, onLocked }: { titleId: Title["id"]; onLocke
       {title.kind === "ready" && <TitleHeader title={title.value} />}
       {title.kind === "ready" && (
         <div className="library-actions" role="group" aria-label="Library">
-          {entry && (
+          {item && (
             <StatusSelect
-              status={entry.status}
+              status={item.status}
               onChange={(status) => {
-                setEntry({ ...entry, status });
-                saveToLibrary(titleId, status).then(setEntry, (e) => fail(e, ""));
+                setItem({ ...item, status });
+                saveToLibrary(titleId, status).then(setItem, (e) => fail(e, ""));
               }}
             />
           )}
-          <LibraryToggle titleId={titleId} inLibrary={entry === undefined ? undefined : entry !== null} onChange={setEntry} onFail={(e) => fail(e, "")} />
+          <LibraryToggle titleId={titleId} inLibrary={item === undefined ? undefined : item !== null} onChange={setItem} onFail={(e) => fail(e, "")} />
         </div>
       )}
       {title.kind === "ready" && position && <ContinueReading titleId={titleId} position={position} />}

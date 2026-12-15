@@ -15,7 +15,7 @@ async function openAlmanac(page: Page) {
   }
   await page.getByRole("searchbox", { name: "Search" }).fill("lighthouse almanac");
   await page.getByRole("button", { name: "Search" }).click();
-  await page.getByRole("list", { name: "Results" }).getByRole("link", { name: "The Lighthouse Keeper's Almanac" }).click();
+  await page.getByRole("list", { name: "Titles found" }).getByRole("link", { name: "The Lighthouse Keeper's Almanac" }).click();
   await expect(page.getByRole("heading", { level: 2, name: "The Lighthouse Keeper's Almanac" })).toBeVisible();
 }
 

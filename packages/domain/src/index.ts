@@ -1,4 +1,7 @@
-// The Global Reader domain model. Every name here is defined in GLOSSARY.md.
+// The Global Reader domain model. Every term here is defined in GLOSSARY.md;
+// the shapes that belong to one term are named after it (ReadingLocation is
+// the location part of a Reading Position, ChapterListRow a row of the Chapter
+// List, LibraryTitle what a Library Item shows of its Title).
 
 // ---- Works and where they come from ----
 
@@ -345,8 +348,8 @@ export const READING_STATUSES = ["Reading", "Plan to Read", "Completed", "On Hol
 /** Your state for a Title in your Library. */
 export type ReadingStatus = (typeof READING_STATUSES)[number];
 
-/** A Title saved in the Library. */
-export interface LibraryEntry {
+/** A Library Item: a Title saved in the Library. */
+export interface LibraryItem {
   titleId: Title["id"];
   status: ReadingStatus;
   /** ISO 8601 date-time it was added. */

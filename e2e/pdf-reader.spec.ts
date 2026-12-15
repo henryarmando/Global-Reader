@@ -13,7 +13,7 @@ async function openNotebook(page: Page) {
   }
   await page.getByRole("searchbox", { name: "Search" }).fill("harbour pilot");
   await page.getByRole("button", { name: "Search" }).click();
-  await page.getByRole("list", { name: "Results" }).getByRole("link", { name: "The Harbour Pilot's Notebook" }).click();
+  await page.getByRole("list", { name: "Titles found" }).getByRole("link", { name: "The Harbour Pilot's Notebook" }).click();
   await expect(page.getByRole("heading", { level: 2, name: "The Harbour Pilot's Notebook" })).toBeVisible();
 }
 

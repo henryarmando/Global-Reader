@@ -7,7 +7,7 @@ async function openPaperLanterns(page: Page) {
   await page.getByRole("button", { name: "Unlock" }).click();
   await page.getByRole("searchbox", { name: "Search" }).fill("paper lanterns");
   await page.getByRole("button", { name: "Search" }).click();
-  await page.getByRole("list", { name: "Results" }).getByRole("link", { name: "Paper Lanterns" }).click();
+  await page.getByRole("list", { name: "Titles found" }).getByRole("link", { name: "Paper Lanterns" }).click();
   await expect(page.getByRole("heading", { level: 2, name: "Paper Lanterns" })).toBeVisible();
 }
 

@@ -2,7 +2,7 @@
 import {
   MEDIA_TYPES,
   READING_STATUSES,
-  type LibraryEntry,
+  type LibraryItem,
   type LibraryTitle,
   type MediaType,
   type ReadingStatus,
@@ -22,18 +22,18 @@ interface Row {
   title: string;
 }
 
-/** The Library's entries, keyed by Title id. */
+/** The Library's items, keyed by Title id. */
 export class Library {
   constructor(private readonly db: DatabaseSync) {}
 
-  all(): Omit<LibraryEntry, "position">[] {
+  all(): Omit<LibraryItem, "position">[] {
     const rows = this.db.prepare("SELECT * FROM library ORDER BY added_at DESC, title_id").all() as unknown as Row[];
-    return rows.map(toEntry);
+    return rows.map(toItem);
   }
 
-  get(titleId: string): Omit<LibraryEntry, "position"> | undefined {
+  get(titleId: string): Omit<LibraryItem, "position"> | undefined {
     const row = this.db.prepare("SELECT * FROM library WHERE title_id = ?").get(titleId) as Row | undefined;
-    return row && toEntry(row);
+    return row && toItem(row);
   }
 
   add(titleId: string, title: LibraryTitle, status: ReadingStatus): void {
@@ -50,14 +50,14 @@ export class Library {
     this.db.prepare("DELETE FROM library WHERE title_id = ?").run(titleId);
   }
 
-  /** One Title joined another: its entry moves over, unless the other is already in the Library. */
+  /** One Title joined another: its item moves over, unless the other is already in the Library. */
   join(from: string, into: string): void {
     if (this.get(into)) this.remove(from);
     else this.db.prepare("UPDATE library SET title_id = ? WHERE title_id = ?").run(into, from);
   }
 }
 
-function toEntry(row: Row): Omit<LibraryEntry, "position"> {
+function toItem(row: Row): Omit<LibraryItem, "position"> {
   return { titleId: row.title_id, status: row.status, addedAt: row.added_at, title: JSON.parse(row.title) as LibraryTitle };
 }
 
@@ -72,9 +72,9 @@ export async function registerLibraryRoutes(
   deps.titles.onJoin((from, into) => library.join(from, into));
   const positions = new ReadingPositions(deps.db);
   const sources = new TitleSources(deps.registry, deps.titles);
-  const withPosition = (entry: Omit<LibraryEntry, "position">): LibraryEntry => ({
-    ...entry,
-    position: positions.get(deps.titles.listingsOf(entry.titleId) ?? []) ?? null,
+  const withPosition = (item: Omit<LibraryItem, "position">): LibraryItem => ({
+    ...item,
+    position: positions.get(deps.titles.listingsOf(item.titleId) ?? []) ?? null,
   });
   /** The id a Title is known by now; an id that has joined another Title names that one. */
   const current = (titleId: string) => deps.titles.resolve(titleId) ?? titleId;
@@ -87,18 +87,18 @@ export async function registerLibraryRoutes(
       const statuses = req.query.status === undefined ? undefined : [req.query.status].flat();
       if (mediaTypes && !mediaTypes.every(isMediaType)) return reply.code(400).send({ error: "Unknown Media Type" });
       if (statuses && !statuses.every(isStatus)) return reply.code(400).send({ error: "Unknown Reading Status" });
-      const entries = library
+      const items = library
         .all()
         .filter((e) => !mediaTypes || mediaTypes.includes(e.title.mediaType))
         .filter((e) => !statuses || statuses.includes(e.status))
         .map(withPosition);
-      return { entries };
+      return { items };
     },
   );
 
   api.get<{ Params: { titleId: string } }>("/library/:titleId", async (req) => {
-    const entry = library.get(current(req.params.titleId));
-    return { entry: entry ? withPosition(entry) : null };
+    const item = library.get(current(req.params.titleId));
+    return { item: item ? withPosition(item) : null };
   });
 
   /** Adds a Title (Plan to Read unless a status is given), or changes its Reading Status. */
@@ -118,7 +118,7 @@ export async function registerLibraryRoutes(
           const { title, mediaType, authors, coverUrl } = details;
           library.add(titleId, { title, mediaType, authors, coverUrl }, status ?? "Plan to Read");
         }
-        return { entry: withPosition(library.get(titleId)!) };
+        return { item: withPosition(library.get(titleId)!) };
       }),
   );
 

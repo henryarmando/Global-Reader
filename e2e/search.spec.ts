@@ -13,7 +13,7 @@ async function search(page: Page, text: string) {
   await page.getByRole("button", { name: "Search" }).click();
 }
 
-const results = (page: Page) => page.getByRole("list", { name: "Results" }).getByRole("listitem");
+const results = (page: Page) => page.getByRole("list", { name: "Titles found" }).getByRole("listitem");
 
 test("each result shows its Sources, status and latest Chapter with the Source that has it, and the search reports each Source", async ({ page }) => {
   await logIn(page);

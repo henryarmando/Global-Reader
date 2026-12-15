@@ -8,7 +8,7 @@ async function openMagusManga(page: Page) {
   await page.getByRole("searchbox", { name: "Search" }).fill("magus");
   await page.getByRole("button", { name: "Search" }).click();
   await page
-    .getByRole("list", { name: "Results" })
+    .getByRole("list", { name: "Titles found" })
     .getByRole("listitem")
     .filter({ hasText: "Manga" })
     .getByRole("link", { name: "The Ancient Magus' Bride" })

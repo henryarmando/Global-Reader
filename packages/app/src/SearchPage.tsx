@@ -46,7 +46,7 @@ export function SearchPage({ onLocked }: { onLocked: () => void }) {
         if (e instanceof UnauthorizedError) onLocked();
       });
     getLibrary()
-      .then((entries) => setLibrary(new Set(entries.map((e) => e.titleId))))
+      .then((items) => setLibrary(new Set(items.map((e) => e.titleId))))
       .catch((e: unknown) => {
         if (e instanceof UnauthorizedError) onLocked();
       });
@@ -127,9 +127,9 @@ export function SearchPage({ onLocked }: { onLocked: () => void }) {
           {progress.titles.length === 0 ? (
             progress.done && <p className="status">Nothing found.</p>
           ) : (
-            <ul className="results" aria-label="Results">
+            <ul className="title-cards" aria-label="Titles found">
               {progress.titles.map((title) => (
-                <ResultCard
+                <TitleCard
                   key={title.id}
                   title={title}
                   sourceNames={sourceNames}
@@ -166,7 +166,7 @@ function SourceStates({ sources }: { sources: { source: Source; state: SourceSea
   );
 }
 
-function ResultCard({
+function TitleCard({
   title,
   sourceNames,
   inLibrary,
@@ -180,13 +180,13 @@ function ResultCard({
   onFail: (e: unknown) => void;
 }) {
   return (
-    <li className="result">
+    <li className="title-card">
       {title.coverUrl ? (
         <img className="cover" src={title.coverUrl} alt={`Cover of ${title.title}`} loading="lazy" />
       ) : (
         <div className="cover cover-missing" aria-hidden="true" />
       )}
-      <div className="result-text">
+      <div className="title-card-text">
         <h2 className="title-name">
           <a href={titleHref(title.id)} onClick={followLink}>
             {title.title}
@@ -208,7 +208,7 @@ function ResultCard({
         <LibraryToggle
           titleId={title.id}
           inLibrary={inLibrary}
-          onChange={(entry) => onLibraryChange(entry !== null)}
+          onChange={(item) => onLibraryChange(item !== null)}
           onFail={onFail}
         />
       </div>

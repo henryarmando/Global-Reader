@@ -194,7 +194,7 @@ button:disabled {
   color: var(--danger);
 }
 
-.results {
+.title-cards {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -203,7 +203,7 @@ button:disabled {
   gap: 1.5rem 1rem;
 }
 
-.result {
+.title-card {
   display: grid;
   gap: 0.5rem;
   align-content: start;
@@ -642,18 +642,18 @@ a.chapter-name {
   gap: 1rem;
 }
 
-.library-entry {
+.library-item {
   display: grid;
   grid-template-columns: 4.5rem 1fr;
   gap: 1rem;
   align-items: start;
 }
 
-.library-entry .library-actions {
+.library-item .library-actions {
   margin-top: 0.5rem;
 }
 
-.library-entry .button {
+.library-item .button {
   display: inline-block;
   margin-top: 0.4rem;
 }

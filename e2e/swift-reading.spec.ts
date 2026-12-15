@@ -33,7 +33,7 @@ async function openCrossing(page: Page) {
   }
   await page.getByRole("searchbox", { name: "Search" }).fill("crossing dusk");
   await page.getByRole("button", { name: "Search" }).click();
-  await page.getByRole("list", { name: "Results" }).getByRole("link", { name: "Crossing at Dusk" }).click();
+  await page.getByRole("list", { name: "Titles found" }).getByRole("link", { name: "Crossing at Dusk" }).click();
   await expect(page.getByRole("heading", { level: 2, name: "Crossing at Dusk" })).toBeVisible();
 }
 
@@ -88,7 +88,7 @@ test("is offered only on Text Chapters", async ({ page }) => {
   }
   await page.getByRole("searchbox", { name: "Search" }).fill("paper lanterns");
   await page.getByRole("button", { name: "Search" }).click();
-  await page.getByRole("list", { name: "Results" }).getByRole("link", { name: "Paper Lanterns" }).click();
+  await page.getByRole("list", { name: "Titles found" }).getByRole("link", { name: "Paper Lanterns" }).click();
   await page.getByRole("list", { name: "Chapter List" }).getByRole("link", { name: /Chapter 2/ }).click();
   await expect(page.getByRole("img", { name: /Page 1/ })).toBeVisible();
   await expect(page.getByRole("button", { name: "Swift Reading" })).toHaveCount(0);
@@ -358,7 +358,7 @@ test("reads a PDF with selectable text from the page I'm on, and never a scanned
   }
   await page.getByRole("searchbox", { name: "Search" }).fill("harbour pilot");
   await page.getByRole("button", { name: "Search" }).click();
-  await page.getByRole("list", { name: "Results" }).getByRole("link", { name: "The Harbour Pilot's Notebook" }).click();
+  await page.getByRole("list", { name: "Titles found" }).getByRole("link", { name: "The Harbour Pilot's Notebook" }).click();
   await page.getByRole("list", { name: "Chapter List" }).getByRole("link", { name: "Chapter 1: Soundings" }).click();
   // Wherever the PDF opens (other tests read it too), go to page 2.
   await expect(page.getByText(/Page \d of 3/)).toBeVisible();

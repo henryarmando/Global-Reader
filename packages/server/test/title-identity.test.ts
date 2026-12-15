@@ -72,8 +72,8 @@ describe("Title identity", () => {
     const position = { sourceId: "b", releaseId: "b2", location: { kind: "page", index: 0, pageCount: 3 }, updatedAt: "2024-06-01T00:00:00.000Z" };
     const put = await server.fetch(`/api/titles/${encodeURIComponent(together!)}/reading-position`, { method: "PUT", token, json: position });
     expect(put.status).toBe(200);
-    const entry = await (await server.fetch(`/api/library/${encodeURIComponent(alone!)}`, { token })).json();
-    expect(entry).toMatchObject({ entry: { status: "Reading", position: { sourceId: "b", releaseId: "b2" } } });
+    const item = await (await server.fetch(`/api/library/${encodeURIComponent(alone!)}`, { token })).json();
+    expect(item).toMatchObject({ item: { status: "Reading", position: { sourceId: "b", releaseId: "b2" } } });
 
     // A search where Source b is down again still finds the same Title, with b's Chapters.
     b.state.up = false;
@@ -102,11 +102,11 @@ describe("Title identity", () => {
     for (const id of [fromA!, fromB!]) {
       const title = await (await server.fetch(`/api/titles/${encodeURIComponent(id)}`, { token })).json();
       expect((title as { sources: { listingId: string }[] }).sources.map((s) => s.listingId).sort()).toEqual(["hl", "hl-b"]);
-      const entry = await (await server.fetch(`/api/library/${encodeURIComponent(id)}`, { token })).json();
-      expect(entry).toMatchObject({ entry: { titleId: joined[0], status: "On Hold" } });
+      const item = await (await server.fetch(`/api/library/${encodeURIComponent(id)}`, { token })).json();
+      expect(item).toMatchObject({ item: { titleId: joined[0], status: "On Hold" } });
     }
-    const library = (await (await server.fetch("/api/library", { token })).json()) as { entries: unknown[] };
-    expect(library.entries).toHaveLength(1);
+    const library = (await (await server.fetch("/api/library", { token })).json()) as { items: unknown[] };
+    expect(library.items).toHaveLength(1);
   });
 
   it("keeps Title ids across a restart and answers 404 for ids it never gave out", async () => {

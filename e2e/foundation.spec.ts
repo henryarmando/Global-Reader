@@ -22,7 +22,7 @@ test("logs in with the passphrase and searches the stand-in Source", async ({ pa
   await page.getByRole("searchbox", { name: "Search" }).fill("magus");
   await page.getByRole("button", { name: "Search" }).click();
 
-  const results = page.getByRole("list", { name: "Results" }).getByRole("listitem");
+  const results = page.getByRole("list", { name: "Titles found" }).getByRole("listitem");
   await expect(results).toHaveCount(2);
   const manga = results.filter({ hasText: "The Ancient Magus' Bride" }).filter({ hasText: "Manga" });
   await expect(manga).toContainText("Kore Yamazaki");

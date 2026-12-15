@@ -2,7 +2,7 @@
 import {
   DEFAULT_PREFERENCES,
   type ChapterList,
-  type LibraryEntry,
+  type LibraryItem,
   type MediaType,
   type Preferences,
   type ReadingLocation,
@@ -291,30 +291,30 @@ export interface LibraryFilter {
 }
 
 /** The Titles in my Library, newest first, optionally narrowed. */
-export async function getLibrary(filter: LibraryFilter = {}): Promise<LibraryEntry[]> {
+export async function getLibrary(filter: LibraryFilter = {}): Promise<LibraryItem[]> {
   const params = new URLSearchParams();
   if (filter.mediaType) params.set("mediaType", filter.mediaType);
   if (filter.status) params.set("status", filter.status);
-  return (await call<{ entries: LibraryEntry[] }>(`/api/library?${params}`)).entries;
+  return (await call<{ items: LibraryItem[] }>(`/api/library?${params}`)).items;
 }
 
 function libraryPath(titleId: Title["id"]): string {
   return `/api/library/${encodeURIComponent(titleId)}`;
 }
 
-/** The Title's Library entry, or null when it isn't in my Library. */
-export async function getLibraryEntry(titleId: Title["id"]): Promise<LibraryEntry | null> {
-  return (await call<{ entry: LibraryEntry | null }>(libraryPath(titleId))).entry;
+/** The Title's Library item, or null when it isn't in my Library. */
+export async function getLibraryItem(titleId: Title["id"]): Promise<LibraryItem | null> {
+  return (await call<{ item: LibraryItem | null }>(libraryPath(titleId))).item;
 }
 
 /** Adds a Title to my Library (Plan to Read unless a status is given), or sets its Reading Status. */
-export async function saveToLibrary(titleId: Title["id"], status?: ReadingStatus): Promise<LibraryEntry> {
-  const answer = await call<{ entry: LibraryEntry }>(libraryPath(titleId), {
+export async function saveToLibrary(titleId: Title["id"], status?: ReadingStatus): Promise<LibraryItem> {
+  const answer = await call<{ item: LibraryItem }>(libraryPath(titleId), {
     method: "PUT",
     headers: { "content-type": "application/json" },
     body: JSON.stringify(status ? { status } : {}),
   });
-  return answer.entry;
+  return answer.item;
 }
 
 export async function removeFromLibrary(titleId: Title["id"]): Promise<void> {
