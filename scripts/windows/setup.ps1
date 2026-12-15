@@ -106,3 +106,9 @@ New-Shortcut 'Stop Global Reader' 'stop.ps1' 'Stop the Global Reader server' "$p
 
 Step 'Done'
 Write-Host "Double-click 'Global Reader' on your desktop. Your data is in $ConfigDir"
+Write-Host ''
+if ((Test-Path (Join-Path $RepoRoot '.git')) -and (Get-GitPath)) {
+  Write-Host 'Automatic updates are on: each time the Global Reader shortcut starts the server, it pulls the latest version from GitHub.'
+} else {
+  Write-Host 'Automatic updates are off, because this folder is not a git clone. See "Automatic updates" in README.md to turn them on.'
+}

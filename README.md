@@ -65,6 +65,21 @@ On Windows, `scripts\windows\setup.cmd` does the install, build and passphrase f
 - To update, get the new code and run `setup.cmd` again. To change the passphrase, run `setup.cmd -ResetPassphrase`.
 - The shortcut leaves out the made-up stand-in Source (`GLOBAL_READER_STAND_IN=0`) and listens on 127.0.0.1 only.
 
+### Automatic updates
+
+When `E:\Global Reader` (or wherever you put it) is a **git clone** rather than an unzipped download, the **Global Reader** shortcut updates itself. Each time it starts the server, it pulls the latest `main` from GitHub. If anything changed, it runs `npm ci` and `npm run build` before starting. It checks only while the server is stopped, so stop and restart to pick up a new version. A failed pull (offline, say) or a failed build never blocks you: it logs why to `%LOCALAPPDATA%\GlobalReader\update.log` and starts the version you had. To switch off automatic updates, create an empty file named `no-auto-update` in that folder.
+
+To switch an unzipped copy to a git clone (your Library, Reading Positions and passphrase live in `%LOCALAPPDATA%\GlobalReader`, so nothing is lost):
+
+1. Double-click **Stop Global Reader**.
+2. Install Git once, for example `winget install --id Git.Git -e` in a terminal, or from https://git-scm.com.
+3. Delete everything inside `E:\Global Reader`. Then, in a new terminal:
+   ```bat
+   git clone https://github.com/henryarmando/Global-Reader.git "E:\Global Reader"
+   ```
+   The repo is private, so the first clone opens a browser window to sign in to GitHub. Git remembers it after that.
+4. Run `scripts\windows\setup.cmd` again.
+
 ## Test
 
 ```sh
