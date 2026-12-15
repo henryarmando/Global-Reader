@@ -190,7 +190,7 @@ export async function registerTitleRoutes(
       const refs = refsOf(req.params.titleId);
       const { sources: credited, releases, unavailable } = await sources.releases(refs);
       const languages = query.language === undefined ? deps.preferences.get().languages : [query.language].flat();
-      const entries = buildChapterList(releases, {
+      const chapters = buildChapterList(releases, {
         languages,
         preferredGroupId: preferredGroups.get(refs),
         scanlationGroupId: query.scanlationGroup || undefined,
@@ -199,7 +199,7 @@ export async function registerTitleRoutes(
       });
       const groups = new Map(releases.flatMap((r) => (r.scanlationGroup ? [[r.scanlationGroup.id, r.scanlationGroup]] : [])));
       return {
-        entries,
+        chapters,
         sources: credited,
         /** Sources of the Title that didn't answer just now; their Releases are missing. */
         unavailableSources: unavailable,

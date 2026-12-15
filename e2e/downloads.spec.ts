@@ -190,13 +190,13 @@ test("filters my Library to the Titles I have downloaded", async ({ page }) => {
   await expect(chapterRow(page, "Chapter 2").getByText("Downloaded", { exact: true })).toBeVisible();
 
   await page.getByRole("link", { name: "Library", exact: true }).click();
-  const entries = page.getByRole("list", { name: "Library" }).getByRole("listitem");
-  await expect(entries.filter({ hasText: "The Cartographer's Letters" })).toHaveCount(1);
+  const items = page.getByRole("list", { name: "Library" }).getByRole("listitem");
+  await expect(items.filter({ hasText: "The Cartographer's Letters" })).toHaveCount(1);
   await page.getByRole("checkbox", { name: "Downloaded" }).check();
-  await expect(entries.filter({ hasText: "Harbor Lights" })).toHaveCount(1);
-  await expect(entries.filter({ hasText: "The Cartographer's Letters" })).toHaveCount(0);
+  await expect(items.filter({ hasText: "Harbor Lights" })).toHaveCount(1);
+  await expect(items.filter({ hasText: "The Cartographer's Letters" })).toHaveCount(0);
   await page.getByRole("checkbox", { name: "Downloaded" }).uncheck();
-  await expect(entries.filter({ hasText: "The Cartographer's Letters" })).toHaveCount(1);
+  await expect(items.filter({ hasText: "The Cartographer's Letters" })).toHaveCount(1);
 });
 
 test("opens downloads from the Downloads page with no connection and syncs my place once back online", async ({

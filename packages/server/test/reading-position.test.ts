@@ -120,8 +120,8 @@ describe("Reading Position", () => {
     const token = await server.logIn();
     const chosenGroups = async () => {
       const res = await server!.fetch(`${await titlePath()}/chapters`, { token });
-      const { entries } = (await res.json()) as { entries: { chosen: { scanlationGroup: { id: string } } }[] };
-      return entries.map((e) => e.chosen.scanlationGroup.id);
+      const { chapters } = (await res.json()) as { chapters: { chosen: { scanlationGroup: { id: string } } }[] };
+      return chapters.map((e) => e.chosen.scanlationGroup.id);
     };
     expect(await chosenGroups()).toEqual(["new", "new"]);
 
@@ -157,8 +157,8 @@ describe("Reading Position", () => {
     const pc = await server.logIn();
     const readChapters = async () => {
       const res = await server!.fetch(`${await titlePath()}/chapters?sort=newest`, { token: pc });
-      const { entries } = (await res.json()) as { entries: { chapter: { number: number }; read: boolean }[] };
-      return entries.filter((e) => e.read).map((e) => e.chapter.number);
+      const { chapters } = (await res.json()) as { chapters: { chapter: { number: number }; read: boolean }[] };
+      return chapters.filter((e) => e.read).map((e) => e.chapter.number);
     };
     expect(await readChapters()).toEqual([]);
 

@@ -59,7 +59,7 @@ async function load(titleId: Title["id"], release: ReleaseRef): Promise<Loaded |
     download ? download.content : getReleaseContent(release.sourceId, release.id),
     kept
       ? orKept(getChapterList(titleId, { sort: "oldest" }), {
-          entries: kept.next ? [kept.row, kept.next] : [kept.row],
+          chapters: kept.next ? [kept.row, kept.next] : [kept.row],
           sources: kept.sources,
           unavailableSources: [],
           languages: [],
@@ -72,7 +72,7 @@ async function load(titleId: Title["id"], release: ReleaseRef): Promise<Loaded |
     throw e;
   });
   if (content.kind === "image" && content.pages.length === 0) return "This Chapter has no pages.";
-  const rows = list.entries.filter((e): e is ChapterListRow => e.kind === "chapter");
+  const rows = list.chapters.filter((e): e is ChapterListRow => e.kind === "chapter");
   const at = rowOf(rows, release);
   const row = at >= 0 ? rows[at] : undefined;
   return {

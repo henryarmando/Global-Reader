@@ -79,7 +79,7 @@ describe("Title identity", () => {
     b.state.up = false;
     expect(await lanternIds(token)).toEqual([alone]);
     const list = await (await server.fetch(`/api/titles/${encodeURIComponent(alone!)}/chapters`, { token })).json();
-    expect((list as { entries: { chosen: { id: string } }[] }).entries.map((e) => e.chosen.id)).toEqual(["a1", "b2"]);
+    expect((list as { chapters: { chosen: { id: string } }[] }).chapters.map((e) => e.chosen.id)).toEqual(["a1", "b2"]);
   });
 
   it("joins two Titles first found apart, keeping the older id working", async () => {

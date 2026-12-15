@@ -265,14 +265,14 @@ function ChapterListSection({
         </p>
       )}
       {answer && <UnavailableSources sources={answer.unavailableSources} what="Chapters" />}
-      {answer && answer.entries.length === 0 && <p className="status">No Chapters in these languages.</p>}
-      {answer && answer.entries.length > 0 && <TitleDownloads snapshot={snapshot} />}
-      {answer && answer.entries.length > 0 && (
+      {answer && answer.chapters.length === 0 && <p className="status">No Chapters in these languages.</p>}
+      {answer && answer.chapters.length > 0 && <TitleDownloads snapshot={snapshot} />}
+      {answer && answer.chapters.length > 0 && (
         <ul className="chapter-list" aria-label="Chapter List">
-          {answer.entries.map((entry, i) => {
-            const volume = volumeOf(entry);
-            const previous = i > 0 ? volumeOf(answer.entries[i - 1]!) : undefined;
-            const key = entry.kind === "gap" ? `gap-${entry.number}` : `row-${entry.chosen.sourceId}-${entry.chosen.id}`;
+          {answer.chapters.map((chapter, i) => {
+            const volume = volumeOf(chapter);
+            const previous = i > 0 ? volumeOf(answer.chapters[i - 1]!) : undefined;
+            const key = chapter.kind === "gap" ? `gap-${chapter.number}` : `row-${chapter.chosen.sourceId}-${chapter.chosen.id}`;
             return [
               volume !== undefined && volume !== previous && (
                 <li key={`volume-${volume}-${i}`} role="presentation" className="volume">
@@ -280,13 +280,13 @@ function ChapterListSection({
                   <VolumeDownload volume={volume} snapshot={snapshot} />
                 </li>
               ),
-              entry.kind === "gap" ? (
-                <GapRow key={key} gap={entry} />
+              chapter.kind === "gap" ? (
+                <GapRow key={key} gap={chapter} />
               ) : (
                 <ChapterRow
                   key={key}
                   titleId={titleId}
-                  row={entry}
+                  row={chapter}
                   sources={sources}
                   onChoose={choose}
                   snapshot={snapshot}
@@ -319,12 +319,12 @@ function downloadSnapshot(
   answer: ChapterListAnswer,
   sort: "oldest" | "newest",
 ): TitleSnapshot {
-  const rows = answer.entries.filter((e): e is ChapterListRow => e.kind === "chapter");
+  const rows = answer.chapters.filter((e): e is ChapterListRow => e.kind === "chapter");
   return { titleId, title, rows: sort === "newest" ? rows.reverse() : rows, sources: answer.sources };
 }
 
-function volumeOf(entry: ChapterListRow | Gap): number | undefined {
-  return entry.kind === "gap" ? entry.volume : entry.chapter.volume;
+function volumeOf(chapter: ChapterListRow | Gap): number | undefined {
+  return chapter.kind === "gap" ? chapter.volume : chapter.chapter.volume;
 }
 
 function GapRow({ gap }: { gap: Gap }) {
