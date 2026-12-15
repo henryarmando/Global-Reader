@@ -14,7 +14,7 @@ import type {
 } from "@global-reader/domain";
 import { pageToResume, rowOf, sameRelease } from "@global-reader/domain";
 import { useEffect, useState } from "react";
-import { getChapterList, getReadingPosition, getReleaseContent, getTitle, UnauthorizedError } from "./api";
+import { getChapterList, getReadingPosition, getReleaseContent, getTitle, keptPosition, UnauthorizedError } from "./api";
 import { autoDownloadAfter, openDownload, type OpenedDownload } from "./downloads/downloads";
 import { ImageReader } from "./ImageReader";
 import { PdfReader } from "./PdfReader";
@@ -50,6 +50,14 @@ function orKept<T>(answer: Promise<T>, kept: T): Promise<T> {
   });
 }
 
+/** Where I was in this Release when it was read with no connection: kept on this device until it can be sent. */
+function keptPositionIn(titleId: Title["id"], row: ChapterListRow): ReadingPosition | null {
+  const kept = keptPosition(titleId);
+  if (!kept) return null;
+  const release = [row.chosen, ...row.alternatives].find((r) => r.sourceId === kept.sourceId && r.id === kept.releaseId);
+  return release ? { ...kept, chapter: row.chapter } : null;
+}
+
 async function load(titleId: Title["id"], release: ReleaseRef): Promise<Loaded | string> {
   // A downloaded Release is read from this device's storage, so it opens with no connection.
   const download = await openDownload(release);
@@ -66,7 +74,7 @@ async function load(titleId: Title["id"], release: ReleaseRef): Promise<Loaded |
           scanlationGroups: [],
         })
       : getChapterList(titleId, { sort: "oldest" }),
-    kept ? orKept(getReadingPosition(titleId), null) : getReadingPosition(titleId),
+    kept ? orKept(getReadingPosition(titleId), keptPositionIn(titleId, kept.row)) : getReadingPosition(titleId),
   ]).catch((e: unknown) => {
     download?.close();
     throw e;

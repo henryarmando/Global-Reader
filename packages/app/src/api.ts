@@ -230,7 +230,7 @@ export async function saveReadingPosition(
   }
 }
 
-interface PositionSave {
+export interface PositionSave {
   sourceId: Release["sourceId"];
   releaseId: Release["id"];
   location: ReadingLocation;
@@ -278,6 +278,11 @@ function forgetPendingPosition(titleId: Title["id"], sent: PositionSave): void {
     delete pending[titleId];
     writePendingPositions(pending);
   }
+}
+
+/** The Reading Position saved on this device with no connection and not sent yet, if any. */
+export function keptPosition(titleId: Title["id"]): PositionSave | undefined {
+  return pendingPositions()[titleId];
 }
 
 /** Sends Reading Positions saved with no connection. The server keeps whichever is newest. */
