@@ -9,6 +9,8 @@ export interface TestServerOptions {
   connectors?: Connector[];
   /** Limits for the file safety gate; defaults to the server's. */
   fileLimits?: Partial<FileLimits>;
+  /** How long before a Source counts as "still searching"; defaults to the server's own. */
+  stillSearchingAfterMs?: number;
 }
 
 export interface FetchOptions {
@@ -43,6 +45,7 @@ async function start(
     dataDir,
     connectors: options.connectors ?? [createStandInConnector()],
     fileLimits: options.fileLimits,
+    search: { stillSearchingAfterMs: options.stillSearchingAfterMs },
   });
   const url = await app.listen({ host: "127.0.0.1", port: 0 });
 

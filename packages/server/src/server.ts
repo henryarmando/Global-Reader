@@ -1,6 +1,13 @@
 import { existsSync } from "node:fs";
 import fastifyStatic from "@fastify/static";
-import { MEDIA_TYPES, type Listing, type MediaType } from "@global-reader/domain";
+import { PassThrough } from "node:stream";
+import {
+  ADULT_CONTENT_RATINGS,
+  CONTENT_RATINGS,
+  MEDIA_TYPES,
+  type MediaType,
+  type SearchProgress,
+} from "@global-reader/domain";
 import Fastify, { type FastifyInstance } from "fastify";
 import { DeviceTokens } from "./auth";
 import type { Connector } from "./connectors/connector";
@@ -8,6 +15,8 @@ import { ConnectorRegistry } from "./connectors/registry";
 import { openDatabase } from "./database";
 import { DEFAULT_FILE_LIMITS, type FileLimits } from "./file-safety";
 import { releaseContentRoutes } from "./release-content";
+import { InvalidPreferenceError, PreferenceStore } from "./preferences";
+import { searchAllSources, type SearchTiming } from "./search/aggregator";
 
 export interface ServerOptions {
   /** The passphrase that issues device tokens. */
@@ -20,12 +29,15 @@ export interface ServerOptions {
   logger?: boolean;
   /** Limits for the file safety gate; defaults to DEFAULT_FILE_LIMITS. */
   fileLimits?: Partial<FileLimits>;
+  /** How long Sources get to answer a search. */
+  search?: SearchTiming;
 }
 
 export async function createServer(options: ServerOptions): Promise<FastifyInstance> {
   const db = openDatabase(options.dataDir);
   const tokens = new DeviceTokens(db, options.passphrase);
   const registry = new ConnectorRegistry(options.connectors);
+  const preferences = new PreferenceStore(db);
 
   const app = Fastify({ logger: options.logger ?? false });
   app.addHook("onClose", async () => db.close());
@@ -50,21 +62,46 @@ export async function createServer(options: ServerOptions): Promise<FastifyInsta
 
         protectedApi.get<{ Querystring: { q?: string; mediaType?: string | string[] } }>(
           "/search",
-          async (req) => {
+          async (req, reply) => {
             const text = req.query.q?.trim() ?? "";
             const mediaTypes = parseMediaTypes(req.query.mediaType);
-            if (!text) return { listings: [] };
-            const answers = await Promise.allSettled(
-              registry.all().map((c) => c.search({ text, mediaTypes })),
-            );
-            const listings: Listing[] = answers.flatMap((a) => (a.status === "fulfilled" ? a.value : []));
-            return { listings };
+            const stream = new PassThrough();
+            reply.type("application/x-ndjson").send(stream);
+            const write = (progress: SearchProgress) => stream.write(JSON.stringify(progress) + "\n");
+            if (!text) {
+              write({ sources: [], titles: [], done: true });
+            } else {
+              const cancel = new AbortController();
+              // The reader left (closed the page or started another search) before the end.
+              reply.raw.once("close", () => {
+                if (!reply.raw.writableFinished) cancel.abort();
+              });
+              const contentRatings = preferences.get().showAdultContent
+                ? undefined
+                : CONTENT_RATINGS.filter((r) => !ADULT_CONTENT_RATINGS.includes(r));
+              await searchAllSources(registry.all(), { text, mediaTypes, contentRatings }, write, {
+                ...options.search,
+                signal: cancel.signal,
+              });
+            }
+            stream.end();
+            return reply;
           },
         );
 
         await protectedApi.register(
           releaseContentRoutes(registry, { ...DEFAULT_FILE_LIMITS, ...options.fileLimits }),
         );
+        protectedApi.get("/preferences", async () => preferences.get());
+
+        protectedApi.patch<{ Body: unknown }>("/preferences", async (req, reply) => {
+          try {
+            return preferences.update(req.body);
+          } catch (error) {
+            if (error instanceof InvalidPreferenceError) return reply.code(400).send({ error: error.message });
+            throw error;
+          }
+        });
       });
 
       api.setNotFoundHandler((_req, reply) => reply.code(404).send({ error: "Not found" }));
@@ -84,5 +121,6 @@ export async function createServer(options: ServerOptions): Promise<FastifyInsta
 function parseMediaTypes(value: string | string[] | undefined): MediaType[] | undefined {
   if (value === undefined) return undefined;
   const values = Array.isArray(value) ? value : [value];
-  return values.filter((v): v is MediaType => (MEDIA_TYPES as readonly string[]).includes(v));
+  const known = values.filter((v): v is MediaType => (MEDIA_TYPES as readonly string[]).includes(v));
+  return known.length > 0 ? known : undefined;
 }

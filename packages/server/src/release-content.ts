@@ -90,13 +90,14 @@ async function download(connector: Connector, url: string, limits: FileLimits): 
   }
   const chunks: Uint8Array[] = [];
   let size = 0;
-  for await (const chunk of res.body ?? []) {
-    size += chunk.byteLength;
+  const reader = res.body?.getReader();
+  for (let read = await reader?.read(); reader && read && !read.done; read = await reader.read()) {
+    size += read.value.byteLength;
     if (size > limits.maxFileBytes) {
-      await res.body?.cancel().catch(() => {});
+      await reader.cancel().catch(() => {});
       return { ok: false, status: 422, reason: `Refused: ${tooLarge(undefined, limits)}` };
     }
-    chunks.push(chunk);
+    chunks.push(read.value);
   }
   return { ok: true, bytes: Buffer.concat(chunks) };
 }

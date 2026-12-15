@@ -63,6 +63,12 @@ The three test points (see the spec, issue #1):
 2. **Connector contract** — `packages/server/test/connectors/contract.ts`. Every Connector runs this suite from its own `<source>.test.ts`, answering from saved copies of its Source's responses, never the live site. The stand-in passes it too.
 3. **Browser** — `e2e/`. Drives the built app against the server with stand-in Connectors.
 
+## Sources
+
+| Source | How the Connector reaches it |
+| --- | --- |
+| Standard Ebooks (`standard-ebooks`) | Its full OPDS/Atom catalogue feeds are for Patrons Circle members only (HTTP 401 without a login; only the 15-book New Releases feed is open), so the Connector uses the open pages instead: the search page `/ebooks?query=` and each book's page, both annotated with schema.org RDFa. A book is one EPUB Text Chapter; its download link answers with an interstitial page whose refresh link carries a short-lived `download-token`, which the Connector resolves each time content is requested. Saved responses: `packages/server/test/connectors/standard-ebooks/`. |
+
 ## Adding a Source
 
 Write a Connector (`packages/server/src/connectors/connector.ts`), add saved responses and a contract test for it, and register it in `packages/server/src/connectors/index.ts`. Only Sources that may legally distribute their content get Connectors (ADR 0001).

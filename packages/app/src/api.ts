@@ -1,5 +1,5 @@
 // The app's only way to reach the server. Holds this device's token.
-import type { Listing, MediaType } from "@global-reader/domain";
+import type { MediaType, Preferences, SearchProgress } from "@global-reader/domain";
 
 const TOKEN_KEY = "global-reader.device-token";
 
@@ -40,7 +40,7 @@ export async function unlock(passphrase: string): Promise<string> {
   return token;
 }
 
-async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
+async function send(path: string, init: RequestInit = {}): Promise<Response> {
   const token = storedToken();
   const res = await fetch(path, {
     ...init,
@@ -51,12 +51,48 @@ async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
     throw new UnauthorizedError();
   }
   if (!res.ok) throw new Error(`The server answered ${res.status}.`);
-  return (await res.json()) as T;
+  return res;
 }
 
-export async function search(text: string, mediaTypes: MediaType[] = []): Promise<Listing[]> {
+async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
+  return (await (await send(path, init)).json()) as T;
+}
+
+/**
+ * Searches every Source, calling `onProgress` with each snapshot as Sources
+ * answer. Resolves when the search is done; abort `signal` to stop early.
+ */
+export async function search(
+  text: string,
+  mediaTypes: MediaType[],
+  onProgress: (progress: SearchProgress) => void,
+  signal?: AbortSignal,
+): Promise<void> {
   const params = new URLSearchParams({ q: text });
   for (const type of mediaTypes) params.append("mediaType", type);
-  const { listings } = await call<{ listings: Listing[] }>(`/api/search?${params}`);
-  return listings;
+  const res = await send(`/api/search?${params}`, { signal });
+  if (!res.body) throw new Error("The server sent no results.");
+  const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+  let buffered = "";
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buffered += value;
+    const lines = buffered.split("\n");
+    buffered = lines.pop()!;
+    for (const line of lines) if (line.trim()) onProgress(JSON.parse(line) as SearchProgress);
+  }
+  if (buffered.trim()) onProgress(JSON.parse(buffered) as SearchProgress);
+}
+
+export function getPreferences(): Promise<Preferences> {
+  return call<Preferences>("/api/preferences");
+}
+
+export function setPreferences(changes: Partial<Preferences>): Promise<Preferences> {
+  return call<Preferences>("/api/preferences", {
+    method: "PATCH",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(changes),
+  });
 }

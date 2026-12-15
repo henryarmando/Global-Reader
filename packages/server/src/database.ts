@@ -8,6 +8,10 @@ const MIGRATIONS: string[] = [
      token_hash TEXT PRIMARY KEY,
      created_at TEXT NOT NULL
    )`,
+  `CREATE TABLE preferences (
+     key TEXT PRIMARY KEY,
+     value TEXT NOT NULL
+   )`,
 ];
 
 /** Opens (creating if needed) the server's SQLite database in `dataDir`. */

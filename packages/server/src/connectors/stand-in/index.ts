@@ -69,8 +69,16 @@ export function createStandInConnector(options: StandInOptions = {}): Connector 
     status: raw.status,
   });
 
-  const toListing = ({ alternateTitles, description, genres, status, ...listing }: ListingDetails): Listing =>
-    listing;
+  // Like a real Source's search answer: alternate titles and the latest Chapter, no description.
+  const toListing = ({ description, genres, status, ...listing }: ListingDetails): Listing => {
+    const latest = catalogue.releases
+      .filter((r) => r.listingId === listing.id)
+      .sort((a, b) => (a.chapter.number ?? -1) - (b.chapter.number ?? -1) || a.publishedAt.localeCompare(b.publishedAt))
+      .at(-1);
+    return latest
+      ? { ...listing, latestChapter: { number: latest.chapter.number, publishedAt: latest.publishedAt } }
+      : listing;
+  };
 
   const findListing = (listingId: string) => {
     const raw = catalogue.listings.find((l) => l.id === listingId);
@@ -136,7 +144,7 @@ export function createStandInConnector(options: StandInOptions = {}): Connector 
         extra ?? (saved ? ("text" in saved ? saved.text : Buffer.from(saved.base64, "base64")) : undefined);
       if (body === undefined) {
         const drawn = drawnFile(url);
-        if (drawn) return new Response(drawn);
+        if (drawn) return new Response(typeof drawn === "string" ? drawn : new Uint8Array(drawn));
         return new Response("Not found", { status: 404 });
       }
       return new Response(typeof body === "string" ? body : new Uint8Array(body));
