@@ -1,5 +1,4 @@
-// The image reader: one Release of a Chapter, one page at a time. Saves my
-// Reading Position as I turn pages and offers the next Chapter at the end.
+// The reader page: loads one Release of a Chapter and hands it to the reader for its kind.
 import type {
   ChapterListRow,
   ImageChapterContent,
@@ -9,20 +8,10 @@ import type {
   Title,
   TitleDetails,
 } from "@global-reader/domain";
-import { useCallback, useEffect, useRef, useState } from "react";
-import {
-  getChapterList,
-  getReadingPosition,
-  getReleaseContent,
-  getTitle,
-  saveReadingPosition,
-  UnauthorizedError,
-} from "./api";
-import { followLink, readerHref, titleHref } from "./router";
-import { chapterName, Credit } from "./TitlePage";
-
-/** How many pages after the current one are fetched ahead. */
-const PRELOAD_PAGES = 3;
+import { useEffect, useState } from "react";
+import { getChapterList, getReadingPosition, getReleaseContent, getTitle, UnauthorizedError } from "./api";
+import { ImageReader } from "./ImageReader";
+import { followLink, titleHref } from "./router";
 
 interface Loaded {
   title: TitleDetails;
@@ -110,89 +99,13 @@ export function ReaderPage({
         </p>
       )}
       {state.kind === "ready" && (
-        <PageReader titleId={titleId} release={release} loaded={state.value} onLocked={onLocked} />
+        <ImageReader
+          titleId={titleId}
+          release={release}
+          chapter={{ ...state.value, mediaType: state.value.title.mediaType }}
+          onLocked={onLocked}
+        />
       )}
     </article>
-  );
-}
-
-function PageReader({
-  titleId,
-  release,
-  loaded,
-  onLocked,
-}: {
-  titleId: Title["id"];
-  release: Pick<Release, "sourceId" | "id">;
-  loaded: Loaded;
-  onLocked: () => void;
-}) {
-  const { pages, row, next } = loaded;
-  const [page, setPage] = useState(loaded.startPage);
-  const last = pages.length - 1;
-
-  // Saves where I am each time the page changes, including on opening the Chapter.
-  useEffect(() => {
-    saveReadingPosition(titleId, release, { kind: "page", index: page, pageCount: pages.length }).catch((e) => {
-      if (e instanceof UnauthorizedError) onLocked();
-    });
-  }, [page]);
-
-  // Fetches the next few pages so turning to them doesn't wait. Kept so they aren't dropped mid-load.
-  const preloaded = useRef(new Map<string, HTMLImageElement>());
-  useEffect(() => {
-    for (const { url } of pages.slice(page + 1, page + 1 + PRELOAD_PAGES)) {
-      if (preloaded.current.has(url)) continue;
-      const image = new Image();
-      image.src = url;
-      preloaded.current.set(url, image);
-    }
-  }, [page, pages]);
-
-  const go = useCallback((to: number) => setPage(Math.max(0, Math.min(last, to))), [last]);
-
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "ArrowRight" || event.key === "PageDown" || event.key === " ") go(page + 1);
-      else if (event.key === "ArrowLeft" || event.key === "PageUp") go(page - 1);
-      else return;
-      event.preventDefault();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [go, page]);
-
-  return (
-    <section className="page-reader" aria-label="Reader">
-      <header className="reader-header">
-        <h2>{row ? chapterName(row) : "Chapter"}</h2>
-        {loaded.release && <Credit release={loaded.release} sources={loaded.sources} />}
-      </header>
-      <figure className="reader-page">
-        <img src={pages[page]!.url} alt={`Page ${page + 1}`} />
-      </figure>
-      <nav className="reader-controls" aria-label="Pages">
-        <button type="button" onClick={() => go(page - 1)} disabled={page === 0}>
-          Previous page
-        </button>
-        <span className="status" aria-live="polite">
-          Page {page + 1} of {pages.length}
-        </span>
-        <button type="button" onClick={() => go(page + 1)} disabled={page === last}>
-          Next page
-        </button>
-      </nav>
-      {page === last && (
-        <p className="chapter-end">
-          {next ? (
-            <a href={readerHref(titleId, next.chosen)} onClick={followLink} className="next-chapter">
-              Next Chapter
-            </a>
-          ) : (
-            "This is the last Chapter so far."
-          )}
-        </p>
-      )}
-    </section>
   );
 }

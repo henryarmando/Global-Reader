@@ -424,18 +424,74 @@ a.chapter-name {
   margin: 0 0 0.25rem;
 }
 
-.reader-page {
-  margin: 1rem 0;
+.reader-settings {
   display: flex;
-  justify-content: center;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin: 0.75rem 0;
 }
 
-.reader-page img {
+.zoom-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* The pages, zoomed by --zoom; a zoomed page is panned by scrolling. */
+.page-viewport {
+  --page-height: 80vh;
+  margin: 1rem 0;
+  overflow: auto;
+  touch-action: pan-x pan-y;
+}
+
+.page-viewport:not(.layout-scroll) {
+  max-height: calc(var(--page-height) + 1rem);
+}
+
+.page-stage {
+  display: flex;
+  justify-content: center;
+  margin: 0 auto;
+}
+
+.page-stage img {
   display: block;
-  max-width: 100%;
-  max-height: 80vh;
-  height: auto;
   background: var(--paper-raised);
+  aspect-ratio: auto 2 / 3;
+}
+
+.layout-scroll .page-stage {
+  flex-direction: column;
+  align-items: center;
+}
+
+.fit-width .page-stage {
+  width: calc(100% * var(--zoom, 1));
+}
+
+.fit-width img {
+  width: 100%;
+  height: auto;
+}
+
+.fit-width.layout-spread img {
+  width: 50%;
+}
+
+.fit-height .page-stage {
+  width: max-content;
+  min-width: 100%;
+}
+
+.fit-height img {
+  height: calc(var(--page-height) * var(--zoom, 1));
+  width: auto;
+}
+
+.reader-position {
+  text-align: center;
 }
 
 .reader-controls {
