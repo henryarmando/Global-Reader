@@ -8,7 +8,6 @@ import type {
   MediaType,
   PublicationStatus,
   Release,
-  ReleaseContent,
   Source,
 } from "@global-reader/domain";
 import { isGenre } from "@global-reader/domain";
@@ -18,6 +17,7 @@ import {
   searchListing,
   type Connector,
   type SearchQuery,
+  type SourceReleaseContent,
 } from "../connector";
 import { crc32, deflateSync } from "node:zlib";
 import { drawEpub } from "./epub";
@@ -45,7 +45,7 @@ export interface StandInCatalogue {
     status: PublicationStatus;
   }[];
   releases: Omit<Release, "sourceId">[];
-  contents: Record<string, ReleaseContent>;
+  contents: Record<string, SourceReleaseContent>;
   /** Files named in `contents`, by URL: UTF-8 text, or base64 for binary files. */
   files?: Record<string, { text: string } | { base64: string }>;
 }
