@@ -181,17 +181,59 @@ export type ChapterList = (ChapterListRow | Gap)[];
 
 // ---- Reading ----
 
+export const TEXT_READER_MODES = ["paged", "scroll"] as const;
+/** Turning pages, or one long scrolling column. */
+export type TextReaderMode = (typeof TEXT_READER_MODES)[number];
+
+export const TEXT_READER_FONTS = ["Literata", "Atkinson Hyperlegible", "Georgia", "System sans-serif"] as const;
+export type TextReaderFont = (typeof TEXT_READER_FONTS)[number];
+
+export const TEXT_READER_THEMES = ["light", "sepia", "dark"] as const;
+export type TextReaderTheme = (typeof TEXT_READER_THEMES)[number];
+
+/** The allowed range of each numeric text reader setting. */
+export const TEXT_READER_LIMITS = {
+  /** CSS pixels. */
+  textSize: { min: 12, max: 40, step: 1 },
+  /** A multiple of the text size. */
+  lineSpacing: { min: 1, max: 2.5, step: 0.1 },
+  /** Space on each side of the text, in multiples of the text size (em). */
+  margins: { min: 0, max: 6, step: 0.5 },
+} as const;
+
+/** How Text Chapters are shown. */
+export interface TextReaderSettings {
+  mode: TextReaderMode;
+  font: TextReaderFont;
+  textSize: number;
+  lineSpacing: number;
+  margins: number;
+  theme: TextReaderTheme;
+}
+
+export const DEFAULT_TEXT_READER_SETTINGS: TextReaderSettings = {
+  mode: "paged",
+  font: "Literata",
+  textSize: 18,
+  lineSpacing: 1.5,
+  margins: 2,
+  theme: "light",
+};
+
 /** The reader's settings, synced through the server. */
 export interface Preferences {
   /** Show Titles rated Suggestive, Erotica or Pornographic in search. Off by default. */
   showAdultContent: boolean;
   /** The languages I read (BCP 47); the Chapter List shows Releases in these. */
   languages: string[];
+  /** How Text Chapters are shown. */
+  textReader: TextReaderSettings;
 }
 
 export const DEFAULT_PREFERENCES: Preferences = {
   showAdultContent: false,
   languages: ["en"],
+  textReader: DEFAULT_TEXT_READER_SETTINGS,
 };
 
 export const READING_STATUSES = ["Reading", "Plan to Read", "Completed", "On Hold", "Dropped"] as const;
@@ -208,7 +250,13 @@ export interface LibraryEntry {
 /** Where you are in a Chapter: the page in an Image Chapter, a spot in the text of a Text Chapter. */
 export type ReadingLocation =
   | { kind: "page"; index: number; pageCount: number }
-  | { kind: "text"; locator: string };
+  | {
+      kind: "text";
+      /** A reflow-proof spot in the text: see `formatTextLocator`. */
+      locator: string;
+      /** True when the reader has reached the end of the Chapter. */
+      atEnd?: boolean;
+    };
 
 /** Where you are in a Title: the Chapter, the Release you read it in, and the spot in it. Synced; the newest update wins. */
 export interface ReadingPosition {
@@ -222,3 +270,4 @@ export interface ReadingPosition {
   updatedAt: string;
 }
 export { buildChapterList, chapterKey, type ChapterListOptions } from "./chapter-list";
+export { formatTextLocator, parseTextLocator, type TextLocator } from "./text-locator";

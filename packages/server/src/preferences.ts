@@ -1,14 +1,39 @@
 // The reader's preferences, stored on the server so every device shares them.
 // Each preference is one row, so adding a preference needs only a default in
 // the domain package and a check below, never a schema change.
-import { DEFAULT_PREFERENCES, type Preferences } from "@global-reader/domain";
+import {
+  DEFAULT_PREFERENCES,
+  TEXT_READER_FONTS,
+  TEXT_READER_LIMITS,
+  TEXT_READER_MODES,
+  TEXT_READER_THEMES,
+  type Preferences,
+  type TextReaderSettings,
+} from "@global-reader/domain";
 import type { DatabaseSync } from "node:sqlite";
 
 /** How to tell a valid value for each preference. */
 const VALID: { [K in keyof Preferences]: (value: unknown) => value is Preferences[K] } = {
   showAdultContent: (v): v is boolean => typeof v === "boolean",
   languages: (v): v is string[] => Array.isArray(v) && v.every((l) => typeof l === "string" && l.trim() !== ""),
+  textReader: isTextReaderSettings,
 };
+
+function isTextReaderSettings(value: unknown): value is TextReaderSettings {
+  if (typeof value !== "object" || value === null) return false;
+  const v = value as Record<string, unknown>;
+  const oneOf = (options: readonly string[], x: unknown) => typeof x === "string" && options.includes(x);
+  const inRange = (limits: { min: number; max: number }, x: unknown) =>
+    typeof x === "number" && Number.isFinite(x) && x >= limits.min && x <= limits.max;
+  return (
+    oneOf(TEXT_READER_MODES, v.mode) &&
+    oneOf(TEXT_READER_FONTS, v.font) &&
+    oneOf(TEXT_READER_THEMES, v.theme) &&
+    inRange(TEXT_READER_LIMITS.textSize, v.textSize) &&
+    inRange(TEXT_READER_LIMITS.lineSpacing, v.lineSpacing) &&
+    inRange(TEXT_READER_LIMITS.margins, v.margins)
+  );
+}
 
 export class InvalidPreferenceError extends Error {
   constructor(message: string) {

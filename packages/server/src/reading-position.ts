@@ -1,5 +1,5 @@
 // The Reading Position API: where I am in each Title, synced across devices.
-import type { ReadingLocation, ReadingPosition } from "@global-reader/domain";
+import { parseTextLocator, type ReadingLocation, type ReadingPosition } from "@global-reader/domain";
 import type { DatabaseSync } from "node:sqlite";
 import type { ListingRef } from "./search/title-id";
 
@@ -51,7 +51,7 @@ export class ReadChapters {
 
 /** Whether a Reading Position is at the end of its Chapter. */
 export function isAtEnd(location: ReadingLocation): boolean {
-  return location.kind === "page" && location.index === location.pageCount - 1;
+  return location.kind === "page" ? location.index === location.pageCount - 1 : location.atEnd === true;
 }
 
 /** What a device sends: the Release it is reading and where in it. The server fills in the Chapter. */
@@ -70,7 +70,7 @@ export function parseUpdate(body: unknown): ReadingPositionUpdate | string {
   if (typeof releaseId !== "string" || releaseId === "") return "Give a releaseId";
   if (typeof updatedAt !== "string" || Number.isNaN(Date.parse(updatedAt))) return "Give updatedAt as an ISO 8601 date-time";
   const parsedLocation = parseLocation(location);
-  if (!parsedLocation) return "Give a location: a page index and page count, or a text locator";
+  if (!parsedLocation) return "Give a location: a page index and page count, or a text locator (\"section:offset\")";
   // Normalised so stored times compare as text.
   return { sourceId, releaseId, location: parsedLocation, updatedAt: new Date(updatedAt).toISOString() };
 }
@@ -85,6 +85,9 @@ function parseLocation(value: unknown): ReadingLocation | undefined {
     }
     return undefined;
   }
-  if (v.kind === "text" && typeof v.locator === "string" && v.locator !== "") return { kind: "text", locator: v.locator };
+  if (v.kind === "text" && typeof v.locator === "string" && parseTextLocator(v.locator)) {
+    if (v.atEnd === undefined) return { kind: "text", locator: v.locator };
+    if (typeof v.atEnd === "boolean") return { kind: "text", locator: v.locator, atEnd: v.atEnd };
+  }
   return undefined;
 }
