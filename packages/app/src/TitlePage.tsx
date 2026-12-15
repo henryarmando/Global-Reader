@@ -1,22 +1,24 @@
 // The Title page: a Title's details and its one Chapter List merged across all its Listings.
-import type { ChapterListRow, Gap, Release, Source, Title, TitleDetails } from "@global-reader/domain";
+import type { ChapterListRow, Gap, ReadingPosition, Release, Source, Title, TitleDetails } from "@global-reader/domain";
 import { useCallback, useEffect, useState } from "react";
 import {
   getChapterList,
   getPreferences,
+  getReadingPosition,
   getTitle,
   setPreferredGroup,
   UnauthorizedError,
   setPreferences,
   type ChapterListAnswer,
 } from "./api";
-import { followLink } from "./router";
+import { followLink, readerHref } from "./router";
 
 type Load<T> = { kind: "loading" } | { kind: "failed"; message: string } | { kind: "ready"; value: T };
 
 export function TitlePage({ titleId, onLocked }: { titleId: Title["id"]; onLocked: () => void }) {
   const [title, setTitle] = useState<Load<TitleDetails>>({ kind: "loading" });
   const [languages, setLanguages] = useState<string[] | null>(null);
+  const [position, setPosition] = useState<ReadingPosition | null>(null);
 
   const fail = useCallback(
     (e: unknown, message: string) => {
@@ -31,6 +33,10 @@ export function TitlePage({ titleId, onLocked }: { titleId: Title["id"]; onLocke
     getTitle(titleId).then(
       (value) => live && setTitle({ kind: "ready", value }),
       (e) => live && setTitle(fail(e, "This Title couldn't be loaded.")),
+    );
+    getReadingPosition(titleId).then(
+      (value) => live && setPosition(value),
+      (e) => fail(e, ""),
     );
     getPreferences().then(
       (prefs) => live && setLanguages(prefs.languages),
@@ -67,6 +73,7 @@ export function TitlePage({ titleId, onLocked }: { titleId: Title["id"]; onLocke
         </p>
       )}
       {title.kind === "ready" && <TitleHeader title={title.value} />}
+      {title.kind === "ready" && position && <ContinueReading titleId={titleId} position={position} />}
       {title.kind === "ready" && languages && (
         <ChapterListSection
           titleId={titleId}
@@ -76,6 +83,25 @@ export function TitlePage({ titleId, onLocked }: { titleId: Title["id"]; onLocke
         />
       )}
     </article>
+  );
+}
+
+/** Takes me back to my Reading Position. */
+function ContinueReading({ titleId, position }: { titleId: Title["id"]; position: ReadingPosition }) {
+  const { number, title } = position.chapter;
+  const chapter = number === undefined ? (title ?? "Extra") : `Chapter ${number}`;
+  const where = position.location.kind === "page" ? `, page ${position.location.index + 1}` : "";
+  return (
+    <p className="continue">
+      <a
+        href={readerHref(titleId, { sourceId: position.sourceId, id: position.releaseId })}
+        onClick={followLink}
+        className="button"
+      >
+        Continue reading: {chapter}
+        {where}
+      </a>
+    </p>
   );
 }
 
@@ -226,7 +252,7 @@ function ChapterListSection({
               entry.kind === "gap" ? (
                 <GapRow key={key} gap={entry} />
               ) : (
-                <ChapterRow key={key} row={entry} sources={sources} onChoose={choose} />
+                <ChapterRow key={key} titleId={titleId} row={entry} sources={sources} onChoose={choose} />
               ),
             ];
           })}
@@ -240,7 +266,7 @@ function volumeOf(entry: ChapterListRow | Gap): number | undefined {
   return entry.kind === "gap" ? entry.volume : entry.chapter.volume;
 }
 
-function chapterName(row: ChapterListRow): string {
+export function chapterName(row: ChapterListRow): string {
   const { number, title } = row.chapter;
   if (number === undefined) return title ?? "Extra";
   return title ? `Chapter ${number}: ${title}` : `Chapter ${number}`;
@@ -256,10 +282,12 @@ function GapRow({ gap }: { gap: Gap }) {
 }
 
 function ChapterRow({
+  titleId,
   row,
   sources,
   onChoose,
 }: {
+  titleId: Title["id"];
   row: ChapterListRow;
   sources: Map<string, Source>;
   onChoose: (release: Release) => void;
@@ -267,9 +295,12 @@ function ChapterRow({
   const [open, setOpen] = useState(false);
   const name = chapterName(row);
   return (
-    <li className="chapter-row">
+    <li className={row.read ? "chapter-row read" : "chapter-row"}>
       <div className="chapter-main">
-        <span className="chapter-name">{name}</span>
+        <a className="chapter-name" href={readerHref(titleId, row.chosen)} onClick={followLink}>
+          {name}
+        </a>
+        {row.read && <span className="read-mark">Read</span>}
         {row.groupChanged && <span className="group-change">New group</span>}
         <Credit release={row.chosen} sources={sources} />
         {row.alternatives.length > 0 && (
@@ -305,7 +336,7 @@ function ChapterRow({
 }
 
 /** Credits the Scanlation Group and the Source of a Release. */
-function Credit({ release, sources }: { release: Release; sources: Map<string, Source> }) {
+export function Credit({ release, sources }: { release: Release; sources: Map<string, Source> }) {
   const source = sources.get(release.sourceId);
   const date = new Date(release.publishedAt).toLocaleDateString(undefined, { dateStyle: "medium" });
   return (

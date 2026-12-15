@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { storedToken } from "./api";
+import { ReaderPage } from "./ReaderPage";
 import { useRoute } from "./router";
 import { SearchPage } from "./SearchPage";
 import { TitlePage } from "./TitlePage";
@@ -17,6 +18,13 @@ export function App() {
       <main>
         {!unlocked ? (
           <UnlockPage onUnlocked={() => setUnlocked(true)} />
+        ) : route.page === "reader" ? (
+          <ReaderPage
+            key={`${route.titleId}/${route.sourceId}/${route.releaseId}`}
+            titleId={route.titleId}
+            release={{ sourceId: route.sourceId, id: route.releaseId }}
+            onLocked={lock}
+          />
         ) : route.page === "title" ? (
           <TitlePage key={route.titleId} titleId={route.titleId} onLocked={lock} />
         ) : (

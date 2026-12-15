@@ -3,6 +3,10 @@ import type {
   ChapterList,
   MediaType,
   Preferences,
+  ReadingLocation,
+  ReadingPosition,
+  Release,
+  ReleaseContent,
   ScanlationGroup,
   SearchProgress,
   Source,
@@ -144,4 +148,31 @@ export async function setPreferredGroup(titleId: Title["id"], scanlationGroupId:
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ scanlationGroupId }),
   });
+}
+
+/** A Release's pages or text document, with file URLs to use exactly as given. */
+export function getReleaseContent(sourceId: Release["sourceId"], releaseId: Release["id"]): Promise<ReleaseContent> {
+  return call<ReleaseContent>(
+    `/api/sources/${encodeURIComponent(sourceId)}/releases/${encodeURIComponent(releaseId)}/content`,
+  );
+}
+
+/** Where I am in a Title, synced across my devices; null before I read it. */
+export async function getReadingPosition(titleId: Title["id"]): Promise<ReadingPosition | null> {
+  return (await call<{ position: ReadingPosition | null }>(`${titlePath(titleId)}/reading-position`)).position;
+}
+
+/** Saves where I am now. Answers with the position that stands: a newer one from another device wins. */
+export async function saveReadingPosition(
+  titleId: Title["id"],
+  release: Pick<Release, "sourceId" | "id">,
+  location: ReadingLocation,
+): Promise<ReadingPosition> {
+  const body = { sourceId: release.sourceId, releaseId: release.id, location, updatedAt: new Date().toISOString() };
+  const answer = await call<{ position: ReadingPosition }>(`${titlePath(titleId)}/reading-position`, {
+    method: "PUT",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  return answer.position;
 }

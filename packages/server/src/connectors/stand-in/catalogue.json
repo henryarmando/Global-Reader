@@ -49,6 +49,18 @@
       "description": "A made-up Title with a Suggestive Content Rating.",
       "genres": ["Romance"],
       "status": "Ongoing"
+    },
+    {
+      "id": "paper-lanterns",
+      "title": "Paper Lanterns",
+      "alternateTitles": [],
+      "mediaType": "Manga",
+      "authors": ["Sora Ito"],
+      "coverColour": "#7a4b2a",
+      "contentRating": "Safe",
+      "description": "A made-up Title for reading page by page.",
+      "genres": ["Slice of Life"],
+      "status": "Ongoing"
     }
   ],
   "releases": [
@@ -57,7 +69,9 @@
     { "id": "magus-1-es", "listingId": "magus-manga", "chapter": { "number": 1, "volume": 1 }, "language": "es", "scanlationGroup": { "id": "g-lumbre", "name": "Lumbre" }, "publishedAt": "2024-02-01T00:00:00Z" },
     { "id": "magus-novel-1-en", "listingId": "magus-novel", "chapter": { "number": 1 }, "language": "en", "publishedAt": "2023-06-01T00:00:00Z" },
     { "id": "pride-1-en", "listingId": "pride-and-prejudice", "chapter": { "number": 1 }, "language": "en", "publishedAt": "1998-06-01T00:00:00Z" },
-    { "id": "masquerade-1-en", "listingId": "midnight-masquerade", "chapter": { "number": 1 }, "language": "en", "scanlationGroup": { "id": "g-hearth", "name": "Hearth Scans" }, "publishedAt": "2024-03-01T00:00:00Z" }
+    { "id": "masquerade-1-en", "listingId": "midnight-masquerade", "chapter": { "number": 1 }, "language": "en", "scanlationGroup": { "id": "g-hearth", "name": "Hearth Scans" }, "publishedAt": "2024-03-01T00:00:00Z" },
+    { "id": "lanterns-1-en", "listingId": "paper-lanterns", "chapter": { "number": 1, "volume": 1 }, "language": "en", "scanlationGroup": { "id": "g-wick", "name": "Wick Scans" }, "publishedAt": "2024-04-01T00:00:00Z" },
+    { "id": "lanterns-2-en", "listingId": "paper-lanterns", "chapter": { "number": 2, "volume": 1 }, "language": "en", "scanlationGroup": { "id": "g-wick", "name": "Wick Scans" }, "publishedAt": "2024-04-08T00:00:00Z" }
   ],
   "contents": {
     "magus-1-en": { "kind": "image", "pages": [{ "url": "stand-in:magus-1-en/1" }, { "url": "stand-in:magus-1-en/2" }] },
@@ -65,6 +79,8 @@
     "magus-1-es": { "kind": "image", "pages": [{ "url": "stand-in:magus-1-es/1" }] },
     "magus-novel-1-en": { "kind": "text", "format": "text", "url": "stand-in:magus-novel-1-en.txt" },
     "pride-1-en": { "kind": "text", "format": "text", "url": "stand-in:pride-1-en.txt" },
-    "masquerade-1-en": { "kind": "image", "pages": [{ "url": "stand-in:masquerade-1-en/1" }] }
+    "masquerade-1-en": { "kind": "image", "pages": [{ "url": "stand-in:masquerade-1-en/1" }] },
+    "lanterns-1-en": { "kind": "image", "pages": [{ "url": "stand-in:lanterns-1-en/1" }, { "url": "stand-in:lanterns-1-en/2" }, { "url": "stand-in:lanterns-1-en/3" }, { "url": "stand-in:lanterns-1-en/4" }, { "url": "stand-in:lanterns-1-en/5" }] },
+    "lanterns-2-en": { "kind": "image", "pages": [{ "url": "stand-in:lanterns-2-en/1" }, { "url": "stand-in:lanterns-2-en/2" }] }
   }
 }

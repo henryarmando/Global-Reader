@@ -389,3 +389,66 @@ button.quiet {
   gap: 0.5rem;
   align-items: baseline;
 }
+
+/* Reading Position and read Chapters */
+.continue .button,
+.next-chapter {
+  display: inline-block;
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: 0.5rem;
+  padding: 0.65rem 1.1rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+a.chapter-name {
+  color: inherit;
+}
+
+.chapter-row.read .chapter-name {
+  color: var(--ink-soft);
+}
+
+.read-mark {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  padding: 0 0.5rem;
+}
+
+/* The image reader */
+.reader-header h2 {
+  margin: 0 0 0.25rem;
+}
+
+.reader-page {
+  margin: 1rem 0;
+  display: flex;
+  justify-content: center;
+}
+
+.reader-page img {
+  display: block;
+  max-width: 100%;
+  max-height: 80vh;
+  height: auto;
+  background: var(--paper-raised);
+}
+
+.reader-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.reader-controls button:disabled {
+  opacity: 0.4;
+}
+
+.chapter-end {
+  text-align: center;
+}

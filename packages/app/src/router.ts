@@ -1,21 +1,33 @@
 // The app's few pages live at plain URLs so reloads and the back button work.
 import { useEffect, useState, type MouseEvent } from "react";
-import type { Title } from "@global-reader/domain";
+import type { Release, Title } from "@global-reader/domain";
 
-export type Route = { page: "search" } | { page: "title"; titleId: Title["id"] };
+export type Route =
+  | { page: "search" }
+  | { page: "title"; titleId: Title["id"] }
+  | { page: "reader"; titleId: Title["id"]; sourceId: Release["sourceId"]; releaseId: Release["id"] };
 
 export function titleHref(titleId: Title["id"]): string {
   return `/titles/${encodeURIComponent(titleId)}`;
 }
 
+/** Where a Release of a Title is read. */
+export function readerHref(titleId: Title["id"], release: Pick<Release, "sourceId" | "id">): string {
+  return `${titleHref(titleId)}/read/${encodeURIComponent(release.sourceId)}/${encodeURIComponent(release.id)}`;
+}
+
 function currentRoute(): Route {
-  const match = /^\/titles\/([^/]+)$/.exec(window.location.pathname);
-  if (match) {
-    try {
-      return { page: "title", titleId: decodeURIComponent(match[1]!) };
-    } catch {
-      // A malformed address: fall back to search.
+  try {
+    const path = window.location.pathname;
+    const reader = /^\/titles\/([^/]+)\/read\/([^/]+)\/([^/]+)$/.exec(path);
+    if (reader) {
+      const [titleId, sourceId, releaseId] = reader.slice(1).map((part) => decodeURIComponent(part!));
+      return { page: "reader", titleId: titleId!, sourceId: sourceId!, releaseId: releaseId! };
     }
+    const title = /^\/titles\/([^/]+)$/.exec(path);
+    if (title) return { page: "title", titleId: decodeURIComponent(title[1]!) };
+  } catch {
+    // A malformed address: fall back to search.
   }
   return { page: "search" };
 }

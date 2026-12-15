@@ -207,7 +207,7 @@ export async function registerTitleRoutes(
       const position: ReadingPosition = { ...update, chapter: read?.chapter ?? current!.chapter };
       // Finishing a Chapter counts even when another device has read further since.
       if (isAtEnd(position.location)) readChapters.add(refs, chapterKey({ ...position, id: position.releaseId }));
-      if (current && current.updatedAt >= position.updatedAt) return { position: current };
+      if (current && current.updatedAt > position.updatedAt) return { position: current };
       positions.set(refs, position);
       // The preferred group follows the last Release I read (until I pick one).
       if (read?.scanlationGroup) preferredGroups.set(refs, read.scanlationGroup.id);
