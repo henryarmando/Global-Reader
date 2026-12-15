@@ -34,6 +34,14 @@ _Avoid_: Result, entry
 A numbered part of a **Title**; numbers may be decimals such as 45.5.
 _Avoid_: Episode, issue
 
+**Image Chapter**:
+A **Chapter** made of fixed pages: scanned or drawn images, or a PDF without selectable text.
+_Avoid_: Comic chapter, scan
+
+**Text Chapter**:
+A **Chapter** made of flowing text that reflows to any screen, such as EPUB, plain text or a PDF with selectable text.
+_Avoid_: Prose chapter, novel chapter
+
 **Volume**:
 A numbered group of **Chapters**.
 _Avoid_: Tome, book
