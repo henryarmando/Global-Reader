@@ -312,3 +312,32 @@ test("goes on into the next Chapter, and stopping there opens it in the reader",
   await expect(panel(page).getByText("That was the last Chapter so far.")).toBeVisible();
   await expect(shown(page)).toHaveText("");
 });
+
+test("never makes a sound", async ({ page }) => {
+  await page.addInitScript(() => {
+    const heard: string[] = [];
+    (window as unknown as { heard: string[] }).heard = heard;
+    if ("speechSynthesis" in window) window.speechSynthesis.speak = () => void heard.push("speech");
+    HTMLMediaElement.prototype.play = function () {
+      heard.push("media");
+      return Promise.resolve();
+    };
+    for (const name of ["AudioContext", "webkitAudioContext", "OfflineAudioContext"] as const) {
+      if (name in window) (window as unknown as Record<string, unknown>)[name] = class { constructor() { heard.push(name); } };
+    }
+  });
+  await installClock(page);
+  await openChapter(page, "Chapter 1: Crossing");
+  await stopTime(page);
+  await page.getByRole("button", { name: "Swift Reading" }).click();
+  await page.clock.runFor(10_000);
+  await panel(page).getByRole("radio", { name: "Sentence" }).check();
+  await page.clock.runFor(10_000);
+  await panel(page).getByRole("radio", { name: "Word" }).check();
+
+  expect(await page.evaluate(() => (window as unknown as { heard: string[] }).heard)).toEqual([]);
+  await expect(page.locator("audio, video")).toHaveCount(0);
+  // Not a live region either, so a screen reader doesn't read each word aloud.
+  await expect(shown(page)).not.toHaveAttribute("aria-live", /polite|assertive/);
+  expect(await shown(page).evaluate((e) => e.closest("[aria-live='polite'], [aria-live='assertive']"))).toBeNull();
+});
