@@ -1,0 +1,21 @@
+{
+  "name": "@global-reader/server",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "start": "tsx src/main.ts",
+    "dev": "tsx watch src/main.ts"
+  },
+  "dependencies": {
+    "@fastify/static": "^11.0.0",
+    "@global-reader/domain": "*",
+    "fastify": "^5.12.9"
+  },
+  "devDependencies": {
+    "tsx": "^4.23.16"
+  }
+}

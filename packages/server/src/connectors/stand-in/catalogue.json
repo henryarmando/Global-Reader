@@ -1,0 +1,70 @@
+{
+  "source": { "id": "stand-in", "name": "Stand-in Library", "homepage": "https://example.org/stand-in" },
+  "mediaTypes": ["Book", "Light Novel", "Manga"],
+  "listings": [
+    {
+      "id": "magus-manga",
+      "title": "The Ancient Magus' Bride",
+      "alternateTitles": ["Mahou Tsukai no Yome"],
+      "mediaType": "Manga",
+      "authors": ["Kore Yamazaki"],
+      "coverColour": "#5b6b4e",
+      "contentRating": "Safe",
+      "description": "A girl with nothing left is bought by a mage who is not quite human.",
+      "genres": ["Fantasy", "Romance"],
+      "status": "Ongoing"
+    },
+    {
+      "id": "magus-novel",
+      "title": "The Ancient Magus' Bride: The Silver Yarn",
+      "alternateTitles": [],
+      "mediaType": "Light Novel",
+      "authors": ["Kore Yamazaki"],
+      "coverColour": "#7a6a8c",
+      "contentRating": "Safe",
+      "description": "Short stories set in the world of The Ancient Magus' Bride.",
+      "genres": ["Fantasy"],
+      "status": "Completed"
+    },
+    {
+      "id": "pride-and-prejudice",
+      "title": "Pride and Prejudice",
+      "alternateTitles": [],
+      "mediaType": "Book",
+      "authors": ["Jane Austen"],
+      "coverColour": "#8c5a4a",
+      "contentRating": "Safe",
+      "description": "A novel of manners.",
+      "genres": ["Romance"],
+      "status": "Completed"
+    },
+    {
+      "id": "midnight-masquerade",
+      "title": "Midnight Masquerade",
+      "alternateTitles": [],
+      "mediaType": "Manga",
+      "authors": ["A. Nonymous"],
+      "coverColour": "#3a2e4d",
+      "contentRating": "Suggestive",
+      "description": "A made-up Title with a Suggestive Content Rating.",
+      "genres": ["Romance"],
+      "status": "Ongoing"
+    }
+  ],
+  "releases": [
+    { "id": "magus-1-en", "listingId": "magus-manga", "chapter": { "number": 1, "volume": 1 }, "language": "en", "scanlationGroup": { "id": "g-hearth", "name": "Hearth Scans" }, "publishedAt": "2024-01-01T00:00:00Z" },
+    { "id": "magus-2-en", "listingId": "magus-manga", "chapter": { "number": 2, "volume": 1 }, "language": "en", "scanlationGroup": { "id": "g-hearth", "name": "Hearth Scans" }, "publishedAt": "2024-01-08T00:00:00Z" },
+    { "id": "magus-1-es", "listingId": "magus-manga", "chapter": { "number": 1, "volume": 1 }, "language": "es", "scanlationGroup": { "id": "g-lumbre", "name": "Lumbre" }, "publishedAt": "2024-02-01T00:00:00Z" },
+    { "id": "magus-novel-1-en", "listingId": "magus-novel", "chapter": { "number": 1 }, "language": "en", "publishedAt": "2023-06-01T00:00:00Z" },
+    { "id": "pride-1-en", "listingId": "pride-and-prejudice", "chapter": { "number": 1 }, "language": "en", "publishedAt": "1998-06-01T00:00:00Z" },
+    { "id": "masquerade-1-en", "listingId": "midnight-masquerade", "chapter": { "number": 1 }, "language": "en", "scanlationGroup": { "id": "g-hearth", "name": "Hearth Scans" }, "publishedAt": "2024-03-01T00:00:00Z" }
+  ],
+  "contents": {
+    "magus-1-en": { "kind": "image", "pages": [{ "url": "stand-in:magus-1-en/1" }, { "url": "stand-in:magus-1-en/2" }] },
+    "magus-2-en": { "kind": "image", "pages": [{ "url": "stand-in:magus-2-en/1" }] },
+    "magus-1-es": { "kind": "image", "pages": [{ "url": "stand-in:magus-1-es/1" }] },
+    "magus-novel-1-en": { "kind": "text", "format": "text", "url": "stand-in:magus-novel-1-en.txt" },
+    "pride-1-en": { "kind": "text", "format": "text", "url": "stand-in:pride-1-en.txt" },
+    "masquerade-1-en": { "kind": "image", "pages": [{ "url": "stand-in:masquerade-1-en/1" }] }
+  }
+}

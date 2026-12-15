@@ -1,0 +1,150 @@
+// The Global Reader domain model. Every name here is defined in GLOSSARY.md.
+
+// ---- Works and where they come from ----
+
+export const MEDIA_TYPES = ["Book", "Light Novel", "Manga", "Manhwa", "Manhua"] as const;
+/** The kind of a Title. */
+export type MediaType = (typeof MEDIA_TYPES)[number];
+
+export const CONTENT_RATINGS = ["Safe", "Suggestive", "Erotica", "Pornographic"] as const;
+/** A Title's maturity level. */
+export type ContentRating = (typeof CONTENT_RATINGS)[number];
+
+/** A site or repository that offers Titles, such as MangaDex or Project Gutenberg. */
+export interface Source {
+  /** Stable machine id, e.g. "mangadex". */
+  id: string;
+  /** Display name, e.g. "MangaDex". */
+  name: string;
+  /** Where to credit the Source. */
+  homepage?: string;
+}
+
+/** A label from the app's one shared list; each Source's own tags are mapped onto it. */
+export type Genre = string;
+
+export type PublicationStatus = "Ongoing" | "Completed" | "Hiatus" | "Cancelled" | "Unknown";
+
+/** One Title's entry on one Source. */
+export interface Listing {
+  /** Id of the Listing on its Source, unique within that Source. */
+  id: string;
+  sourceId: Source["id"];
+  title: string;
+  mediaType: MediaType;
+  authors: string[];
+  /** URL or data: URL of the cover image, if the Source has one. */
+  coverUrl?: string;
+  contentRating: ContentRating;
+}
+
+/** A Listing with the full metadata its Source knows. */
+export interface ListingDetails extends Listing {
+  alternateTitles: string[];
+  description?: string;
+  genres: Genre[];
+  status: PublicationStatus;
+}
+
+/** One work in one Media Type, combined from one or more Listings. */
+export interface Title {
+  id: string;
+  title: string;
+  mediaType: MediaType;
+  authors: string[];
+  coverUrl?: string;
+  contentRating: ContentRating;
+  listings: Listing[];
+}
+
+// ---- Chapters and releases ----
+
+/** A Chapter number; may be a decimal such as 45.5. Absent for one-shots and extras. */
+export type ChapterNumber = number;
+
+/** A fan team that translates and publishes Releases. */
+export interface ScanlationGroup {
+  id: string;
+  name: string;
+}
+
+/** A numbered group of Chapters. */
+export interface Volume {
+  number: number;
+}
+
+/** A numbered part of a Title. */
+export interface Chapter {
+  number?: ChapterNumber;
+  volume?: Volume["number"];
+  title?: string;
+}
+
+/** One Chapter as published by one Scanlation Group, in one language, on one Source. */
+export interface Release {
+  id: string;
+  sourceId: Source["id"];
+  listingId: Listing["id"];
+  chapter: Chapter;
+  /** BCP 47 language tag, e.g. "en". */
+  language: string;
+  scanlationGroup?: ScanlationGroup;
+  /** ISO 8601 date-time. */
+  publishedAt: string;
+}
+
+/** Content of an Image Chapter: ordered page images. */
+export interface ImageChapterContent {
+  kind: "image";
+  pages: { url: string; width?: number; height?: number }[];
+}
+
+/** Content of a Text Chapter: one flowing text document. */
+export interface TextChapterContent {
+  kind: "text";
+  format: "epub" | "pdf" | "text";
+  url: string;
+}
+
+export type ReleaseContent = ImageChapterContent | TextChapterContent;
+
+/** A Chapter in the Chapter List that no Source has a Release for. */
+export interface Gap {
+  kind: "gap";
+  number: ChapterNumber;
+}
+
+export interface ChapterListRow {
+  kind: "chapter";
+  chapter: Chapter;
+  chosen: Release;
+  alternatives: Release[];
+  /** True when the chosen Scanlation Group differs from the previous row's. */
+  groupChanged: boolean;
+}
+
+/** The ordered list of a Title's Chapters, merged across all its Listings. */
+export type ChapterList = (ChapterListRow | Gap)[];
+
+// ---- Reading ----
+
+export const READING_STATUSES = ["Reading", "Plan to Read", "Completed", "On Hold", "Dropped"] as const;
+/** Your state for a Title in your Library. */
+export type ReadingStatus = (typeof READING_STATUSES)[number];
+
+/** A Title saved in the Library. */
+export interface LibraryEntry {
+  titleId: Title["id"];
+  status: ReadingStatus;
+  addedAt: string;
+}
+
+/** Where you are in a Chapter. */
+export interface ReadingPosition {
+  titleId: Title["id"];
+  chapter: Chapter;
+  releaseId: Release["id"];
+  /** Page index in an Image Chapter, or a reflow-proof text location in a Text Chapter. */
+  location: { kind: "page"; index: number } | { kind: "text"; locator: string };
+  updatedAt: string;
+}
