@@ -1,0 +1,319 @@
+// The Title page: a Title's details and its one Chapter List merged across all its Listings.
+import type { ChapterListRow, Gap, Release, Source, TitleDetails } from "@global-reader/domain";
+import { useCallback, useEffect, useState } from "react";
+import {
+  getChapterList,
+  getPreferences,
+  getTitle,
+  setPreferredGroup,
+  UnauthorizedError,
+  updatePreferences,
+  type ChapterListAnswer,
+  type ListingRef,
+} from "./api";
+import { followLink } from "./router";
+
+type Load<T> = { kind: "loading" } | { kind: "failed"; message: string } | { kind: "ready"; value: T };
+
+export function TitlePage({ listings, onLocked }: { listings: ListingRef[]; onLocked: () => void }) {
+  const [title, setTitle] = useState<Load<TitleDetails>>({ kind: "loading" });
+  const [languages, setLanguages] = useState<string[] | null>(null);
+
+  const fail = useCallback(
+    (e: unknown, message: string) => {
+      if (e instanceof UnauthorizedError) onLocked();
+      return { kind: "failed" as const, message };
+    },
+    [onLocked],
+  );
+
+  useEffect(() => {
+    let live = true;
+    getTitle(listings).then(
+      (value) => live && setTitle({ kind: "ready", value }),
+      (e) => live && setTitle(fail(e, "This Title couldn't be loaded.")),
+    );
+    getPreferences().then(
+      (prefs) => live && setLanguages(prefs.languages),
+      (e) => {
+        fail(e, "");
+        if (live) setLanguages([]);
+      },
+    );
+    return () => {
+      live = false;
+    };
+  }, [listings, fail]);
+
+  async function changeLanguages(next: string[]) {
+    setLanguages(next);
+    try {
+      await updatePreferences({ languages: next });
+    } catch (e) {
+      fail(e, "");
+    }
+  }
+
+  return (
+    <article className="title-page">
+      <p>
+        <a href="/" onClick={followLink} className="back">
+          ← Search
+        </a>
+      </p>
+      {title.kind === "loading" && <p className="status">Loading…</p>}
+      {title.kind === "failed" && (
+        <p role="alert" className="error">
+          {title.message}
+        </p>
+      )}
+      {title.kind === "ready" && <TitleHeader title={title.value} />}
+      {title.kind === "ready" && languages && (
+        <ChapterListSection
+          listings={listings}
+          languages={languages}
+          onLanguagesChange={changeLanguages}
+          onFail={(e) => fail(e, "")}
+        />
+      )}
+    </article>
+  );
+}
+
+function TitleHeader({ title }: { title: TitleDetails }) {
+  return (
+    <header className="title-header">
+      {title.coverUrl ? (
+        <img className="cover" src={title.coverUrl} alt={`Cover of ${title.title}`} />
+      ) : (
+        <div className="cover cover-missing" aria-hidden="true" />
+      )}
+      <div>
+        <h2 className="title-name title-page-name">{title.title}</h2>
+        {title.description && <p className="description">{title.description}</p>}
+        <section aria-label="About this Title">
+          <dl className="facts">
+            <dt>Media Type</dt>
+            <dd>{title.mediaType}</dd>
+            {title.authors.length > 0 && (
+              <>
+                <dt>{title.authors.length > 1 ? "Authors" : "Author"}</dt>
+                <dd>{title.authors.join(", ")}</dd>
+              </>
+            )}
+            {title.genres.length > 0 && (
+              <>
+                <dt>Genres</dt>
+                <dd>{title.genres.join(", ")}</dd>
+              </>
+            )}
+            <dt>Status</dt>
+            <dd>{title.status}</dd>
+            <dt>Content Rating</dt>
+            <dd>{title.contentRating}</dd>
+            <dt>Sources</dt>
+            <dd>{title.sources.map(({ source }) => source.name).join(", ")}</dd>
+          </dl>
+        </section>
+      </div>
+    </header>
+  );
+}
+
+function ChapterListSection({
+  listings,
+  languages,
+  onLanguagesChange,
+  onFail,
+}: {
+  listings: ListingRef[];
+  languages: string[];
+  onLanguagesChange: (languages: string[]) => void;
+  onFail: (e: unknown) => void;
+}) {
+  const [sort, setSort] = useState<"oldest" | "newest">("oldest");
+  const [groupId, setGroupId] = useState("");
+  const [list, setList] = useState<Load<ChapterListAnswer>>({ kind: "loading" });
+  const [reloads, setReloads] = useState(0);
+
+  useEffect(() => {
+    let live = true;
+    getChapterList(listings, { languages, scanlationGroupId: groupId || undefined, sort }).then(
+      (value) => live && setList({ kind: "ready", value }),
+      (e) => {
+        onFail(e);
+        if (live) setList({ kind: "failed", message: "The Chapter List couldn't be loaded." });
+      },
+    );
+    return () => {
+      live = false;
+    };
+  }, [listings, languages, groupId, sort, reloads]);
+
+  async function choose(release: Release) {
+    if (!release.scanlationGroup) return;
+    try {
+      await setPreferredGroup(listings, release.scanlationGroup.id);
+      setReloads((n) => n + 1);
+    } catch (e) {
+      onFail(e);
+    }
+  }
+
+  const answer = list.kind === "ready" ? list.value : undefined;
+  const allLanguages = [...new Set([...(answer?.languages ?? []), ...languages])].sort();
+  const sources = new Map((answer?.sources ?? []).map((s) => [s.id, s]));
+
+  return (
+    <section className="chapters" aria-labelledby="chapters-heading">
+      <h3 id="chapters-heading">Chapters</h3>
+      <div className="chapter-controls">
+        <fieldset className="languages">
+          <legend>My languages</legend>
+          {allLanguages.map((language) => (
+            <label key={language}>
+              <input
+                type="checkbox"
+                checked={languages.includes(language)}
+                onChange={(e) =>
+                  onLanguagesChange(
+                    e.target.checked ? [...languages, language] : languages.filter((l) => l !== language),
+                  )
+                }
+              />
+              {language}
+            </label>
+          ))}
+        </fieldset>
+        <label>
+          Scanlation Group{" "}
+          <select aria-label="Scanlation Group" value={groupId} onChange={(e) => setGroupId(e.target.value)}>
+            <option value="">All groups</option>
+            {answer?.scanlationGroups.map((g) => (
+              <option key={g.id} value={g.id}>
+                {g.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Sort{" "}
+          <select aria-label="Sort" value={sort} onChange={(e) => setSort(e.target.value as "oldest" | "newest")}>
+            <option value="oldest">Oldest first</option>
+            <option value="newest">Newest first</option>
+          </select>
+        </label>
+      </div>
+
+      {list.kind === "loading" && <p className="status">Loading Chapters…</p>}
+      {list.kind === "failed" && (
+        <p role="alert" className="error">
+          {list.message}
+        </p>
+      )}
+      {answer && answer.entries.length === 0 && <p className="status">No Chapters in these languages.</p>}
+      {answer && answer.entries.length > 0 && (
+        <ul className="chapter-list" aria-label="Chapter List">
+          {answer.entries.map((entry, i) => {
+            const volume = volumeOf(entry);
+            const previous = i > 0 ? volumeOf(answer.entries[i - 1]!) : undefined;
+            const key = entry.kind === "gap" ? `gap-${entry.number}` : `row-${entry.chosen.sourceId}-${entry.chosen.id}`;
+            return [
+              volume !== undefined && volume !== previous && (
+                <li key={`volume-${volume}-${i}`} role="presentation" className="volume">
+                  <h4>Volume {volume}</h4>
+                </li>
+              ),
+              entry.kind === "gap" ? (
+                <GapRow key={key} gap={entry} />
+              ) : (
+                <ChapterRow key={key} row={entry} sources={sources} onChoose={choose} />
+              ),
+            ];
+          })}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+function volumeOf(entry: ChapterListRow | Gap): number | undefined {
+  return entry.kind === "gap" ? entry.volume : entry.chapter.volume;
+}
+
+function chapterName(row: ChapterListRow): string {
+  const { number, title } = row.chapter;
+  if (number === undefined) return title ?? "Extra";
+  return title ? `Chapter ${number}: ${title}` : `Chapter ${number}`;
+}
+
+function GapRow({ gap }: { gap: Gap }) {
+  return (
+    <li className="chapter-row gap">
+      <span className="chapter-name">Chapter {gap.number}</span>
+      <span className="credit">No Source has this Chapter</span>
+    </li>
+  );
+}
+
+function ChapterRow({
+  row,
+  sources,
+  onChoose,
+}: {
+  row: ChapterListRow;
+  sources: Map<string, Source>;
+  onChoose: (release: Release) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const name = chapterName(row);
+  return (
+    <li className="chapter-row">
+      <div className="chapter-main">
+        <span className="chapter-name">{name}</span>
+        {row.groupChanged && <span className="group-change">New group</span>}
+        <Credit release={row.chosen} sources={sources} />
+        {row.alternatives.length > 0 && (
+          <button type="button" className="quiet" aria-expanded={open} onClick={() => setOpen(!open)}>
+            Other Releases
+          </button>
+        )}
+      </div>
+      {open && (
+        <ul className="alternatives" aria-label={`Other Releases of ${name.split(":")[0]}`}>
+          {row.alternatives.map((release) => (
+            <li key={`${release.sourceId}-${release.id}`}>
+              <Credit release={release} sources={sources} />
+              {release.scanlationGroup && (
+                <button
+                  type="button"
+                  className="quiet"
+                  onClick={() => {
+                    setOpen(false);
+                    onChoose(release);
+                  }}
+                >
+                  Choose {release.scanlationGroup.name} · {release.language} ·{" "}
+                  {sources.get(release.sourceId)?.name ?? release.sourceId}
+                </button>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </li>
+  );
+}
+
+/** Credits the Scanlation Group and the Source of a Release. */
+function Credit({ release, sources }: { release: Release; sources: Map<string, Source> }) {
+  const source = sources.get(release.sourceId);
+  const date = new Date(release.publishedAt).toLocaleDateString(undefined, { dateStyle: "medium" });
+  return (
+    <span className="credit">
+      {release.scanlationGroup?.name ?? "No group"} · {release.language} ·{" "}
+      {source?.homepage ? <a href={source.homepage}>{source.name}</a> : (source?.name ?? release.sourceId)} ·{" "}
+      <time dateTime={release.publishedAt}>{date}</time>
+    </span>
+  );
+}

@@ -1,6 +1,7 @@
 import type { Listing } from "@global-reader/domain";
 import { useState, type FormEvent } from "react";
-import { search, UnauthorizedError } from "./api";
+import { listingRef, search, UnauthorizedError } from "./api";
+import { followLink, titleHref } from "./router";
 
 type State =
   | { kind: "idle" }
@@ -64,7 +65,11 @@ function ResultCard({ listing }: { listing: Listing }) {
         <div className="cover cover-missing" aria-hidden="true" />
       )}
       <div className="result-text">
-        <h2 className="title-name">{listing.title}</h2>
+        <h2 className="title-name">
+          <a href={titleHref([listingRef(listing)])} onClick={followLink}>
+            {listing.title}
+          </a>
+        </h2>
         <p className="meta">
           <span className="media-type">{listing.mediaType}</span>
           {listing.authors.length > 0 && <span> · {listing.authors.join(", ")}</span>}
