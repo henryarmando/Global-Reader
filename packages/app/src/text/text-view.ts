@@ -91,6 +91,8 @@ export class TextView {
   /** Nodes with something to see, for searching the screen. */
   readonly #visibleNodes: TextNodeEntry[];
   readonly #sections: HTMLElement[] = [];
+  /** Characters of text in each section. */
+  readonly #sectionLengths: number[] = [];
   #settings: TextReaderSettings;
   #anchor: TextLocator;
   /** Where I last put the scroll position myself, so my own scrolling isn't taken as the reader's. */
@@ -117,6 +119,7 @@ export class TextView {
         this.#nodes.push({ node, section: index, start });
         start += node.data.length;
       }
+      this.#sectionLengths.push(start);
     });
     this.#visibleNodes = this.#nodes.filter((entry) => entry.node.data.trim() !== "");
     this.#applySettings();
@@ -124,6 +127,15 @@ export class TextView {
 
   get anchor(): TextLocator {
     return this.#anchor;
+  }
+
+  /** How far through the text the anchor is, from 0 to 1, by characters. */
+  get progress(): number {
+    const total = this.#sectionLengths.reduce((sum, n) => sum + n, 0);
+    if (total === 0) return 0;
+    const { section, offset } = this.#anchor;
+    const before = this.#sectionLengths.slice(0, section).reduce((sum, n) => sum + n, 0);
+    return Math.min(1, (before + Math.min(offset, this.#sectionLengths[section] ?? 0)) / total);
   }
 
   get settings(): TextReaderSettings {

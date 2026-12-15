@@ -59,3 +59,14 @@ export function NextChapter({
     </>
   );
 }
+
+/** Says honestly which of the Title's Sources didn't answer, so what they have is missing. */
+export function UnavailableSources({ sources = [], what }: { sources?: Source[]; what: string }) {
+  if (sources.length === 0) return null;
+  const names = sources.map((s) => s.name).join(", ");
+  return (
+    <p role="status" className="status unavailable">
+      {names} didn't answer just now, so {sources.length > 1 ? "their" : "its"} {what} are missing.
+    </p>
+  );
+}

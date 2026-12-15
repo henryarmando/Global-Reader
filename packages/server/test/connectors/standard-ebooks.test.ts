@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { createStandardEbooksConnector as create, ListingNotFoundError, type StandardEbooksOptions } from "../../src/index";
+import {
+  createStandardEbooksConnector as create,
+  ListingNotFoundError,
+  ReleaseNotFoundError,
+  type StandardEbooksOptions,
+} from "../../src/index";
 import { fakeClock } from "../support/fake-clock";
 import { describeConnectorContract } from "./contract";
 import { replayFetch } from "./standard-ebooks/replay";
@@ -53,6 +58,32 @@ describe("Standard Ebooks", () => {
   it("finds nothing when the search page has no books", async () => {
     const connector = createStandardEbooksConnector({ fetch: replayFetch() });
     expect(await connector.search({ text: "zzqxnomatch" })).toEqual([]);
+  });
+
+  it("leaves out placeholders for books Standard Ebooks hasn't produced, such as ones not yet public domain", async () => {
+    const connector = createStandardEbooksConnector({ fetch: replayFetch() });
+    const listings = await connector.search({ text: "to kill a mockingbird" });
+    expect(listings.map((l) => l.id)).toEqual(["ambrose-bierce/in-the-midst-of-life"]);
+  });
+
+  it("has no Listing, Release or content for a placeholder's page", async () => {
+    const connector = createStandardEbooksConnector({ fetch: replayFetch() });
+    const id = "harper-lee/to-kill-a-mockingbird";
+    await expect(connector.getListingDetails(id)).rejects.toBeInstanceOf(ListingNotFoundError);
+    await expect(connector.getReleases(id)).rejects.toBeInstanceOf(ListingNotFoundError);
+    await expect(connector.getReleaseContent(id)).rejects.toBeInstanceOf(ReleaseNotFoundError);
+  });
+
+  it("offers no Release rather than make up a date when the book's page gives none", async () => {
+    const replay = replayFetch();
+    const connector = createStandardEbooksConnector({
+      fetch: async (url, init) => {
+        const response = await replay(url, init);
+        const page = (await response.text()).replace(/<meta property="schema:datePublished"[^>]*>/, "");
+        return new Response(page, { status: response.status, headers: response.headers });
+      },
+    });
+    expect(await connector.getReleases("bram-stoker/dracula")).toEqual([]);
   });
 
   it("does not ask the site for Media Types or Content Ratings it never has", async () => {

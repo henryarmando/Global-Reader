@@ -111,6 +111,15 @@ describe("Reading Position in a Text Chapter", () => {
     expect(await readChapters(token)).toEqual([1]);
   });
 
+  it("keeps how far through the Chapter's text the spot is, for the Title page to show", async () => {
+    server = await startTestServer({ connectors: [saltRoads()] });
+    const token = await server.logIn();
+
+    expect((await save(token, "sr-1", { kind: "text", locator: "3:1250", progress: 0.42 }, 0)).status).toBe(200);
+    const res = await server.fetch(`${await titlePath()}/reading-position`, { token });
+    expect(await res.json()).toMatchObject({ position: { location: { kind: "text", locator: "3:1250", progress: 0.42 } } });
+  });
+
   it("refuses a text location that isn't a section and offset", async () => {
     server = await startTestServer({ connectors: [saltRoads()] });
     const token = await server.logIn();
@@ -119,6 +128,8 @@ describe("Reading Position in a Text Chapter", () => {
       { kind: "text", locator: "-1:0" },
       { kind: "text", locator: "2:1.5" },
       { kind: "text", locator: "2:10", atEnd: "yes" },
+      { kind: "text", locator: "2:10", progress: 1.5 },
+      { kind: "text", locator: "2:10", progress: "half" },
     ]) {
       expect((await save(token, "sr-1", location, 0)).status, JSON.stringify(location)).toBe(400);
     }

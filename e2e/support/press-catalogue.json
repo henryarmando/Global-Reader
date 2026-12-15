@@ -1,0 +1,23 @@
+{
+  "source": { "id": "stand-in-press", "name": "Stand-in Press", "homepage": "https://example.org/stand-in-press" },
+  "mediaTypes": ["Book"],
+  "listings": [
+    {
+      "id": "quiet-meridian-press",
+      "title": "The Quiet Meridian",
+      "alternateTitles": [],
+      "mediaType": "Book",
+      "authors": ["Elsa Brandt"],
+      "contentRating": "Safe",
+      "description": "A made-up second edition of a stand-in Library Book, so its Title page offers two editions.",
+      "genres": ["Literary Fiction"],
+      "status": "Completed"
+    }
+  ],
+  "releases": [
+    { "id": "meridian-press-1-en", "listingId": "quiet-meridian-press", "chapter": { "number": 1 }, "language": "en", "publishedAt": "2019-09-01T00:00:00Z" }
+  ],
+  "contents": {
+    "meridian-press-1-en": { "kind": "text", "format": "text", "url": "stand-in-press:meridian-press-1-en.txt" }
+  }
+}

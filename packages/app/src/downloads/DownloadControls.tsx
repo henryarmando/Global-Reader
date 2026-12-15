@@ -35,15 +35,17 @@ function downloadProgress(record: DownloadRecord): string {
 /** One Chapter row's download button, or its progress and a way to remove it. */
 export function ChapterDownload({
   row,
+  name = shortChapterName(row.chapter),
   snapshot,
   downloads,
 }: {
   row: ChapterListRow;
+  /** What the buttons call it: the Chapter's short name unless given, e.g. "this book". */
+  name?: string;
   snapshot?: TitleSnapshot;
   downloads: Map<string, DownloadRecord>;
 }) {
   const record = downloads.get(downloadKey(row.chosen));
-  const name = shortChapterName(row.chapter);
   if (!record || record.state === "failed") {
     return (
       <>

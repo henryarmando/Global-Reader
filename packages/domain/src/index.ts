@@ -395,6 +395,8 @@ export type ReadingLocation =
       locator: string;
       /** True when the reader has reached the end of the Chapter. */
       atEnd?: boolean;
+      /** How far through the Chapter's text the spot is, from 0 to 1, when the reader knows. */
+      progress?: number;
     };
 
 /** Where you are in a Title: the Chapter, the Release you read it in, and the spot in it. Synced; the newest update wins. */
