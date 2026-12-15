@@ -124,7 +124,8 @@ export function createGutenbergConnector(options: GutenbergOptions = {}): Connec
         id: book.id,
         sourceId: SOURCE.id,
         listingId: book.id,
-        chapter: { title: book.title },
+        // A whole book is Chapter 1, as on every Source, so the Chapter List shows one row for it.
+        chapter: { number: 1, title: book.title },
         language,
         publishedAt: new Date(book.issued).toISOString(),
       };
