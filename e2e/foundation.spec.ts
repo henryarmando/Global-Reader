@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { expect, test } from "./support/own-server";
 import { E2E_PASSPHRASE } from "./support/passphrase";
 
 async function logIn(page: Page) {

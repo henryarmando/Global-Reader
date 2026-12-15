@@ -1,8 +1,9 @@
-// The image reader's layouts, page order and zoom. Uses its own stand-in Titles,
-// "Ink Garden" (Manga, 6 pages) and "Rooftop Strip" (Manhwa, 4 pages), and puts the
-// shared reader settings back to their defaults when done.
-import { expect, test, type Page } from "@playwright/test";
-import { DEFAULT_PREFERENCES } from "@global-reader/domain";
+// The image reader's layouts, page order and zoom, with the stand-in Titles
+// "Ink Garden" (Manga, 6 pages) and "Rooftop Strip" (Manhwa, 4 pages). Each test
+// has a server of its own, so it starts with the default reader settings and no
+// Reading Positions.
+import type { Page } from "@playwright/test";
+import { expect, test } from "./support/own-server";
 import { E2E_PASSPHRASE } from "./support/passphrase";
 
 async function unlock(page: Page) {
@@ -37,15 +38,6 @@ async function choose(page: Page, label: string, option: string) {
 
 const x = async (page: Page, name: string) => (await page.getByRole("button", { name, exact: true }).boundingBox())!.x;
 
-test.afterAll(async ({ request }) => {
-  const { token } = await (await request.post("/api/session", { data: { passphrase: E2E_PASSPHRASE } })).json();
-  const { imageLayout, pageFit, spreadInLandscape, readingDirections } = DEFAULT_PREFERENCES;
-  await request.patch("/api/preferences", {
-    headers: { authorization: `Bearer ${token}` },
-    data: { imageLayout, pageFit, spreadInLandscape, readingDirections },
-  });
-});
-
 test("Manga reads right to left, other Media Types left to right, and the order can be switched per Title", async ({
   page,
 }) => {
@@ -79,9 +71,10 @@ async function turn(page: Page, button: "Next page" | "Previous page") {
 }
 
 test("a two-page spread shows the cover alone, then facing pages in the Title's page order", async ({ page, browser }) => {
-  // Continues from the previous test: Ink Garden on page 2.
   await readChapterOne(page, "Ink Garden");
-  await choose(page, "Page order", "Right to left");
+  await expect(page.getByLabel("Page order")).toHaveValue("rtl");
+  await turn(page, "Next page");
+  await expect(page.getByText("Page 2 of 6")).toBeVisible();
   await choose(page, "Layout", "Two-page spread");
 
   await expect(page.getByText("Pages 2–3 of 6")).toBeVisible();
@@ -134,7 +127,7 @@ const size = async (page: Page) => (await shownPage(page).boundingBox())!;
 
 test("pages fit to the width or the height of the reader", async ({ page }) => {
   await readChapterOne(page, "Ink Garden");
-  await choose(page, "Layout", "Single page");
+  await expect(page.getByLabel("Layout")).toHaveValue("single");
   await choose(page, "Fit", "Fit height");
   const viewportSize = page.viewportSize()!;
   const tall = await size(page);
@@ -215,10 +208,8 @@ test("turning a touch device to landscape shows a two-page spread, unless that i
   const phone = await browser.newContext({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
   const page = await phone.newPage();
   await readChapterOne(page, "Ink Garden");
-  await choose(page, "Layout", "Single page");
-  for (let i = 0; i < 6 && (await page.getByRole("button", { name: "Previous page" }).isEnabled()); i++) {
-    await turn(page, "Previous page");
-  }
+  await expect(page.getByLabel("Layout")).toHaveValue("single");
+  await expect(page.getByText("Page 1 of 6")).toBeVisible();
   await turn(page, "Next page");
   await turn(page, "Next page");
   const portrait = "Page 3 of 6";

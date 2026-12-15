@@ -1,7 +1,9 @@
-// Downloads and offline reading. Downloads live in each browser's own storage,
-// so every test starts with none. Stand-in Titles reserved for this file:
-// "Harbor Lights", "Night Ferry" and "The Cartographer's Letters".
-import { expect, test, type BrowserContext, type Page } from "@playwright/test";
+// Downloads and offline reading, with the stand-in Titles "Harbor Lights",
+// "Night Ferry" and "The Cartographer's Letters". Downloads live in each
+// browser's own storage, and each test has a server of its own, so every test
+// starts with no downloads, nothing read, an empty Library and default preferences.
+import type { BrowserContext, Page } from "@playwright/test";
+import { expect, test } from "./support/own-server";
 import { E2E_PASSPHRASE } from "./support/passphrase";
 
 /** Unlocks the app once the service worker controls the page, so the app shell works offline. */
@@ -160,34 +162,26 @@ test("auto-downloads the next few Chapters of what I'm reading once I turn it on
   const saved = page.waitForResponse((r) => r.url().endsWith("/api/preferences") && r.request().method() === "PATCH");
   await setting.selectOption({ label: "Next 2" });
   await saved;
-  try {
-    await openTitle(page, "Night Ferry");
-    await readChapter(page, "Chapter 3");
-    for (const chapter of ["Chapter 4", "Chapter 5"]) {
-      await expect(chapterRow(page, chapter).getByText("Downloaded", { exact: true })).toBeVisible();
-    }
-    await expect(chapterRow(page, "Chapter 2").getByRole("button", { name: "Download Chapter 2" })).toBeVisible();
-  } finally {
-    // The server is shared with other tests: turn it back off.
-    await page.request.patch("/api/preferences", {
-      data: { autoDownloadNext: 0 },
-      headers: { authorization: `Bearer ${await page.evaluate(() => localStorage.getItem("global-reader.device-token"))}` },
-    });
+  await openTitle(page, "Night Ferry");
+  await readChapter(page, "Chapter 3");
+  for (const chapter of ["Chapter 4", "Chapter 5"]) {
+    await expect(chapterRow(page, chapter).getByText("Downloaded", { exact: true })).toBeVisible();
   }
+  await expect(chapterRow(page, "Chapter 2").getByRole("button", { name: "Download Chapter 2" })).toBeVisible();
 });
 
-/** Opens a Title's page and makes sure it is in my Library (the server is shared, so it may be already). */
-async function keepInLibrary(page: Page, name: string) {
+/** Opens a Title's page and adds it to my Library. */
+async function addToLibrary(page: Page, name: string) {
   await openTitle(page, name);
   const toggle = page.getByRole("group", { name: "Library" }).getByRole("button", { name: /Library/ });
-  await expect(toggle).toBeEnabled();
-  if ((await toggle.textContent()) === "Add to Library") await toggle.click();
+  await expect(toggle).toHaveText("Add to Library");
+  await toggle.click();
   await expect(toggle).toHaveText("Remove from Library");
 }
 
 test("filters my Library to the Titles I have downloaded", async ({ page }) => {
   await start(page);
-  for (const name of ["Harbor Lights", "The Cartographer's Letters"]) await keepInLibrary(page, name);
+  for (const name of ["Harbor Lights", "The Cartographer's Letters"]) await addToLibrary(page, name);
   await openTitle(page, "Harbor Lights");
   await chapterRow(page, "Chapter 2").getByRole("button", { name: "Download Chapter 2" }).click();
   await expect(chapterRow(page, "Chapter 2").getByText("Downloaded", { exact: true })).toBeVisible();
@@ -229,7 +223,7 @@ async function keepDownloadsUnder(page: Page, titleId: string) {
 
 test("keeps a download in the Downloaded filter after its Title joins another", async ({ page }) => {
   await start(page);
-  for (const name of ["The Cartographer's Letters", "Harbor Lights"]) await keepInLibrary(page, name);
+  for (const name of ["The Cartographer's Letters", "Harbor Lights"]) await addToLibrary(page, name);
   const currentId = decodeURIComponent(new URL(page.url()).pathname.split("/")[2]!);
   await chapterRow(page, "Chapter 5").getByRole("button", { name: "Download Chapter 5" }).click();
   await expect(chapterRow(page, "Chapter 5").getByText("Downloaded", { exact: true })).toBeVisible();

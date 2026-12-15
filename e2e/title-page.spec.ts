@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { expect, test } from "./support/own-server";
 import { E2E_PASSPHRASE } from "./support/passphrase";
 
 async function openMagusManga(page: Page) {
@@ -64,11 +65,9 @@ test("filters by language and picks another Release, which makes its group prefe
   await expect(first.getByText("Lumbre")).toHaveCount(0);
   await expect(page.getByText("New group")).toHaveCount(0);
 
-  // My languages are synced: a reload keeps Spanish selected. Restore afterwards.
+  // My languages are synced: a reload keeps Spanish selected.
   await page.reload();
   await expect(page.getByRole("checkbox", { name: "es" })).toBeChecked();
-  await page.getByRole("checkbox", { name: "es" }).uncheck();
-  await expect(page.getByRole("checkbox", { name: "es" })).not.toBeChecked();
 });
 
 test("names each Source once, even when a Title has two Listings on it", async ({ page }) => {

@@ -2,7 +2,8 @@
 // the server and a Reading Position that survives resizing and reloading.
 // Uses the stand-in Book "The Lighthouse Keeper's Almanac"; every paragraph of
 // its made-up text starts with a marker such as "[2.14]".
-import { expect, test, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { expect, test } from "./support/own-server";
 import { E2E_PASSPHRASE } from "./support/passphrase";
 
 test.use({ viewport: { width: 1000, height: 800 } });
@@ -104,12 +105,6 @@ test("turns pages and keeps my place when the window, text size or font changes,
   await expect(text(page).getByText(marker!, { exact: false })).toBeAttached();
   await expectStillVisible(page, marker!);
   await expect(status(page)).toHaveText(`Page ${narrow.page} of ${narrow.of}`);
-
-  // Back to the defaults for the tests that follow.
-  await page.getByRole("button", { name: "Text settings" }).click();
-  await page.getByRole("slider", { name: "Text size" }).fill("18");
-  await page.getByLabel("Font").selectOption("Literata");
-  await expectStillVisible(page, marker!);
 });
 
 test("offers themes, spacing, margins and scrolling, synced to my other devices", async ({ page, browser }) => {
@@ -155,13 +150,6 @@ test("offers themes, spacing, margins and scrolling, synced to my other devices"
   await expect(other.getByRole("slider", { name: "Margins" })).toHaveValue("4");
   await expectStillVisible(other, marker!);
   await otherDevice.close();
-
-  // Back to the defaults for the tests that follow.
-  await page.getByRole("radio", { name: "Paged" }).check();
-  await page.getByRole("radio", { name: "Light" }).check();
-  await page.getByRole("slider", { name: "Line spacing" }).fill("1.5");
-  await page.getByRole("slider", { name: "Margins" }).fill("2");
-  await expectStillVisible(page, marker!);
 });
 
 test("keeps my place in scrolling mode across a reload, and marks the Chapter read at its end", async ({ page }) => {
@@ -186,11 +174,4 @@ test("keeps my place in scrolling mode across a reload, and marks the Chapter re
   const row = (name: string) => page.getByRole("list", { name: "Chapter List" }).getByRole("listitem").filter({ hasText: name });
   await expect(row("Chapter 1").getByText("Read", { exact: true })).toBeVisible();
   await expect(row("Chapter 2").getByText("Read", { exact: true })).toHaveCount(0);
-
-  // Back to paged for anyone after.
-  await row("Chapter 2").getByRole("link", { name: /Chapter 2/ }).click();
-  await page.getByRole("button", { name: "Text settings" }).click();
-  const saved = page.waitForResponse((r) => r.url().includes("/api/preferences") && r.request().method() === "PATCH");
-  await page.getByRole("radio", { name: "Paged" }).check();
-  await saved;
 });

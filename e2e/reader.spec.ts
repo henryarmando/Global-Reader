@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { expect, test } from "./support/own-server";
 import { E2E_PASSPHRASE } from "./support/passphrase";
 
 async function openPaperLanterns(page: Page) {
@@ -46,8 +47,12 @@ test("reads a Chapter page by page, preloading the next pages", async ({ page })
 });
 
 test("resumes at my Reading Position after a reload and on another device", async ({ page, browser }) => {
-  // Continues from the previous test: Chapter 1, page 3.
   await openPaperLanterns(page);
+  await chapterRow(page, "Chapter 1").getByRole("link", { name: "Chapter 1" }).click();
+  await expect(page.getByText("Page 1 of 5")).toBeVisible();
+  await turn(page, "Next page");
+  await turn(page, "Next page");
+  await page.getByRole("link", { name: "Paper Lanterns" }).click();
   await page.getByRole("link", { name: /Continue reading.*Chapter 1.*page 3/ }).click();
   await expect(page.getByText("Page 3 of 5")).toBeVisible();
 
@@ -68,6 +73,8 @@ test("goes straight to the next Chapter at the end of a Chapter and marks the Ch
   await openPaperLanterns(page);
   await expect(chapterRow(page, "Chapter 1").getByText("Read", { exact: true })).toHaveCount(0);
   await chapterRow(page, "Chapter 1").getByRole("link", { name: "Chapter 1" }).click();
+  await expect(page.getByText("Page 1 of 5")).toBeVisible();
+  for (let i = 0; i < 3; i++) await turn(page, "Next page");
   await expect(page.getByText("Page 4 of 5")).toBeVisible();
   await expect(page.getByRole("link", { name: "Next Chapter" })).toHaveCount(0);
 
