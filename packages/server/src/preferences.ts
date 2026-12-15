@@ -7,6 +7,7 @@ import type { DatabaseSync } from "node:sqlite";
 /** How to tell a valid value for each preference. */
 const VALID: { [K in keyof Preferences]: (value: unknown) => value is Preferences[K] } = {
   showAdultContent: (v): v is boolean => typeof v === "boolean",
+  languages: (v): v is string[] => Array.isArray(v) && v.every((l) => typeof l === "string" && l.trim() !== ""),
 };
 
 export class InvalidPreferenceError extends Error {

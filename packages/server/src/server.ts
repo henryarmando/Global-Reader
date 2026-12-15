@@ -18,6 +18,7 @@ import { FileUrls } from "./file-urls";
 import { releaseContentRoute, sourceFileRoutes } from "./source-files";
 import { InvalidPreferenceError, PreferenceStore } from "./preferences";
 import { searchAllSources, type SearchTiming } from "./search/aggregator";
+import { registerTitleRoutes } from "./title-page";
 
 export interface ServerOptions {
   /** The passphrase that issues device tokens. */
@@ -108,6 +109,8 @@ export async function createServer(options: ServerOptions): Promise<FastifyInsta
             throw error;
           }
         });
+
+        await registerTitleRoutes(protectedApi, { registry, db, preferences, fileUrls });
       });
 
       api.setNotFoundHandler((_req, reply) => reply.code(404).send({ error: "Not found" }));

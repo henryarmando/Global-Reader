@@ -12,6 +12,13 @@ const MIGRATIONS: string[] = [
      key TEXT PRIMARY KEY,
      value TEXT NOT NULL
    )`,
+  `CREATE TABLE preferred_groups (
+     source_id TEXT NOT NULL,
+     listing_id TEXT NOT NULL,
+     group_id TEXT NOT NULL,
+     updated_at TEXT NOT NULL,
+     PRIMARY KEY (source_id, listing_id)
+   )`,
 ];
 
 /** Opens (creating if needed) the server's SQLite database in `dataDir`. */

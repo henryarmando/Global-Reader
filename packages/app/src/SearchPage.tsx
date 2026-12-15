@@ -9,6 +9,7 @@ import {
 } from "@global-reader/domain";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { getPreferences, search, setPreferences, UnauthorizedError } from "./api";
+import { followLink, titleHref } from "./router";
 
 type State =
   | { kind: "idle" }
@@ -152,7 +153,11 @@ function ResultCard({ title, sourceNames }: { title: Title; sourceNames: Map<str
         <div className="cover cover-missing" aria-hidden="true" />
       )}
       <div className="result-text">
-        <h2 className="title-name">{title.title}</h2>
+        <h2 className="title-name">
+          <a href={titleHref(title.id)} onClick={followLink}>
+            {title.title}
+          </a>
+        </h2>
         <p className="meta">
           <span className="media-type">{title.mediaType}</span>
           {title.authors.length > 0 && <span> · {title.authors.join(", ")}</span>}

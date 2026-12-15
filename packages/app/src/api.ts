@@ -1,5 +1,14 @@
 // The app's only way to reach the server. Holds this device's token.
-import type { MediaType, Preferences, SearchProgress } from "@global-reader/domain";
+import type {
+  ChapterList,
+  MediaType,
+  Preferences,
+  ScanlationGroup,
+  SearchProgress,
+  Source,
+  Title,
+  TitleDetails,
+} from "@global-reader/domain";
 
 const TOKEN_KEY = "global-reader.device-token";
 
@@ -94,5 +103,45 @@ export function setPreferences(changes: Partial<Preferences>): Promise<Preferenc
     method: "PATCH",
     headers: { "content-type": "application/json" },
     body: JSON.stringify(changes),
+  });
+}
+
+function titlePath(titleId: Title["id"]): string {
+  return `/api/titles/${encodeURIComponent(titleId)}`;
+}
+
+export function getTitle(titleId: Title["id"]): Promise<TitleDetails> {
+  return call<TitleDetails>(titlePath(titleId));
+}
+
+export interface ChapterListQuery {
+  /** Omitted means my languages. */
+  languages?: string[];
+  scanlationGroupId?: string;
+  sort: "oldest" | "newest";
+}
+
+export interface ChapterListAnswer {
+  entries: ChapterList;
+  sources: Source[];
+  /** Every language and Scanlation Group the Title has Releases in. */
+  languages: string[];
+  scanlationGroups: ScanlationGroup[];
+}
+
+export function getChapterList(titleId: Title["id"], query: ChapterListQuery): Promise<ChapterListAnswer> {
+  const params = new URLSearchParams();
+  for (const language of query.languages ?? []) params.append("language", language);
+  if (query.scanlationGroupId) params.set("scanlationGroup", query.scanlationGroupId);
+  params.set("sort", query.sort);
+  return call<ChapterListAnswer>(`${titlePath(titleId)}/chapters?${params}`);
+}
+
+/** Makes a Scanlation Group the Title's preferred group, as when I pick one of its Releases. */
+export async function setPreferredGroup(titleId: Title["id"], scanlationGroupId: string): Promise<void> {
+  await send(`${titlePath(titleId)}/preferred-group`, {
+    method: "PUT",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ scanlationGroupId }),
   });
 }
