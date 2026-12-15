@@ -20,6 +20,10 @@ _Avoid_: Repository, provider, site
 The part of the app that knows how to search and fetch from one **Source**.
 _Avoid_: Plugin, extension, scraper
 
+**Genre**:
+A label from the app's one shared list (Action, Romance, Mystery…); each **Source**'s own tags are mapped onto it.
+_Avoid_: Tag, category
+
 **Listing**:
 One **Title**'s entry on one **Source**. A **Title** found on three **Sources** has three **Listings**.
 _Avoid_: Result, entry
@@ -59,3 +63,11 @@ _Avoid_: Collection, shelf, bookmarks
 **Swift Reading**:
 A reading mode that flashes a text **Chapter** one word or one sentence at a time at a pace you set, silently.
 _Avoid_: Speed reading, RSVP, read-aloud
+
+**Reading Position**:
+Where you are in a **Chapter**: the page in an image **Chapter**, or a spot in the text of a text **Chapter**, shown as a page for the current layout.
+_Avoid_: Bookmark, progress, page (for text)
+
+**Reading Status**:
+Your state for a **Title** in your **Library**: Reading, Plan to Read, Completed, On Hold or Dropped.
+_Avoid_: Shelf, list
