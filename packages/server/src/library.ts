@@ -12,8 +12,8 @@ import type { FastifyInstance } from "fastify";
 import type { ConnectorRegistry } from "./connectors/registry";
 import type { FileUrls } from "./file-urls";
 import { ReadingPositions } from "./reading-position";
-import { listingRefsOf } from "./search/title-id";
-import { answer, mergeTitleDetails, refsOf, TitleSources } from "./title-page";
+import type { KnownTitles } from "./known-titles";
+import { answer, mergeTitleDetails, TitleSources } from "./title-page";
 
 interface Row {
   title_id: string;
@@ -49,6 +49,12 @@ export class Library {
   remove(titleId: string): void {
     this.db.prepare("DELETE FROM library WHERE title_id = ?").run(titleId);
   }
+
+  /** One Title joined another: its entry moves over, unless the other is already in the Library. */
+  join(from: string, into: string): void {
+    if (this.get(into)) this.remove(from);
+    else this.db.prepare("UPDATE library SET title_id = ? WHERE title_id = ?").run(into, from);
+  }
 }
 
 function toEntry(row: Row): Omit<LibraryEntry, "position"> {
@@ -60,15 +66,18 @@ const isMediaType = (v: unknown): v is MediaType => (MEDIA_TYPES as readonly unk
 
 export async function registerLibraryRoutes(
   api: FastifyInstance,
-  deps: { registry: ConnectorRegistry; db: DatabaseSync; fileUrls: FileUrls },
+  deps: { registry: ConnectorRegistry; db: DatabaseSync; fileUrls: FileUrls; titles: KnownTitles },
 ): Promise<void> {
   const library = new Library(deps.db);
+  deps.titles.onJoin((from, into) => library.join(from, into));
   const positions = new ReadingPositions(deps.db);
-  const sources = new TitleSources(deps.registry);
+  const sources = new TitleSources(deps.registry, deps.titles);
   const withPosition = (entry: Omit<LibraryEntry, "position">): LibraryEntry => ({
     ...entry,
-    position: positions.get(listingRefsOf(entry.titleId)) ?? null,
+    position: positions.get(deps.titles.listingsOf(entry.titleId) ?? []) ?? null,
   });
+  /** The id a Title is known by now; an id that has joined another Title names that one. */
+  const current = (titleId: string) => deps.titles.resolve(titleId) ?? titleId;
 
   /** The Library, optionally narrowed to some Media Types and Reading Statuses (each repeatable). */
   api.get<{ Querystring: { mediaType?: string | string[]; status?: string | string[] } }>(
@@ -88,7 +97,7 @@ export async function registerLibraryRoutes(
   );
 
   api.get<{ Params: { titleId: string } }>("/library/:titleId", async (req) => {
-    const entry = library.get(req.params.titleId);
+    const entry = library.get(current(req.params.titleId));
     return { entry: entry ? withPosition(entry) : null };
   });
 
@@ -97,7 +106,7 @@ export async function registerLibraryRoutes(
     "/library/:titleId",
     async (req, reply) =>
       answer(reply, async () => {
-        const { titleId } = req.params;
+        const titleId = current(req.params.titleId);
         const status = req.body?.status;
         if (status !== undefined && !isStatus(status)) {
           return reply.code(400).send({ error: `Give a Reading Status: ${READING_STATUSES.join(", ")}` });
@@ -105,7 +114,7 @@ export async function registerLibraryRoutes(
         if (library.get(titleId)) {
           if (status) library.setStatus(titleId, status);
         } else {
-          const details = mergeTitleDetails(await sources.details(refsOf(titleId), deps.fileUrls));
+          const details = mergeTitleDetails(await sources.details(sources.refs(titleId), deps.fileUrls));
           const { title, mediaType, authors, coverUrl } = details;
           library.add(titleId, { title, mediaType, authors, coverUrl }, status ?? "Plan to Read");
         }
@@ -114,7 +123,7 @@ export async function registerLibraryRoutes(
   );
 
   api.delete<{ Params: { titleId: string } }>("/library/:titleId", async (req, reply) => {
-    library.remove(req.params.titleId);
+    library.remove(current(req.params.titleId));
     return reply.code(204).send();
   });
 }

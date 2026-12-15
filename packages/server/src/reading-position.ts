@@ -1,7 +1,7 @@
 // The Reading Position API: where I am in each Title, synced across devices.
 import { parseTextLocator, type ReadingLocation, type ReadingPosition } from "@global-reader/domain";
 import type { DatabaseSync } from "node:sqlite";
-import type { ListingRef } from "./search/title-id";
+import type { ListingRef } from "./known-titles";
 
 /**
  * Each Title's Reading Position. Like the preferred group, it is stored against

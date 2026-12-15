@@ -3,7 +3,7 @@
 // Uses the stand-in Book "The Harbour Pilot's Notebook": Chapter 1 is a PDF with
 // selectable text, Chapter 2 a PDF of scanned pages.
 import { afterEach, describe, expect, it } from "vitest";
-import { titleIdFor } from "../src/search/title-id";
+import { titlePathOf } from "./support/titles";
 import { startTestServer, type TestServer } from "./support/test-server";
 
 let server: TestServer | undefined;
@@ -12,7 +12,8 @@ afterEach(async () => {
   server = undefined;
 });
 
-const titlePath = `/api/titles/${encodeURIComponent(titleIdFor([{ sourceId: "stand-in", id: "pilot-notebook" }]))}`;
+/** The API path of "The Harbour Pilot's Notebook", as search gives it. */
+const titlePath = async () => titlePathOf(server!, await server!.logIn(), "The Harbour Pilot's Notebook");
 
 describe("PDF Chapters", () => {
   it.each(["pilot-1-en", "pilot-2-en"])("come as a PDF file the file safety gate passed (%s)", async (releaseId) => {
@@ -31,8 +32,8 @@ describe("PDF Chapters", () => {
   it("keep my Reading Position as a page, and are read once I reach the last page", async () => {
     server = await startTestServer();
     const token = await server.logIn();
-    const save = (index: number, minute: number) =>
-      server!.fetch(`${titlePath}/reading-position`, {
+    const save = async (index: number, minute: number) =>
+      server!.fetch(`${await titlePath()}/reading-position`, {
         method: "PUT",
         token,
         json: {
@@ -43,13 +44,13 @@ describe("PDF Chapters", () => {
         },
       });
     const read = async () => {
-      const res = await server!.fetch(`${titlePath}/chapters?sort=oldest`, { token });
+      const res = await server!.fetch(`${await titlePath()}/chapters?sort=oldest`, { token });
       const { entries } = (await res.json()) as { entries: { chapter: { number: number }; read: boolean }[] };
       return entries.filter((e) => e.read).map((e) => e.chapter.number);
     };
 
     expect((await save(1, 0)).status).toBe(200);
-    expect(await (await server.fetch(`${titlePath}/reading-position`, { token })).json()).toMatchObject({
+    expect(await (await server.fetch(`${await titlePath()}/reading-position`, { token })).json()).toMatchObject({
       position: { releaseId: "pilot-1-en", location: { kind: "page", index: 1, pageCount: 3 } },
     });
     expect(await read()).toEqual([]);

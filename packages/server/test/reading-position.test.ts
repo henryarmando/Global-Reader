@@ -1,7 +1,7 @@
 // Test point 1: the Reading Position, saved and synced through the server API.
 import { afterEach, describe, expect, it } from "vitest";
 import { createStandInConnector, type StandInCatalogue } from "../src/connectors/stand-in";
-import { titleIdFor } from "../src/search/title-id";
+import { titlePathOf } from "./support/titles";
 import { startTestServer, type TestServer } from "./support/test-server";
 
 let server: TestServer | undefined;
@@ -47,7 +47,8 @@ function hollowLantern(releases: RawRelease[]) {
   });
 }
 
-const titlePath = `/api/titles/${encodeURIComponent(titleIdFor([{ sourceId: "a", id: "hl" }]))}`;
+/** The API path of "Hollow Lantern", as search gives it. */
+const titlePath = async () => titlePathOf(server!, await server!.logIn(), "Hollow Lantern");
 
 const at = (minute: number) => new Date(Date.UTC(2024, 5, 1, 12, minute)).toISOString();
 
@@ -56,11 +57,11 @@ function position(releaseId: string, index: number, pageCount: number, updatedAt
 }
 
 async function save(token: string, body: unknown) {
-  return server!.fetch(`${titlePath}/reading-position`, { method: "PUT", token, json: body });
+  return server!.fetch(`${await titlePath()}/reading-position`, { method: "PUT", token, json: body });
 }
 
 async function load(token: string) {
-  const res = await server!.fetch(`${titlePath}/reading-position`, { token });
+  const res = await server!.fetch(`${await titlePath()}/reading-position`, { token });
   expect(res.status).toBe(200);
   return ((await res.json()) as { position: unknown }).position;
 }
@@ -118,7 +119,7 @@ describe("Reading Position", () => {
     });
     const token = await server.logIn();
     const chosenGroups = async () => {
-      const res = await server!.fetch(`${titlePath}/chapters`, { token });
+      const res = await server!.fetch(`${await titlePath()}/chapters`, { token });
       const { entries } = (await res.json()) as { entries: { chosen: { scanlationGroup: { id: string } } }[] };
       return entries.map((e) => e.chosen.scanlationGroup.id);
     };
@@ -137,7 +138,7 @@ describe("Reading Position", () => {
     expect((await save(token, position("r1", 4, 4, at(0)))).status).toBe(400);
     expect((await save(token, { ...position("r1", 0, 4, at(0)), updatedAt: "yesterday" })).status).toBe(400);
     expect((await save(token, position("nope", 0, 4, at(0)))).status).toBe(404);
-    expect((await server.fetch(`${titlePath}/reading-position`)).status).toBe(401);
+    expect((await server.fetch(`${await titlePath()}/reading-position`)).status).toBe(401);
     expect(await load(token)).toBeNull();
   });
 
@@ -150,7 +151,7 @@ describe("Reading Position", () => {
     const phone = await server.logIn();
     const pc = await server.logIn();
     const readChapters = async () => {
-      const res = await server!.fetch(`${titlePath}/chapters?sort=newest`, { token: pc });
+      const res = await server!.fetch(`${await titlePath()}/chapters?sort=newest`, { token: pc });
       const { entries } = (await res.json()) as { entries: { chapter: { number: number }; read: boolean }[] };
       return entries.filter((e) => e.read).map((e) => e.chapter.number);
     };

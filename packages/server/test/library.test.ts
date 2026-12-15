@@ -1,7 +1,7 @@
 // Test point 1: the Library, kept and synced through the server API.
 import { afterEach, describe, expect, it } from "vitest";
 import { createStandInConnector, type StandInCatalogue } from "../src/connectors/stand-in";
-import { titleIdFor } from "../src/search/title-id";
+import { findTitle } from "./support/titles";
 import { startTestServer, type TestServer } from "./support/test-server";
 
 let server: TestServer | undefined;
@@ -32,8 +32,11 @@ function shelf() {
   });
 }
 
-const id = (listingId: string) => titleIdFor([{ sourceId: "a", id: listingId }]);
-const entryPath = (listingId: string) => `/api/library/${encodeURIComponent(id(listingId))}`;
+const NAMES: Record<string, string> = { m: "Moth Harbour", w: "Willow Line", b: "Bramble Book" };
+/** The id search gives the Title of one of the shelf's Listings; an unknown Listing gets an id never given out. */
+const id = async (listingId: string) =>
+  NAMES[listingId] ? (await findTitle(server!, await server!.logIn(), NAMES[listingId])).id : `never-given-out-${listingId}`;
+const entryPath = async (listingId: string) => `/api/library/${encodeURIComponent(await id(listingId))}`;
 
 interface Entry {
   titleId: string;
@@ -48,8 +51,8 @@ async function library(token: string, query = ""): Promise<Entry[]> {
   return ((await res.json()) as { entries: Entry[] }).entries;
 }
 
-const add = (token: string, listingId: string, status?: string) =>
-  server!.fetch(entryPath(listingId), { method: "PUT", token, json: status === undefined ? {} : { status } });
+const add = async (token: string, listingId: string, status?: string) =>
+  server!.fetch(await entryPath(listingId), { method: "PUT", token, json: status === undefined ? {} : { status } });
 
 describe("Library", () => {
   it("adds and removes Titles, and keeps them after a restart", async () => {
@@ -61,10 +64,10 @@ describe("Library", () => {
     expect((await add(token, "w")).status).toBe(200);
     expect((await library(token)).map((e) => e.title.title).sort()).toEqual(["Moth Harbour", "Willow Line"]);
     expect(await library(token)).toContainEqual(
-      expect.objectContaining({ titleId: id("m"), status: "Plan to Read", title: expect.objectContaining({ mediaType: "Manga" }) }),
+      expect.objectContaining({ titleId: await id("m"), status: "Plan to Read", title: expect.objectContaining({ mediaType: "Manga" }) }),
     );
 
-    expect((await server.fetch(entryPath("m"), { method: "DELETE", token })).status).toBe(204);
+    expect((await server.fetch(await entryPath("m"), { method: "DELETE", token })).status).toBe(204);
     server = await server.restart();
     expect((await library(await server.logIn())).map((e) => e.title.title)).toEqual(["Willow Line"]);
   });
@@ -74,7 +77,7 @@ describe("Library", () => {
     const phone = await server.logIn();
     const pc = await server.logIn();
     await add(phone, "m", "Reading");
-    expect(await library(pc)).toMatchObject([{ titleId: id("m"), status: "Reading" }]);
+    expect(await library(pc)).toMatchObject([{ titleId: await id("m"), status: "Reading" }]);
 
     for (const status of ["Completed", "On Hold", "Dropped", "Plan to Read"]) {
       expect((await add(pc, "m", status)).status).toBe(200);
@@ -104,14 +107,14 @@ describe("Library", () => {
     expect(await library(token, "?status=Reading")).toMatchObject([{ position: null }]);
 
     const position = { sourceId: "a", releaseId: "m2", location: { kind: "page", index: 1, pageCount: 4 }, updatedAt: "2024-06-01T00:00:00.000Z" };
-    await server.fetch(`/api/titles/${encodeURIComponent(id("m"))}/reading-position`, { method: "PUT", token, json: position });
+    await server.fetch(`/api/titles/${encodeURIComponent(await id("m"))}/reading-position`, { method: "PUT", token, json: position });
 
     expect(await library(token, "?status=Reading")).toMatchObject([
-      { titleId: id("m"), position: { sourceId: "a", releaseId: "m2", chapter: { number: 2 }, location: { index: 1 } } },
+      { titleId: await id("m"), position: { sourceId: "a", releaseId: "m2", chapter: { number: 2 }, location: { index: 1 } } },
     ]);
-    const one = await server.fetch(entryPath("m"), { token });
+    const one = await server.fetch(await entryPath("m"), { token });
     expect(await one.json()).toMatchObject({ entry: { status: "Reading", position: { releaseId: "m2" } } });
-    expect(await (await server.fetch(entryPath("w"), { token })).json()).toEqual({ entry: null });
+    expect(await (await server.fetch(await entryPath("w"), { token })).json()).toEqual({ entry: null });
   });
 
   it("refuses unknown Titles, unknown statuses and filters, and devices without a token", async () => {
@@ -124,7 +127,7 @@ describe("Library", () => {
     expect((await server.fetch("/api/library?status=Abandoned", { token })).status).toBe(400);
     expect((await server.fetch("/api/library?mediaType=Comic", { token })).status).toBe(400);
     expect((await server.fetch("/api/library")).status).toBe(401);
-    expect((await server.fetch(entryPath("m"), { method: "PUT", json: {} })).status).toBe(401);
+    expect((await server.fetch(await entryPath("m"), { method: "PUT", json: {} })).status).toBe(401);
     expect(await library(token)).toEqual([]);
   });
 });

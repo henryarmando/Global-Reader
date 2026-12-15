@@ -59,7 +59,7 @@ export interface ListingDetails extends Listing {
 
 /** One work in one Media Type, combined from one or more Listings. */
 export interface Title {
-  /** Identifies the Title by its Listings; see the server's title-id module. */
+  /** Stable id the server gives a Title when it first finds it; it outlives changes in which Sources answer. */
   id: string;
   title: string;
   mediaType: MediaType;

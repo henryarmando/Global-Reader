@@ -1,5 +1,5 @@
 // The Title page API: a Title's merged details and its Chapter List.
-// A Title is addressed by its id, which names its Listings (see search/title-id).
+// A Title is addressed by the id search gave it (see known-titles.ts).
 import { buildChapterList, chapterKey, type ListingDetails, type ReadingPosition, type Release, type Source, type TitleDetails } from "@global-reader/domain";
 import type { DatabaseSync } from "node:sqlite";
 import type { FastifyInstance, FastifyReply } from "fastify";
@@ -8,7 +8,7 @@ import type { ConnectorRegistry } from "./connectors/registry";
 import type { FileUrls } from "./file-urls";
 import type { PreferenceStore } from "./preferences";
 import { isAtEnd, parseUpdate, ReadChapters, ReadingPositions } from "./reading-position";
-import { listingRefsOf, type ListingRef } from "./search/title-id";
+import type { KnownTitles, ListingRef } from "./known-titles";
 
 export class TitleNotFoundError extends Error {
   constructor(message: string) {
@@ -17,18 +17,19 @@ export class TitleNotFoundError extends Error {
   }
 }
 
-/** The Listings a Title id names; a malformed id is a Title no Source knows. */
-export function refsOf(titleId: string): ListingRef[] {
-  try {
-    return listingRefsOf(titleId);
-  } catch {
-    throw new TitleNotFoundError(`no Title ${titleId}`);
-  }
-}
-
 /** Reaches the Sources of one Title's Listings. */
 export class TitleSources {
-  constructor(private readonly registry: ConnectorRegistry) {}
+  constructor(
+    private readonly registry: ConnectorRegistry,
+    private readonly titles: KnownTitles,
+  ) {}
+
+  /** The Listings of a Title; throws TitleNotFoundError for an id search never gave out. */
+  refs(titleId: string): ListingRef[] {
+    const refs = this.titles.listingsOf(titleId);
+    if (!refs || refs.length === 0) throw new TitleNotFoundError(`no Title ${titleId}`);
+    return refs;
+  }
 
   connector(ref: ListingRef) {
     const connector = this.registry.get(ref.sourceId);
@@ -127,9 +128,10 @@ export function mergeTitleDetails(found: { source: Source; listing: ListingDetai
 
 export async function registerTitleRoutes(
   api: FastifyInstance,
-  deps: { registry: ConnectorRegistry; db: DatabaseSync; preferences: PreferenceStore; fileUrls: FileUrls },
+  deps: { registry: ConnectorRegistry; db: DatabaseSync; preferences: PreferenceStore; fileUrls: FileUrls; titles: KnownTitles },
 ): Promise<void> {
-  const sources = new TitleSources(deps.registry);
+  const sources = new TitleSources(deps.registry, deps.titles);
+  const refsOf = (titleId: string) => sources.refs(titleId);
   const preferredGroups = new PreferredGroups(deps.db);
   const positions = new ReadingPositions(deps.db);
   const readChapters = new ReadChapters(deps.db);

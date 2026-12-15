@@ -2,7 +2,7 @@
 // synced across devices, and Reading Positions in a Text Chapter.
 import { afterEach, describe, expect, it } from "vitest";
 import { createStandInConnector } from "../src/connectors/stand-in";
-import { titleIdFor } from "../src/search/title-id";
+import { titlePathOf } from "./support/titles";
 import { startTestServer, type TestServer } from "./support/test-server";
 
 let server: TestServer | undefined;
@@ -79,18 +79,19 @@ function saltRoads() {
   });
 }
 
-const titlePath = `/api/titles/${encodeURIComponent(titleIdFor([{ sourceId: "a", id: "sr" }]))}`;
+/** The API path of "Salt Roads", as search gives it. */
+const titlePath = async () => titlePathOf(server!, await server!.logIn(), "Salt Roads");
 
 describe("Reading Position in a Text Chapter", () => {
-  const save = (token: string, releaseId: string, location: unknown, minute: number) =>
-    server!.fetch(`${titlePath}/reading-position`, {
+  const save = async (token: string, releaseId: string, location: unknown, minute: number) =>
+    server!.fetch(`${await titlePath()}/reading-position`, {
       method: "PUT",
       token,
       json: { sourceId: "a", releaseId, location, updatedAt: new Date(Date.UTC(2024, 5, 1, 12, minute)).toISOString() },
     });
 
   const readChapters = async (token: string) => {
-    const res = await server!.fetch(`${titlePath}/chapters?sort=oldest`, { token });
+    const res = await server!.fetch(`${await titlePath()}/chapters?sort=oldest`, { token });
     const { entries } = (await res.json()) as { entries: { chapter: { number: number }; read: boolean }[] };
     return entries.filter((e) => e.read).map((e) => e.chapter.number);
   };
@@ -100,7 +101,7 @@ describe("Reading Position in a Text Chapter", () => {
     const token = await server.logIn();
 
     expect((await save(token, "sr-1", { kind: "text", locator: "3:1250" }, 0)).status).toBe(200);
-    const res = await server.fetch(`${titlePath}/reading-position`, { token });
+    const res = await server.fetch(`${await titlePath()}/reading-position`, { token });
     expect(await res.json()).toMatchObject({
       position: { chapter: { number: 1 }, releaseId: "sr-1", location: { kind: "text", locator: "3:1250" } },
     });

@@ -6,5 +6,5 @@ export { createStandInConnector, type StandInCatalogue, type StandInOptions } fr
 export { DEFAULT_FILE_LIMITS, type FileLimits } from "./file-safety";
 export { createGutenbergConnector, type GutenbergOptions } from "./connectors/gutenberg";
 export { createStandardEbooksConnector, type StandardEbooksOptions } from "./connectors/standard-ebooks";
-export { titleIdFor, listingRefsOf, type ListingRef } from "./search/title-id";
+export type { ListingRef } from "./known-titles";
 export { createMangaDexConnector, type MangaDexOptions } from "./connectors/mangadex";

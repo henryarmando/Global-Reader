@@ -1,0 +1,122 @@
+// Test point 1: a Title keeps its id however many of its Sources answer a search,
+// so the Library, Reading Position and Chapter List always agree on it.
+import { afterEach, describe, expect, it } from "vitest";
+import { createStandInConnector, type Connector, type StandInCatalogue } from "../src/index";
+import { searchTitles } from "./support/titles";
+import { startTestServer, type TestServer } from "./support/test-server";
+
+let server: TestServer | undefined;
+afterEach(async () => {
+  await server?.close();
+  server = undefined;
+});
+
+type RawListing = StandInCatalogue["listings"][number];
+type RawRelease = StandInCatalogue["releases"][number];
+
+const lantern = (id: string): RawListing => ({
+  id,
+  title: "Hollow Lantern",
+  alternateTitles: [],
+  mediaType: "Manga",
+  authors: ["Mira Oka"],
+  contentRating: "Safe",
+  genres: [],
+  status: "Ongoing",
+});
+
+const release = (id: string, listingId: string, number: number): RawRelease => ({
+  id,
+  listingId,
+  chapter: { number },
+  language: "en",
+  scanlationGroup: { id: `g-${listingId}`, name: `Group ${listingId}` },
+  publishedAt: new Date(Date.UTC(2024, 0, number)).toISOString(),
+});
+
+function source(id: string, listing: RawListing, releases: RawRelease[]): Connector {
+  return createStandInConnector({
+    catalogue: { source: { id, name: `Source ${id}` }, mediaTypes: ["Manga"], listings: [listing], releases, contents: {} },
+  });
+}
+
+/** A Source whose search can be switched off, as when it is down or slow. */
+function flaky(connector: Connector) {
+  const state = { up: true };
+  const wrapped: Connector = {
+    ...connector,
+    search: (query, signal) => (state.up ? connector.search(query, signal) : Promise.reject(new Error("down"))),
+  };
+  return { connector: wrapped, state };
+}
+
+const lanternIds = async (token: string) =>
+  (await searchTitles(server!, token, "Hollow Lantern")).filter((t) => t.title === "Hollow Lantern").map((t) => t.id);
+
+describe("Title identity", () => {
+  it("keeps a Title's id when another Source starts answering, so the Library and Reading Position follow it", async () => {
+    const b = flaky(source("b", lantern("hl-b"), [release("b2", "hl-b", 2)]));
+    server = await startTestServer({ connectors: [source("a", lantern("hl"), [release("a1", "hl", 1)]), b.connector] });
+    const token = await server.logIn();
+
+    b.state.up = false;
+    const [alone] = await lanternIds(token);
+    expect((await server.fetch(`/api/library/${encodeURIComponent(alone!)}`, { method: "PUT", token, json: { status: "Reading" } })).status).toBe(200);
+
+    b.state.up = true;
+    const [together, ...others] = await lanternIds(token);
+    expect(others).toEqual([]);
+    expect(together).toBe(alone);
+
+    // Reading Source b's Chapter is remembered for the Title the Library holds.
+    const position = { sourceId: "b", releaseId: "b2", location: { kind: "page", index: 0, pageCount: 3 }, updatedAt: "2024-06-01T00:00:00.000Z" };
+    const put = await server.fetch(`/api/titles/${encodeURIComponent(together!)}/reading-position`, { method: "PUT", token, json: position });
+    expect(put.status).toBe(200);
+    const entry = await (await server.fetch(`/api/library/${encodeURIComponent(alone!)}`, { token })).json();
+    expect(entry).toMatchObject({ entry: { status: "Reading", position: { sourceId: "b", releaseId: "b2" } } });
+
+    // A search where Source b is down again still finds the same Title, with b's Chapters.
+    b.state.up = false;
+    expect(await lanternIds(token)).toEqual([alone]);
+    const list = await (await server.fetch(`/api/titles/${encodeURIComponent(alone!)}/chapters`, { token })).json();
+    expect((list as { entries: { chosen: { id: string } }[] }).entries.map((e) => e.chosen.id)).toEqual(["a1", "b2"]);
+  });
+
+  it("joins two Titles first found apart, keeping the older id working", async () => {
+    const a = flaky(source("a", lantern("hl"), [release("a1", "hl", 1)]));
+    const b = flaky(source("b", lantern("hl-b"), [release("b2", "hl-b", 2)]));
+    server = await startTestServer({ connectors: [a.connector, b.connector] });
+    const token = await server.logIn();
+
+    b.state.up = false;
+    const [fromA] = await lanternIds(token);
+    await server.fetch(`/api/library/${encodeURIComponent(fromA!)}`, { method: "PUT", token, json: { status: "On Hold" } });
+    b.state.up = true;
+    a.state.up = false;
+    const [fromB] = await lanternIds(token);
+    expect(fromB).not.toBe(fromA);
+
+    a.state.up = true;
+    const joined = await lanternIds(token);
+    expect(joined).toHaveLength(1);
+    for (const id of [fromA!, fromB!]) {
+      const title = await (await server.fetch(`/api/titles/${encodeURIComponent(id)}`, { token })).json();
+      expect((title as { sources: { listingId: string }[] }).sources.map((s) => s.listingId).sort()).toEqual(["hl", "hl-b"]);
+      const entry = await (await server.fetch(`/api/library/${encodeURIComponent(id)}`, { token })).json();
+      expect(entry).toMatchObject({ entry: { titleId: joined[0], status: "On Hold" } });
+    }
+    const library = (await (await server.fetch("/api/library", { token })).json()) as { entries: unknown[] };
+    expect(library.entries).toHaveLength(1);
+  });
+
+  it("keeps Title ids across a restart and answers 404 for ids it never gave out", async () => {
+    server = await startTestServer({ connectors: [source("a", lantern("hl"), [release("a1", "hl", 1)])] });
+    const [before] = await lanternIds(await server.logIn());
+    server = await server.restart();
+    const token = await server.logIn();
+    expect((await server.fetch(`/api/titles/${encodeURIComponent(before!)}`, { token })).status).toBe(200);
+    expect(await lanternIds(token)).toEqual([before]);
+    expect((await server.fetch("/api/titles/never-given-out", { token })).status).toBe(404);
+    expect((await server.fetch(`/api/titles/${encodeURIComponent("a:hl")}`, { token })).status).toBe(404);
+  });
+});

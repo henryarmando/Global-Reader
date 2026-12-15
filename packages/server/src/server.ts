@@ -20,6 +20,7 @@ import { InvalidPreferenceError, PreferenceStore } from "./preferences";
 import { searchAllSources, type SearchTiming } from "./search/aggregator";
 import { registerLibraryRoutes } from "./library";
 import { registerTitleRoutes } from "./title-page";
+import { KnownTitles } from "./known-titles";
 
 export interface ServerOptions {
   /** The passphrase that issues device tokens. */
@@ -42,6 +43,12 @@ export async function createServer(options: ServerOptions): Promise<FastifyInsta
   const registry = new ConnectorRegistry(options.connectors);
   const preferences = new PreferenceStore(db);
   const fileUrls = new FileUrls(options.passphrase);
+  const titles = new KnownTitles(db);
+  // A page order chosen for a Title follows it when it joins another.
+  titles.onJoin((from, into) => {
+    const { [from]: chosen, ...others } = preferences.get().readingDirections;
+    if (chosen) preferences.update({ readingDirections: { [into]: chosen, ...others } });
+  });
   const fileLimits = { ...DEFAULT_FILE_LIMITS, ...options.fileLimits };
 
   const app = Fastify({ logger: options.logger ?? false });
@@ -91,6 +98,7 @@ export async function createServer(options: ServerOptions): Promise<FastifyInsta
               await searchAllSources(registry.all(), { text, mediaTypes, contentRatings }, write, {
                 ...options.search,
                 signal: cancel.signal,
+                combine: (listings) => titles.combine(listings),
                 prepareListing: (connector, listing) => fileUrls.listing(connector, listing),
               });
             }
@@ -111,8 +119,8 @@ export async function createServer(options: ServerOptions): Promise<FastifyInsta
           }
         });
 
-        await registerTitleRoutes(protectedApi, { registry, db, preferences, fileUrls });
-        await registerLibraryRoutes(protectedApi, { registry, db, fileUrls });
+        await registerTitleRoutes(protectedApi, { registry, db, preferences, fileUrls, titles });
+        await registerLibraryRoutes(protectedApi, { registry, db, fileUrls, titles });
       });
 
       api.setNotFoundHandler((_req, reply) => reply.code(404).send({ error: "Not found" }));

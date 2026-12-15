@@ -1,40 +1,46 @@
-// Combines Listings from different Sources into Titles.
+// When two Listings from different Sources are the same Title.
 //
 // Two Listings are the same Title only when all three agree:
 //   - a normalized title or alternate title of one matches one of the other's,
 //   - they share an author (compared regardless of name order), and
 //   - they have the same Media Type.
 // Anything less stays separate: wrongly merging two works is worse than
-// showing one work twice.
+// showing one work twice. Listings without any author therefore never merge.
+// Grouping is not transitive: a Listing joins a Title only when it matches
+// every Listing already in it (see known-titles.ts).
 import type { LatestChapter, Listing, Title } from "@global-reader/domain";
-import { titleIdFor } from "./title-id";
+import { normalizeName } from "../text/normalize";
 
-/** Groups Listings into Titles, keeping the order in which Titles first appear. */
-export function combineListings(listings: Listing[]): Title[] {
-  const keys = listings.map(matchKeys);
-  const parent = listings.map((_, i) => i);
-  const root = (i: number): number => (parent[i] === i ? i : (parent[i] = root(parent[i]!)));
+/** The parts of a Listing that decide whether it is the same Title as another. */
+export type ListingNames = Pick<Listing, "title" | "alternateTitles" | "authors" | "mediaType">;
 
-  for (let i = 0; i < listings.length; i++) {
-    for (let j = i + 1; j < listings.length; j++) {
-      if (sameTitle(keys[i]!, keys[j]!)) parent[root(j)] = root(i);
-    }
-  }
-
-  const groups = new Map<number, Listing[]>();
-  listings.forEach((listing, i) => {
-    const group = groups.get(root(i)) ?? [];
-    group.push(listing);
-    groups.set(root(i), group);
-  });
-  return [...groups.values()].map(toTitle);
+export interface MatchKeys {
+  mediaType: Listing["mediaType"];
+  names: Set<string>;
+  authors: Set<string>;
 }
 
-function toTitle(group: Listing[]): Title {
+export function matchKeys(listing: ListingNames): MatchKeys {
+  return {
+    mediaType: listing.mediaType,
+    names: new Set([listing.title, ...(listing.alternateTitles ?? [])].map(normalizeName).filter(Boolean)),
+    authors: new Set(listing.authors.map(normalizeAuthor).filter(Boolean)),
+  };
+}
+
+/** Whether two Listings pass all three checks. */
+export function sameTitle(a: MatchKeys, b: MatchKeys): boolean {
+  if (a.mediaType !== b.mediaType) return false;
+  if (![...a.names].some((n) => b.names.has(n))) return false;
+  return [...a.authors].some((n) => b.authors.has(n));
+}
+
+/** The Title made of these Listings, with the Source that has the most recent Chapter leading. */
+export function titleOf(id: string, group: Listing[]): Title {
   const listings = [...group].sort((a, b) => compareLatest(b.latestChapter, a.latestChapter));
   const lead = listings[0]!;
   return {
-    id: titleIdFor(listings),
+    id,
     title: lead.title,
     mediaType: lead.mediaType,
     authors: lead.authors,
@@ -53,39 +59,7 @@ function compareLatest(a: LatestChapter | undefined, b: LatestChapter | undefine
   return Date.parse(a.publishedAt) - Date.parse(b.publishedAt);
 }
 
-interface MatchKeys {
-  mediaType: Listing["mediaType"];
-  names: Set<string>;
-  authors: Set<string>;
-}
-
-function matchKeys(listing: Listing): MatchKeys {
-  return {
-    mediaType: listing.mediaType,
-    names: new Set([listing.title, ...(listing.alternateTitles ?? [])].map(normalize).filter(Boolean)),
-    authors: new Set(listing.authors.map(normalizeAuthor).filter(Boolean)),
-  };
-}
-
-function sameTitle(a: MatchKeys, b: MatchKeys): boolean {
-  if (a.mediaType !== b.mediaType) return false;
-  if (![...a.names].some((n) => b.names.has(n))) return false;
-  if (a.authors.size === 0 && b.authors.size === 0) return true;
-  return [...a.authors].some((n) => b.authors.has(n));
-}
-
-/** Lower case, accents and apostrophes dropped, other punctuation as spaces. */
-function normalize(text: string): string {
-  return text
-    .normalize("NFKD")
-    .replace(/\p{M}/gu, "")
-    .toLowerCase()
-    .replace(/['’ʼ]/g, "")
-    .replace(/[^\p{L}\p{N}]+/gu, " ")
-    .trim();
-}
-
 /** "Austen, Jane" and "Jane Austen" compare equal. */
 function normalizeAuthor(name: string): string {
-  return normalize(name).split(" ").filter(Boolean).sort().join(" ");
+  return normalizeName(name).split(" ").filter(Boolean).sort().join(" ");
 }

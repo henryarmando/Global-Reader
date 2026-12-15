@@ -6,6 +6,7 @@
 import type { Listing, ListingDetails, Release, Source } from "@global-reader/domain";
 import { gunzipSync } from "node:zlib";
 import { ListingNotFoundError, ReleaseNotFoundError, type Connector, type SearchQuery } from "../connector";
+import { normalizeName, searchWords } from "../../text/normalize";
 
 /** A generic, honest User-Agent: names the app, never the person running it. */
 export const GUTENBERG_USER_AGENT = "GlobalReader/0.1 (personal reading app)";
@@ -81,7 +82,7 @@ export function createGutenbergConnector(options: GutenbergOptions = {}): Connec
     async search({ text, mediaTypes, contentRatings }: SearchQuery, signal) {
       if (mediaTypes && !mediaTypes.includes("Book")) return [];
       if (contentRatings && !contentRatings.includes("Safe")) return [];
-      const words = normalize(text).split(" ").filter(Boolean);
+      const words = searchWords(text);
       if (words.length === 0) return [];
       const results: Listing[] = [];
       for (const book of (await loadCatalogue(signal)).values()) {
@@ -173,7 +174,7 @@ function parseCatalogue(csv: string): Map<string, Book> {
       authors: split(row[authors!]).flatMap(authorName),
       genres: genresOf(split(row[subjects!]), split(row[bookshelves!])),
     };
-    books.set(book.id, { ...book, searchText: normalize([book.title, ...book.authors].join(" ")) });
+    books.set(book.id, { ...book, searchText: normalizeName([book.title, ...book.authors].join(" ")) });
   }
   return books;
 }
@@ -266,11 +267,3 @@ function decodeXml(text: string): string {
   });
 }
 
-function normalize(text: string): string {
-  return text
-    .toLowerCase()
-    .normalize("NFKD")
-    .replace(/\p{M}/gu, "")
-    .replace(/[^\p{L}\p{N}]+/gu, " ")
-    .trim();
-}

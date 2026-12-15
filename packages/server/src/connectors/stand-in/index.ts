@@ -23,6 +23,7 @@ import { drawEpub } from "./epub";
 import { drawDuskCrossingChapter } from "./dusk-crossing";
 import { drawScannedPdf, drawTextPdf } from "./pdf";
 import defaultCatalogue from "./catalogue.json" with { type: "json" };
+import { normalizeName, searchWords } from "../../text/normalize";
 
 /** The stand-in's raw catalogue format: what its "Source" would answer with. */
 export interface StandInCatalogue {
@@ -126,12 +127,12 @@ export function createStandInConnector(options: StandInOptions = {}): Connector 
     rateLimit: options.rateLimit ?? { requests: 5, perMs: 1000 },
 
     async search({ text, mediaTypes, contentRatings }: SearchQuery) {
-      const words = normalize(text).split(" ").filter(Boolean);
+      const words = searchWords(text);
       return catalogue.listings
         .filter((l) => !mediaTypes || mediaTypes.includes(l.mediaType))
         .filter((l) => !contentRatings || contentRatings.includes(l.contentRating))
         .filter((l) => {
-          const haystack = normalize([l.title, ...l.alternateTitles, ...l.authors].join(" "));
+          const haystack = normalizeName([l.title, ...l.alternateTitles, ...l.authors].join(" "));
           return words.every((w) => haystack.includes(w));
         })
         .map((l) => toListing(details(l)));
@@ -170,13 +171,6 @@ export function createStandInConnector(options: StandInOptions = {}): Connector 
   };
 }
 
-function normalize(text: string): string {
-  return text
-    .toLowerCase()
-    .normalize("NFKD")
-    .replace(/[^\p{L}\p{N}]+/gu, " ")
-    .trim();
-}
 
 function coverDataUrl(title: string, colour: string): string {
   const initial = title.trim().charAt(0).toUpperCase();

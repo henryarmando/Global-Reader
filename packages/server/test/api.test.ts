@@ -301,6 +301,27 @@ describe("combining Listings into Titles", () => {
     expect(titles).toHaveLength(2);
   });
 
+  it("keeps Listings apart when neither names an author, since they can't share one", async () => {
+    const titles = await searchAcross(
+      "poems",
+      catalogue("shelf-a", [{ ...book("a-1", "Poems", "x"), authors: [] }]),
+      catalogue("shelf-b", [{ ...book("b-1", "Poems", "x"), authors: [] }]),
+    );
+    expect(titles.map(sources)).toEqual(expect.arrayContaining([["shelf-a"], ["shelf-b"]]));
+    expect(titles).toHaveLength(2);
+  });
+
+  it("joins a Listing to a Title only when it matches every Listing in it, not through a third", async () => {
+    // b shares a title with a and an author with c; a and c share nothing.
+    const titles = await searchAcross(
+      "lantern",
+      catalogue("shelf-a", [{ ...book("a-1", "Lantern", "Ana Ito"), alternateTitles: [] }]),
+      catalogue("shelf-b", [{ ...book("b-1", "Lantern", "Ana Ito"), alternateTitles: ["Lantern Song"], authors: ["Ana Ito", "Ben Ode"] }]),
+      catalogue("shelf-c", [{ ...book("c-1", "Lantern Song", "Ben Ode") }]),
+    );
+    expect(titles.map(sources)).toEqual([["shelf-a", "shelf-b"], ["shelf-c"]]);
+  });
+
   it("keeps a light novel and its manga adaptation as separate Titles", async () => {
     const titles = await searchAcross(
       "yamazaki",

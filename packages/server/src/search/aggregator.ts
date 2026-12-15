@@ -1,7 +1,6 @@
 // Fans one search out to every Source at once and reports progress as each answers.
-import type { Listing, SearchProgress, SourceSearchState } from "@global-reader/domain";
+import type { Listing, SearchProgress, SourceSearchState, Title } from "@global-reader/domain";
 import type { Connector, SearchQuery } from "../connectors/connector";
-import { combineListings } from "./titles";
 
 export interface SearchTiming {
   /** After this long a Source that hasn't answered is reported as "still searching". */
@@ -26,11 +25,13 @@ export async function searchAllSources(
   onProgress: (progress: SearchProgress) => void,
   options: SearchTiming & {
     signal?: AbortSignal;
+    /** Groups the Listings answered so far into Titles (see known-titles.ts). */
+    combine: (listings: Listing[]) => Title[];
     /** Adjusts each Listing a Source gives before it is combined, e.g. to swap in server image URLs. */
     prepareListing?: (connector: Connector, listing: Listing) => Listing;
-  } = {},
+  },
 ): Promise<void> {
-  const { signal: _signal, prepareListing, ...timingOptions } = options;
+  const { signal: _signal, prepareListing, combine, ...timingOptions } = options;
   const timing = { ...DEFAULT_SEARCH_TIMING, ...withoutUndefined(timingOptions) };
   const states = new Map<string, SourceSearchState>(connectors.map((c) => [c.source.id, "searching"]));
   const listings = new Map<string, Listing[]>();
@@ -40,7 +41,7 @@ export async function searchAllSources(
     if (options.signal?.aborted) return;
     onProgress({
       sources: connectors.map((c) => ({ source: c.source, state: states.get(c.source.id)! })),
-      titles: combineListings([...listings.values()].flat()),
+      titles: combine([...listings.values()].flat()),
       done: [...states.values()].every(finished),
     });
   };
