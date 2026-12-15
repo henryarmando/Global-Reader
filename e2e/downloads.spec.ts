@@ -82,3 +82,43 @@ test("reads a downloaded Text Chapter with no connection", async ({ page, contex
   await expect(page.frameLocator('iframe[title="Chapter text"]').getByText(/^\[1\.1\]/)).toBeVisible();
   await expect(page.getByText(/Page 1 of \d+/)).toBeVisible();
 });
+
+test("downloads a whole Volume and a range of Chapters, shows progress and removes downloads", async ({ page }) => {
+  await start(page);
+  await openTitle(page, "Harbor Lights");
+
+  // Hold back one page so the download's progress can be seen part way.
+  let letThrough!: () => void;
+  const held = new Promise<void>((resolve) => (letThrough = resolve));
+  await page.route("**/releases/harbor-3-en/files/1?*", async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.getByRole("button", { name: "Download Volume 2" }).click();
+  await expect(chapterRow(page, "Chapter 3").getByText("Downloading 1 of 2")).toBeVisible();
+  await expect(chapterRow(page, "Chapter 3").getByRole("progressbar", { name: "Downloading Chapter 3" })).toBeVisible();
+  letThrough();
+  for (const chapter of ["Chapter 3", "Chapter 4"]) {
+    await expect(chapterRow(page, chapter).getByText("Downloaded", { exact: true })).toBeVisible();
+  }
+  await expect(chapterRow(page, "Chapter 5").getByRole("button", { name: "Download Chapter 5" })).toBeVisible();
+
+  await page.getByLabel("From Chapter").selectOption("1");
+  await page.getByLabel("To Chapter").selectOption("2");
+  await page.getByRole("button", { name: "Download range" }).click();
+  for (const chapter of ["Chapter 1", "Chapter 2"]) {
+    await expect(chapterRow(page, chapter).getByText("Downloaded", { exact: true })).toBeVisible();
+  }
+
+  await page.getByRole("link", { name: "Downloads" }).click();
+  const downloads = page.getByRole("list", { name: "Downloads of Harbor Lights" }).getByRole("listitem");
+  await expect(downloads).toHaveCount(4);
+  await expect(downloads.filter({ hasText: "Chapter 1" })).toContainText("Gull Scans");
+  await expect(downloads.filter({ hasText: "Chapter 1" })).toContainText("Downloaded");
+
+  await downloads.filter({ hasText: "Chapter 3" }).getByRole("button", { name: "Remove download of Chapter 3" }).click();
+  await expect(downloads).toHaveCount(3);
+  await page.reload();
+  await expect(downloads).toHaveCount(3);
+  await expect(downloads.filter({ hasText: "Chapter 3" })).toHaveCount(0);
+});

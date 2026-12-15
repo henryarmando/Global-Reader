@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { storedToken } from "./api";
+import { DownloadsPage } from "./downloads/DownloadsPage";
 import { LibraryPage } from "./LibraryPage";
 import { ReaderPage } from "./ReaderPage";
 import { followLink, useRoute } from "./router";
@@ -23,6 +24,9 @@ export function App() {
             <a href="/library" onClick={followLink} aria-current={route.page === "library" ? "page" : undefined}>
               Library
             </a>
+            <a href="/downloads" onClick={followLink} aria-current={route.page === "downloads" ? "page" : undefined}>
+              Downloads
+            </a>
           </nav>
         )}
       </header>
@@ -36,6 +40,8 @@ export function App() {
             release={{ sourceId: route.sourceId, id: route.releaseId }}
             onLocked={lock}
           />
+        ) : route.page === "downloads" ? (
+          <DownloadsPage onLocked={lock} />
         ) : route.page === "library" ? (
           <LibraryPage onLocked={lock} />
         ) : route.page === "title" ? (
