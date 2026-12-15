@@ -375,6 +375,28 @@ describe("Chapter List", () => {
     ]);
   });
 
+  it("shows a Book offered whole on two Sources as one numbered row, the other Source's Release an alternative", async () => {
+    const book = (sourceId: string, listingId: string, author: string, day: number) =>
+      createStandInConnector({
+        catalogue: {
+          source: { id: sourceId, name: `Source ${sourceId}` },
+          mediaTypes: ["Book"],
+          listings: [manga(listingId, { mediaType: "Book", authors: [author], status: "Completed" })],
+          releases: [rel(1, undefined, day, { listingId, title: "Hollow Lantern" })],
+          contents: {},
+        },
+      });
+    server = await startTestServer({
+      connectors: [book("a", "hl", "Mira Oka", 1), book("b", "hl-book", "Oka, Mira", 2)],
+    });
+    const list = await chapterList("");
+    expect(list.chapters).toHaveLength(1);
+    const row = list.chapters[0] as Row;
+    expect(row).toMatchObject({ kind: "chapter", chapter: { number: 1 } });
+    expect([row.chosen.sourceId, ...row.alternatives.map((r) => r.sourceId)].sort()).toEqual(["a", "b"]);
+    expect(row.alternatives).toHaveLength(1);
+  });
+
   it("shows both rows when two Sources number the same Chapter differently", async () => {
     server = await startTestServer({
       connectors: [
