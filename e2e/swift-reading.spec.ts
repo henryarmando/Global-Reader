@@ -138,3 +138,40 @@ test("pauses a little longer at the end of each sentence", async ({ page }) => {
   expect(await after(page, 399)).toBe("rail!");
   expect(await after(page, 1)).toBe("Nobody");
 });
+
+test("pauses, goes back a sentence and skips ahead, from buttons or keys", async ({ page }) => {
+  await installClock(page);
+  await openChapter(page, "Chapter 1: Crossing");
+  await stopTime(page);
+  await page.getByRole("button", { name: "Swift Reading" }).click();
+  expect(await after(page, 1400)).toBe("counted"); // four words, "dawn." for 400 ms, "Mara"
+
+  await panel(page).getByRole("button", { name: "Pause" }).click();
+  expect(await after(page, 5000)).toBe("counted");
+  await panel(page).getByRole("button", { name: "Resume" }).click();
+  expect(await after(page, 200)).toBe("seven");
+
+  // Back to the start of this sentence, then once more to the sentence before.
+  await panel(page).getByRole("button", { name: "Back a sentence" }).click();
+  await expect(shown(page)).toHaveText("Mara");
+  await panel(page).getByRole("button", { name: "Back a sentence" }).click();
+  await expect(shown(page)).toHaveText("The");
+  expect(await after(page, 200)).toBe("ferry");
+
+  await panel(page).getByRole("button", { name: "Skip ahead" }).click();
+  await expect(shown(page)).toHaveText("Mara");
+  await panel(page).getByRole("button", { name: "Skip ahead" }).click();
+  await expect(shown(page)).toHaveText("Nobody");
+
+  // The same from the keyboard, once focus is off the buttons.
+  await shown(page).click();
+  await page.keyboard.press("Space");
+  await expect(panel(page).getByRole("button", { name: "Resume" })).toBeVisible();
+  expect(await after(page, 5000)).toBe("Nobody");
+  await page.keyboard.press("ArrowLeft");
+  await expect(shown(page)).toHaveText("Mara");
+  await page.keyboard.press("ArrowRight");
+  await expect(shown(page)).toHaveText("Nobody");
+  await page.keyboard.press("Space");
+  expect(await after(page, 200)).toBe("spoke.");
+});
