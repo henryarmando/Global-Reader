@@ -109,6 +109,18 @@
       "description": "A made-up book in EPUB Text Chapters, for reading text that reflows.",
       "genres": ["Literary Fiction"],
       "status": "Completed"
+    },
+    {
+      "id": "pilot-notebook",
+      "title": "The Harbour Pilot's Notebook",
+      "alternateTitles": [],
+      "mediaType": "Book",
+      "authors": ["Tamsin Hale"],
+      "coverColour": "#6b4f33",
+      "contentRating": "Safe",
+      "description": "A made-up book in PDF Chapters: the first has selectable text, the second is scanned pages.",
+      "genres": ["Literary Fiction"],
+      "status": "Completed"
     }
   ],
   "releases": [
@@ -124,7 +136,9 @@
     { "id": "rooftop-1-en", "listingId": "rooftop-strip", "chapter": { "number": 1 }, "language": "en", "scanlationGroup": { "id": "g-moss", "name": "Moss Scans" }, "publishedAt": "2024-05-02T00:00:00Z" },
     { "id": "kettle-1-en", "listingId": "kettle-hill", "chapter": { "number": 1, "volume": 1 }, "language": "en", "scanlationGroup": { "id": "g-steam", "name": "Steam Scans" }, "publishedAt": "2024-05-01T00:00:00Z" },
     { "id": "almanac-1-en", "listingId": "lighthouse-almanac", "chapter": { "number": 1, "title": "Spring Tides" }, "language": "en", "publishedAt": "1921-03-01T00:00:00Z" },
-    { "id": "almanac-2-en", "listingId": "lighthouse-almanac", "chapter": { "number": 2, "title": "Autumn Fogs" }, "language": "en", "publishedAt": "1921-09-01T00:00:00Z" }
+    { "id": "almanac-2-en", "listingId": "lighthouse-almanac", "chapter": { "number": 2, "title": "Autumn Fogs" }, "language": "en", "publishedAt": "1921-09-01T00:00:00Z" },
+    { "id": "pilot-1-en", "listingId": "pilot-notebook", "chapter": { "number": 1, "title": "Soundings" }, "language": "en", "publishedAt": "1934-04-01T00:00:00Z" },
+    { "id": "pilot-2-en", "listingId": "pilot-notebook", "chapter": { "number": 2, "title": "Old Charts" }, "language": "en", "publishedAt": "1934-10-01T00:00:00Z" }
   ],
   "contents": {
     "magus-1-en": { "kind": "image", "pages": [{ "url": "stand-in:magus-1-en/1" }, { "url": "stand-in:magus-1-en/2" }] },
@@ -139,6 +153,8 @@
     "rooftop-1-en": { "kind": "image", "pages": [{ "url": "stand-in:rooftop-1-en/1" }, { "url": "stand-in:rooftop-1-en/2" }, { "url": "stand-in:rooftop-1-en/3" }, { "url": "stand-in:rooftop-1-en/4" }] },
     "kettle-1-en": { "kind": "image", "pages": [{ "url": "stand-in:kettle-1-en/1" }, { "url": "stand-in:kettle-1-en/2" }, { "url": "stand-in:kettle-1-en/3" }] },
     "almanac-1-en": { "kind": "text", "format": "epub", "url": "stand-in:almanac-1-en.epub" },
-    "almanac-2-en": { "kind": "text", "format": "epub", "url": "stand-in:almanac-2-en.epub" }
+    "almanac-2-en": { "kind": "text", "format": "epub", "url": "stand-in:almanac-2-en.epub" },
+    "pilot-1-en": { "kind": "text", "format": "pdf", "url": "stand-in:pilot-1-en.pdf" },
+    "pilot-2-en": { "kind": "text", "format": "pdf", "url": "stand-in:pilot-2-en.scanned.pdf" }
   }
 }

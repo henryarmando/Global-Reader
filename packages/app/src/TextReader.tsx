@@ -28,7 +28,6 @@ type State =
   | { kind: "ready"; text: TextDocument; settings: TextReaderSettings };
 
 async function load(content: TextChapterContent): Promise<{ text: TextDocument; settings: TextReaderSettings } | string> {
-  if (content.format === "pdf") return "PDF Chapters can't be shown yet.";
   const [file, preferences] = await Promise.all([fetch(content.url), getPreferences()]);
   if (!file.ok) {
     const reason = ((await file.json().catch(() => ({}))) as { error?: string }).error;
