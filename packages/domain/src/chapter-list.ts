@@ -72,6 +72,34 @@ export function rowOf(rows: ChapterListRow[], release: ReleaseRef): number {
   return rows.findIndex((row) => [row.chosen, ...row.alternatives].some((r) => sameRelease(r, release)));
 }
 
+/**
+ * The Chapter after the one open: the row after the open Release's row, whichever
+ * of that row's Releases it is. A Release the Chapter List doesn't show (another
+ * language, or a Listing that didn't answer just now) is placed by its Chapter:
+ * the row after the last one at or below its number, or after the extra with its
+ * title. Undefined when it is the last row, or when it can't be placed at all.
+ */
+export function nextChapter(
+  rows: ChapterListRow[],
+  open: { release: ReleaseRef; chapter?: Chapter },
+): ChapterListRow | undefined {
+  const at = rowOf(rows, open.release);
+  if (at >= 0) return rows[at + 1];
+  const chapter = open.chapter;
+  if (!chapter) return undefined;
+  const { number } = chapter;
+  if (number === undefined) {
+    const key = chapterKey({ chapter, sourceId: open.release.sourceId, id: open.release.id });
+    const same = rows.findIndex((row) => chapterKey(row.chosen) === key);
+    return same >= 0 ? rows[same + 1] : undefined;
+  }
+  let before = -1;
+  rows.forEach((row, i) => {
+    if (row.chapter.number !== undefined && row.chapter.number <= number) before = i;
+  });
+  return rows[before + 1];
+}
+
 function toRow(candidates: Release[], preferredGroupId: string | undefined, read: boolean): ChapterListRow {
   const sorted = [...candidates].sort((a, b) => time(b) - time(a));
   const chosen = sorted.find((r) => preferredGroupId && r.scanlationGroup?.id === preferredGroupId) ?? sorted[0]!;

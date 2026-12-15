@@ -28,7 +28,7 @@ import {
 } from "react";
 import { getPreferences, saveReadingPosition, setPreferences, UnauthorizedError } from "./api";
 import { followLink, readerHref } from "./router";
-import { chapterName, Credit } from "./chapter-display";
+import { chapterName, Credit, NextChapter } from "./chapter-display";
 
 /** How many pages after the ones shown are fetched ahead. */
 const PRELOAD_PAGES = 3;
@@ -46,6 +46,10 @@ export interface ImageChapter {
   row?: ChapterListRow;
   release?: Release;
   next?: ChapterListRow;
+  /** No next Chapter was found while a Source wasn't answering. */
+  nextUnsure?: boolean;
+  /** Asks again for the next Chapter. */
+  findNext?: () => void;
   sources: Map<string, Source>;
   startPage: number;
 }
@@ -339,13 +343,7 @@ function Pages({
       )}
       {(atEnd || layout === "scroll") && (
         <p className="chapter-end">
-          {next ? (
-            <a href={readerHref(titleId, next.chosen)} onClick={followLink} className="next-chapter">
-              Next Chapter
-            </a>
-          ) : (
-            "This is the last Chapter so far."
-          )}
+          <NextChapter titleId={titleId} next={next} unsure={chapter.nextUnsure} onRetry={chapter.findNext} />
         </p>
       )}
     </section>

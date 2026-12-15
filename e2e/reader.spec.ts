@@ -90,3 +90,47 @@ test("goes straight to the next Chapter at the end of a Chapter and marks the Ch
   await expect(chapterRow(page, "Chapter 2").getByText("Read", { exact: true })).toHaveCount(0);
   await expect(page.getByRole("link", { name: /Continue reading.*Chapter 2.*page 1/ })).toBeVisible();
 });
+
+/**
+ * Answers the reader's Chapter List requests as a Source does when one of the Title's
+ * Listings fails mid-fetch (MangaDex sometimes answers 400 deep into a long feed):
+ * the Chapter List comes back without that Listing's Releases.
+ */
+async function chapterListMissesTheSource(page: Page, times: number) {
+  let left = times;
+  await page.route(/\/api\/titles\/[^/]+\/chapters\?/, async (route) => {
+    if (left <= 0 || !page.url().includes("/read/")) return route.continue();
+    left -= 1;
+    const answer = await (await route.fetch()).json();
+    await route.fulfill({ json: { ...answer, chapters: [], unavailableSources: answer.sources } });
+  });
+}
+
+test("still offers the next Chapter when the Chapter List came back without this Release's Source", async ({ page }) => {
+  await openPaperLanterns(page);
+  await chapterListMissesTheSource(page, 1);
+  await chapterRow(page, "Chapter 1").getByRole("link", { name: "Chapter 1" }).click();
+  await expect(page.getByText("Page 1 of 5")).toBeVisible();
+  for (let i = 0; i < 4; i++) await turn(page, "Next page");
+
+  await expect(page.getByText("This is the last Chapter so far.")).toHaveCount(0);
+  await page.getByRole("link", { name: "Next Chapter" }).click();
+  await expect(page.getByRole("heading", { name: "Chapter 2" })).toBeVisible();
+});
+
+test("says the next Chapter can't be found just now, never that this is the last, while its Source is failing", async ({
+  page,
+}) => {
+  await openPaperLanterns(page);
+  await chapterListMissesTheSource(page, 10);
+  await chapterRow(page, "Chapter 1").getByRole("link", { name: "Chapter 1" }).click();
+  await expect(page.getByText("Page 1 of 5")).toBeVisible();
+  for (let i = 0; i < 4; i++) await turn(page, "Next page");
+
+  await expect(page.getByText("The next Chapter couldn't be found just now.")).toBeVisible();
+  await expect(page.getByText("This is the last Chapter so far.")).toHaveCount(0);
+  await page.unrouteAll({ behavior: "wait" });
+  await page.getByRole("button", { name: "Try again" }).click();
+  await page.getByRole("link", { name: "Next Chapter" }).click();
+  await expect(page.getByRole("heading", { name: "Chapter 2" })).toBeVisible();
+});

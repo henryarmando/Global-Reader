@@ -405,6 +405,6 @@ export interface ReadingPosition {
   /** ISO 8601 date-time of the reading that set it, as the reading device saw it. */
   updatedAt: string;
 }
-export { buildChapterList, chapterKey, rowOf, type ChapterListOptions } from "./chapter-list";
+export { buildChapterList, chapterKey, nextChapter, rowOf, type ChapterListOptions } from "./chapter-list";
 export { pageToResume } from "./resume";
 export { formatTextLocator, parseTextLocator, type TextLocator } from "./text-locator";
