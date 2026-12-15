@@ -19,6 +19,19 @@ const MIGRATIONS: string[] = [
      updated_at TEXT NOT NULL,
      PRIMARY KEY (source_id, listing_id)
    )`,
+  `CREATE TABLE reading_positions (
+     source_id TEXT NOT NULL,
+     listing_id TEXT NOT NULL,
+     position TEXT NOT NULL,
+     updated_at TEXT NOT NULL,
+     PRIMARY KEY (source_id, listing_id)
+   )`,
+  `CREATE TABLE read_chapters (
+     source_id TEXT NOT NULL,
+     listing_id TEXT NOT NULL,
+     chapter_key TEXT NOT NULL,
+     PRIMARY KEY (source_id, listing_id, chapter_key)
+   )`,
 ];
 
 /** Opens (creating if needed) the server's SQLite database in `dataDir`. */

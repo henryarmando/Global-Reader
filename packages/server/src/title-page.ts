@@ -1,12 +1,13 @@
 // The Title page API: a Title's merged details and its Chapter List.
 // A Title is addressed by its id, which names its Listings (see search/title-id).
-import { buildChapterList, type ListingDetails, type Release, type Source, type TitleDetails } from "@global-reader/domain";
+import { buildChapterList, chapterKey, type ListingDetails, type ReadingPosition, type Release, type Source, type TitleDetails } from "@global-reader/domain";
 import type { DatabaseSync } from "node:sqlite";
 import type { FastifyInstance, FastifyReply } from "fastify";
 import { ListingNotFoundError } from "./connectors/connector";
 import type { ConnectorRegistry } from "./connectors/registry";
 import type { FileUrls } from "./file-urls";
 import type { PreferenceStore } from "./preferences";
+import { isAtEnd, parseUpdate, ReadChapters, ReadingPositions } from "./reading-position";
 import { listingRefsOf, type ListingRef } from "./search/title-id";
 
 export class TitleNotFoundError extends Error {
@@ -130,6 +131,8 @@ export async function registerTitleRoutes(
 ): Promise<void> {
   const sources = new TitleSources(deps.registry);
   const preferredGroups = new PreferredGroups(deps.db);
+  const positions = new ReadingPositions(deps.db);
+  const readChapters = new ReadChapters(deps.db);
 
   api.get<{ Params: { titleId: string } }>("/titles/:titleId", async (req, reply) =>
     answer(reply, async () => mergeTitleDetails(await sources.details(refsOf(req.params.titleId), deps.fileUrls))),
@@ -153,6 +156,7 @@ export async function registerTitleRoutes(
         preferredGroupId: preferredGroups.get(refs),
         scanlationGroupId: query.scanlationGroup || undefined,
         sort: query.sort === "newest" ? "newest" : "oldest",
+        readChapters: readChapters.get(refs),
       });
       const groups = new Map(releases.flatMap((r) => (r.scanlationGroup ? [[r.scanlationGroup.id, r.scanlationGroup]] : [])));
       return {
@@ -178,6 +182,37 @@ export async function registerTitleRoutes(
         preferredGroups.set(refs, groupId);
         return reply.code(204).send();
       }),
+  );
+
+  async function findRelease(refs: ListingRef[], sourceId: string, releaseId: string) {
+    const { releases } = await sources.releases(refs);
+    return releases.find((r) => r.sourceId === sourceId && r.id === releaseId);
+  }
+
+  api.get<{ Params: { titleId: string } }>("/titles/:titleId/reading-position", async (req, reply) =>
+    answer(reply, async () => ({ position: positions.get(refsOf(req.params.titleId)) ?? null })),
+  );
+
+  /** Saves where I am. The newest update wins when devices disagree; the answer is the position that stands. */
+  api.put<{ Params: { titleId: string }; Body: unknown }>("/titles/:titleId/reading-position", async (req, reply) =>
+    answer(reply, async () => {
+      const refs = refsOf(req.params.titleId);
+      const update = parseUpdate(req.body);
+      if (typeof update === "string") return reply.code(400).send({ error: update });
+      const current = positions.get(refs);
+      const sameRelease = current?.sourceId === update.sourceId && current.releaseId === update.releaseId;
+      // Turning a page keeps the Release, so only a new Release needs asking its Source about.
+      const read = sameRelease ? undefined : await findRelease(refs, update.sourceId, update.releaseId);
+      if (!sameRelease && !read) return reply.code(404).send({ error: "This Title has no such Release" });
+      const position: ReadingPosition = { ...update, chapter: read?.chapter ?? current!.chapter };
+      // Finishing a Chapter counts even when another device has read further since.
+      if (isAtEnd(position.location)) readChapters.add(refs, chapterKey({ ...position, id: position.releaseId }));
+      if (current && current.updatedAt >= position.updatedAt) return { position: current };
+      positions.set(refs, position);
+      // The preferred group follows the last Release I read (until I pick one).
+      if (read?.scanlationGroup) preferredGroups.set(refs, read.scanlationGroup.id);
+      return { position };
+    }),
   );
 }
 

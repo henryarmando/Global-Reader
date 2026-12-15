@@ -11,6 +11,8 @@ export interface ChapterListOptions {
   scanlationGroupId?: string;
   /** Oldest-first (story order) unless "newest". */
   sort?: "oldest" | "newest";
+  /** The Chapters I have read, by `chapterKey`; their rows are marked `read`. */
+  readChapters?: Iterable<string>;
 }
 
 /**
@@ -27,6 +29,7 @@ export interface ChapterListOptions {
  */
 export function buildChapterList(releases: Release[], options: ChapterListOptions = {}): ChapterList {
   const { languages, scanlationGroupId, sort = "oldest" } = options;
+  const read = new Set(options.readChapters);
   const preferredGroupId = scanlationGroupId ?? options.preferredGroupId;
   const readable = releases.filter((r) => !languages || languages.includes(r.language));
 
@@ -39,7 +42,7 @@ export function buildChapterList(releases: Release[], options: ChapterListOption
   const numbered: ChapterListRow[] = [];
   const extras: ChapterListRow[] = [];
   for (const candidates of chapters.values()) {
-    const row = toRow(candidates, preferredGroupId);
+    const row = toRow(candidates, preferredGroupId, read.has(chapterKey(candidates[0]!)));
     (row.chapter.number === undefined ? extras : numbered).push(row);
   }
   numbered.sort((a, b) => a.chapter.number! - b.chapter.number!);
@@ -54,13 +57,17 @@ export function buildChapterList(releases: Release[], options: ChapterListOption
   return sort === "newest" ? list.reverse() : list;
 }
 
-function chapterKey(release: Release): string {
+/**
+ * Names the Chapter a Release is of: Releases with the same key share a Chapter
+ * List row. Stable across Sources, so it can be stored (as for read Chapters).
+ */
+export function chapterKey(release: Pick<Release, "chapter" | "sourceId" | "id">): string {
   const { number, title } = release.chapter;
   if (number !== undefined) return `n:${number}`;
   return title ? `t:${title.trim().toLowerCase()}` : `r:${release.sourceId}/${release.id}`;
 }
 
-function toRow(candidates: Release[], preferredGroupId: string | undefined): ChapterListRow {
+function toRow(candidates: Release[], preferredGroupId: string | undefined, read: boolean): ChapterListRow {
   const sorted = [...candidates].sort((a, b) => time(b) - time(a));
   const chosen = sorted.find((r) => preferredGroupId && r.scanlationGroup?.id === preferredGroupId) ?? sorted[0]!;
   const chapter: Chapter = {
@@ -73,6 +80,7 @@ function toRow(candidates: Release[], preferredGroupId: string | undefined): Cha
     chosen,
     alternatives: sorted.filter((r) => r !== chosen),
     groupChanged: false,
+    read,
   };
 }
 

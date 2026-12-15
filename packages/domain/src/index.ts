@@ -172,6 +172,8 @@ export interface ChapterListRow {
   alternatives: Release[];
   /** True when the chosen Scanlation Group differs from the previous row's. */
   groupChanged: boolean;
+  /** True once I have read this Chapter (reached its last page) in any of its Releases. */
+  read: boolean;
 }
 
 /** The ordered list of a Title's Chapters, merged across all its Listings. */
@@ -203,13 +205,20 @@ export interface LibraryEntry {
   addedAt: string;
 }
 
-/** Where you are in a Chapter. */
+/** Where you are in a Chapter: the page in an Image Chapter, a spot in the text of a Text Chapter. */
+export type ReadingLocation =
+  | { kind: "page"; index: number; pageCount: number }
+  | { kind: "text"; locator: string };
+
+/** Where you are in a Title: the Chapter, the Release you read it in, and the spot in it. Synced; the newest update wins. */
 export interface ReadingPosition {
-  titleId: Title["id"];
   chapter: Chapter;
+  /** The Release's Source; a Release id is unique only within its Source. */
+  sourceId: Source["id"];
   releaseId: Release["id"];
-  /** Page index in an Image Chapter, or a reflow-proof text location in a Text Chapter. */
-  location: { kind: "page"; index: number } | { kind: "text"; locator: string };
+  /** Page index (0-based, with the Chapter's page count) in an Image Chapter, or a reflow-proof text location. */
+  location: ReadingLocation;
+  /** ISO 8601 date-time of the reading that set it, as the reading device saw it. */
   updatedAt: string;
 }
-export { buildChapterList, type ChapterListOptions } from "./chapter-list";
+export { buildChapterList, chapterKey, type ChapterListOptions } from "./chapter-list";
