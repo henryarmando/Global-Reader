@@ -1,0 +1,3 @@
+# Connectors only for sources that may legally distribute their content
+
+Connectors are built only for public-domain libraries (Project Gutenberg, Standard Ebooks, Open Library downloads), sources with an official public API whose terms allow third-party readers (MangaDex), links out to official free platforms (MANGA Plus, Webtoon), and the user's own imported files. Connectors for sites that host unauthorized copies of licensed works (for example MangaFire or Asura Scans) are out of scope, even though they would reach more material. The connector design keeps adding a new legal source to a single connector.

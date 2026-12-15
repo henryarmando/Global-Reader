@@ -1,0 +1,61 @@
+# Global Reader
+
+A personal reading hub that finds books, light novels, manga, manhwa and manhua across many free sources, keeps them in one library, and lets you read them in one place.
+
+## Works and where they come from
+
+**Title**:
+One work in one **Media Type**, such as the *Ancient Magus' Bride* manga. An adaptation in another **Media Type** is a separate **Title**.
+_Avoid_: Series, book (for the work itself), manga (for the work itself)
+
+**Media Type**:
+The kind of a **Title**: Book, Light Novel, Manga, Manhwa or Manhua.
+_Avoid_: Category, format
+
+**Source**:
+A site or repository that offers **Titles**, such as MangaDex or Project Gutenberg, or your own imported files.
+_Avoid_: Repository, provider, site
+
+**Connector**:
+The part of the app that knows how to search and fetch from one **Source**.
+_Avoid_: Plugin, extension, scraper
+
+**Listing**:
+One **Title**'s entry on one **Source**. A **Title** found on three **Sources** has three **Listings**.
+_Avoid_: Result, entry
+
+## Chapters and releases
+
+**Chapter**:
+A numbered part of a **Title**; numbers may be decimals such as 45.5.
+_Avoid_: Episode, issue
+
+**Volume**:
+A numbered group of **Chapters**.
+_Avoid_: Tome, book
+
+**Release**:
+One **Chapter** as published by one **Scanlation Group**, in one language, on one **Source**. A **Chapter** can have many **Releases**.
+_Avoid_: Upload, version, scan
+
+**Scanlation Group**:
+A fan team that translates and publishes **Releases**.
+_Avoid_: Scanning group, scanner, translator
+
+**Chapter List**:
+The ordered list of a **Title**'s **Chapters**, merged across all its **Listings**, with one chosen **Release** per **Chapter**.
+_Avoid_: Chapter feed, episode list
+
+**Gap**:
+A **Chapter** in the **Chapter List** that no **Source** has a **Release** for.
+_Avoid_: Missing chapter, hole
+
+## Reading
+
+**Library**:
+The **Titles** you have saved.
+_Avoid_: Collection, shelf, bookmarks
+
+**Swift Reading**:
+A reading mode that flashes a text **Chapter** one word or one sentence at a time at a pace you set, silently.
+_Avoid_: Speed reading, RSVP, read-aloud
