@@ -128,3 +128,85 @@ test("vertical scroll shows every page in one strip and remembers the page in vi
   await expect(pageImage(page, 3)).toBeInViewport({ ratio: 0.5 });
   await expect(page.getByText("This is the last Chapter so far.")).toBeAttached();
 });
+
+const shownPage = (page: Page) => page.getByRole("region", { name: "Pages" }).getByRole("img").first();
+const size = async (page: Page) => (await shownPage(page).boundingBox())!;
+
+test("pages fit to the width or the height of the reader", async ({ page }) => {
+  await readChapterOne(page, "Ink Garden");
+  await choose(page, "Layout", "Single page");
+  await choose(page, "Fit", "Fit height");
+  const viewportSize = page.viewportSize()!;
+  const tall = await size(page);
+  expect(tall.height).toBeLessThanOrEqual(viewportSize.height);
+  expect(tall.height).toBeGreaterThan(viewportSize.height * 0.6);
+
+  await choose(page, "Fit", "Fit width");
+  const wide = await size(page);
+  const reader = (await page.getByRole("region", { name: "Pages" }).boundingBox())!;
+  expect(wide.width).toBeGreaterThan(reader.width - 30);
+  expect(wide.height).toBeGreaterThan(viewportSize.height);
+});
+
+test("zooms with buttons, keys, Ctrl + wheel, double-click, double-tap and pinch", async ({ page, browser }) => {
+  await readChapterOne(page, "Ink Garden");
+  await choose(page, "Fit", "Fit height");
+  const fitted = (await size(page)).height;
+  const zoomedBy = async (p: Page) => (await size(p)).height / fitted;
+
+  await page.getByRole("button", { name: "Zoom in" }).click();
+  await expect(page.getByText("Zoom 125%")).toBeVisible();
+  expect(await zoomedBy(page)).toBeCloseTo(1.25, 1);
+  await page.keyboard.press("+");
+  await expect(page.getByText("Zoom 156%")).toBeVisible();
+  await page.keyboard.press("-");
+  await page.keyboard.press("-");
+  await expect(page.getByText("Zoom 100%")).toBeVisible();
+
+  await shownPage(page).hover();
+  await page.keyboard.down("Control");
+  await page.mouse.wheel(0, -200);
+  await page.keyboard.up("Control");
+  await expect(page.getByText("Zoom 100%")).toHaveCount(0);
+  expect(await zoomedBy(page)).toBeGreaterThan(1.5);
+  await page.keyboard.press("0");
+  await expect(page.getByText("Zoom 100%")).toBeVisible();
+
+  await shownPage(page).dblclick();
+  await expect(page.getByText("Zoom 200%")).toBeVisible();
+  expect(await zoomedBy(page)).toBeCloseTo(2, 1);
+  await shownPage(page).dblclick();
+  await expect(page.getByText("Zoom 100%")).toBeVisible();
+
+  const phone = await browser.newContext({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+  const touch = await phone.newPage();
+  await readChapterOne(touch, "Ink Garden");
+  const pagesRegion = touch.getByRole("region", { name: "Pages" });
+  const box = (await pagesRegion.boundingBox())!;
+  const centre = { x: box.x + box.width / 2, y: box.y + Math.min(box.height, 300) / 2 };
+  await touch.touchscreen.tap(centre.x, centre.y);
+  await touch.touchscreen.tap(centre.x, centre.y);
+  await expect(touch.getByText("Zoom 200%")).toBeVisible();
+  await touch.keyboard.press("0");
+  await expect(touch.getByText("Zoom 100%")).toBeVisible();
+
+  // Pinch: two fingers moving apart to twice their distance.
+  const finger = (id: number, dx: number, type: string) =>
+    pagesRegion.dispatchEvent(type, {
+      pointerId: id,
+      pointerType: "touch",
+      isPrimary: id === 1,
+      clientX: centre.x + dx,
+      clientY: centre.y,
+      bubbles: true,
+    });
+  await finger(1, -40, "pointerdown");
+  await finger(2, 40, "pointerdown");
+  await finger(1, -60, "pointermove");
+  await finger(2, 80, "pointermove");
+  await finger(1, -80, "pointermove");
+  await finger(1, -80, "pointerup");
+  await finger(2, 80, "pointerup");
+  await expect(touch.getByText("Zoom 200%")).toBeVisible();
+  await phone.close();
+});
