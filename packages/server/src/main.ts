@@ -14,6 +14,8 @@ if (!passphrase) {
   process.exit(1);
 }
 
+// This file runs as packages/server/src/main.ts (tsx) or packages/server/dist/main.mjs
+// (the bundle `npm start` runs); both are three levels below the repository root.
 const repoRoot = fileURLToPath(new URL("../../..", import.meta.url));
 const dataDir = resolve(process.env.GLOBAL_READER_DATA_DIR ?? resolve(repoRoot, "data"));
 const app = await createServer({
