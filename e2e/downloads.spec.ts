@@ -289,6 +289,61 @@ test("reads a downloaded PDF Chapter with no connection", async ({ page, context
   await expectPageShown(page, "Page 1");
 });
 
+// pdf.js's data files: character maps, fonts, image decoders and colour profiles,
+// named as pdfjs-dist ships them. A PDF needs some of them, depending on what is in it.
+const PDF_READER_DATA = [
+  "/pdfjs/cmaps/UniJIS-UCS2-H.bcmap",
+  "/pdfjs/standard_fonts/FoxitSerif.pfb",
+  "/pdfjs/wasm/openjpeg.wasm",
+  "/pdfjs/iccs/CGATS001Compat-v2-micro.icc",
+];
+
+/** Which of these files the page can load right now (through the service worker). */
+async function loadable(page: Page, paths: string[]): Promise<string[]> {
+  return page.evaluate(async (paths) => {
+    const ok: string[] = [];
+    for (const path of paths) {
+      try {
+        if ((await fetch(path)).ok) ok.push(path);
+      } catch {
+        // Not cached, and no connection.
+      }
+    }
+    return ok;
+  }, paths);
+}
+
+test("leaves the PDF reader's data out of the app install, and keeps it when a PDF Chapter is downloaded", async ({
+  page,
+  context,
+}) => {
+  const pdfReaderData: string[] = [];
+  context.on("request", (r) => {
+    if (new URL(r.url()).pathname.startsWith("/pdfjs/")) pdfReaderData.push(r.url());
+  });
+  await start(page);
+  expect(pdfReaderData).toEqual([]);
+
+  await openTitle(page, "The Cartographer's Letters");
+  const row = chapterRow(page, "Chapter 3");
+  await row.getByRole("button", { name: "Download Chapter 3" }).click();
+  await expect(row.getByText("Downloaded", { exact: true })).toBeVisible();
+
+  await goOffline(context);
+  expect(await loadable(page, PDF_READER_DATA)).toEqual(PDF_READER_DATA);
+});
+
+test("keeps the PDF reader's data it used online for reading with no connection", async ({ page, context }) => {
+  await start(page);
+  // What pdf.js asks for when a PDF needs a character map and a font.
+  const used = PDF_READER_DATA.slice(0, 2);
+  expect(await loadable(page, used)).toEqual(used);
+
+  await goOffline(context);
+  expect(await loadable(page, used)).toEqual(used);
+  expect(await loadable(page, PDF_READER_DATA.slice(2))).toEqual([]);
+});
+
 test("shows downloaded Titles in the Library and on their Title page with no connection", async ({ page, context }) => {
   await start(page);
   await openTitle(page, "Night Ferry");

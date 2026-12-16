@@ -5,6 +5,7 @@ import type { ChapterListRow, ReleaseContent, Source, Title, TitleDetails, Relea
 import { contentFiles, isExternal, withFileUrls } from "@global-reader/domain";
 import { useEffect, useState } from "react";
 import { currentTitleIds, getPreferences, getReleaseContent } from "../api";
+import { keepPdfReaderData } from "../pdf/reader-data";
 import {
   allRecords,
   deleteDownload,
@@ -182,6 +183,8 @@ async function fetchRelease(start: DownloadRecord) {
       record = { ...record, filesDone: index + 1 };
       if (!(await update(record))) return;
     }
+    // A PDF may need any of pdf.js's data files, which the app's offline install leaves out.
+    if (content.kind === "text" && content.format === "pdf") await keepPdfReaderData();
     record = { ...record, state: "done" };
     if (!(await update(record))) await deleteDownload(record.key);
   } catch (e) {
