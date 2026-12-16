@@ -1,5 +1,6 @@
 import type {
   ContentRating,
+  ExternalLink,
   Listing,
   ListingDetails,
   MediaType,
@@ -33,6 +34,8 @@ export interface Connector {
   /**
    * Releases of a Listing, only in the given languages (BCP 47); omitted means all.
    * A Book offered whole, as one Release, is Chapter 1 (the contract suite checks this).
+   * A Chapter readable only on an official platform is an External Release: set
+   * `external` ({ platform, url }) and give no content for it.
    */
   getReleases(
     listingId: string,
@@ -42,6 +45,8 @@ export interface Connector {
   /**
    * An Image Chapter comes as its pages, or as one comic book archive (see
    * ArchiveChapterContent) that the server unpacks into pages for the app.
+   * Throws ReleaseNotFoundError for an id the Source does not know, and
+   * ExternalReleaseError for an External Release (one whose `external` is set).
    */
   getReleaseContent(releaseId: string, signal?: AbortSignal): Promise<SourceReleaseContent>;
   /**
@@ -104,5 +109,20 @@ export class ReleaseNotFoundError extends Error {
   constructor(sourceId: string, releaseId: string) {
     super(`${sourceId} has no Release ${releaseId}`);
     this.name = "ReleaseNotFoundError";
+  }
+}
+
+/**
+ * Thrown by `getReleaseContent` for an External Release: its content lives
+ * only on an official platform, so there is nothing to fetch here.
+ */
+export class ExternalReleaseError extends Error {
+  constructor(
+    sourceId: string,
+    releaseId: string,
+    readonly external: ExternalLink,
+  ) {
+    super(`${sourceId} Release ${releaseId} is read on ${external.platform}`);
+    this.name = "ExternalReleaseError";
   }
 }

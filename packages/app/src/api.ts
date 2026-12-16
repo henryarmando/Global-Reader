@@ -2,6 +2,7 @@
 import {
   DEFAULT_PREFERENCES,
   type ChapterList,
+  type ExternalLink,
   type LibraryItem,
   type MediaType,
   type Preferences,
@@ -19,6 +20,14 @@ import {
 } from "@global-reader/domain";
 
 const TOKEN_KEY = "global-reader.device-token";
+
+/** The server's answer for an External Release: it is read only on its official platform. */
+export class ExternalReleaseError extends Error {
+  constructor(readonly external: ExternalLink) {
+    super(`This Chapter is read on ${external.platform}.`);
+    this.name = "ExternalReleaseError";
+  }
+}
 
 export class UnauthorizedError extends Error {
   constructor() {
@@ -66,6 +75,10 @@ async function send(path: string, init: RequestInit = {}): Promise<Response> {
   if (res.status === 401) {
     forgetToken();
     throw new UnauthorizedError();
+  }
+  if (res.status === 409) {
+    const body = (await res.json().catch(() => ({}))) as { external?: ExternalLink };
+    if (body.external) throw new ExternalReleaseError(body.external);
   }
   if (!res.ok) throw new Error(`The server answered ${res.status}.`);
   return res;

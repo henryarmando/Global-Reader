@@ -3,6 +3,7 @@
 import {
   isGenre,
   type ContentRating,
+  type ExternalLink,
   type Genre,
   type Listing,
   type ListingDetails,
@@ -13,6 +14,7 @@ import {
   type ScanlationGroup,
 } from "@global-reader/domain";
 import {
+  ExternalReleaseError,
   ImageNotAllowedError,
   ListingNotFoundError,
   ReleaseNotFoundError,
@@ -170,8 +172,8 @@ class MangaDexConnector implements Connector {
       params.append("offset", String(offset));
       // The feed hides pornographic chapters unless asked; the Listing was already rating-filtered.
       for (const rating of Object.keys(RATINGS)) params.append("contentRating[]", rating);
-      params.append("includeExternalUrl", "0");
-      params.append("includeEmptyPages", "0");
+      // No includeExternalUrl or includeEmptyPages filter: chapters read on an official platform
+      // (MANGA Plus, VIZ…) have no pages here and become External Releases; other empty ones are dropped.
       params.append("includeUnavailable", "0");
 
       let page: { data: ChapterEntity[]; total: number };
@@ -200,6 +202,12 @@ class MangaDexConnector implements Connector {
       if (error instanceof MangaDexError && error.status === 404)
         throw new ReleaseNotFoundError(this.source.id, releaseId);
       throw error;
+    }
+    // An external chapter has no pages on MangaDex: say where it is read instead.
+    if (atHome.chapter.data.length === 0) {
+      const { data } = (await this.#getJson(`${API}/chapter/${releaseId}`, signal)) as { data: ChapterEntity };
+      const external = externalLink(data.attributes.externalUrl);
+      if (external) throw new ExternalReleaseError(this.source.id, releaseId, external);
     }
     return {
       kind: "image",
@@ -376,7 +384,8 @@ function toDetails(manga: MangaEntity): ListingDetails {
 
 function toRelease(chapter: ChapterEntity, listingId: string, sourceId: string): Release | undefined {
   const a = chapter.attributes;
-  if (a.externalUrl || a.isUnavailable || a.pages === 0) return undefined;
+  const external = externalLink(a.externalUrl);
+  if (a.isUnavailable || (a.externalUrl ? !external : a.pages === 0)) return undefined;
   const groups = chapter.relationships
     .filter((r) => r.type === "scanlation_group")
     .map((r) => ({ id: r.id, name: typeof r.attributes?.name === "string" ? r.attributes.name : "Unknown group" }));
@@ -397,7 +406,32 @@ function toRelease(chapter: ChapterEntity, listingId: string, sourceId: string):
     language: a.translatedLanguage,
     ...(scanlationGroup && { scanlationGroup }),
     publishedAt: a.readableAt ?? a.publishAt,
+    ...(external && { external }),
   };
+}
+
+/** Official platforms MangaDex chapters link out to, by host, with the name to credit. */
+const PLATFORMS: Record<string, string> = {
+  "mangaplus.shueisha.co.jp": "MANGA Plus",
+  "viz.com": "VIZ",
+  "webtoons.com": "WEBTOON",
+  "comikey.com": "Comikey",
+  "azuki.co": "Azuki",
+  "inkr.com": "INKR",
+};
+
+/** A chapter's external URL as an External Release's link; undefined when it isn't a plain https URL. */
+function externalLink(url: string | null): ExternalLink | undefined {
+  if (!url) return undefined;
+  let parsed: URL;
+  try {
+    parsed = new URL(url.trim());
+  } catch {
+    return undefined;
+  }
+  if (parsed.protocol !== "https:" || parsed.username || parsed.password) return undefined;
+  const host = parsed.hostname.replace(/^(www|m)\./, "");
+  return { platform: PLATFORMS[host] ?? host, url: parsed.href };
 }
 
 function mediaTypeOf(originalLanguage: string): MediaType {

@@ -1,6 +1,6 @@
 # Global Reader
 
-A personal reading hub: one installable web app, backed by a small server you run yourself, that searches free Sources for books, light novels, manga, manhwa and manhua. Vocabulary is in [GLOSSARY.md](GLOSSARY.md); decisions are in [docs/adr/](docs/adr/).
+A personal reading hub: one installable web app, backed by a small server you run yourself, that searches free Sources for books, light novels, manga, manhwa, manhua and comics. Vocabulary is in [GLOSSARY.md](GLOSSARY.md); decisions are in [docs/adr/](docs/adr/).
 
 ## Layout
 
@@ -115,10 +115,12 @@ Each browser test starts a server of its own (`e2e/support/own-server.ts`: the b
 - **The most mature Content Rating wins.** When a Title's Listings disagree, the Title takes the most mature rating any of its Sources gives, so a Title is never shown as safer than one Source says.
 - **A Text Chapter is read at its end.** An Image Chapter counts as read when its last page is reached; a Text Chapter when the reader reports reaching its end (`atEnd` on the text location), since text has no fixed last page.
 - **The preferred group** follows the last Release read until I pick a Release's group myself; from then on reading doesn't change it.
+- **Comics read left-to-right.** A Comic (a Western comic) gets the manga-style Title page and the image reader, left-to-right unless I choose otherwise; only Manga default to right-to-left.
+- **External Releases link out** (ADR 0006). A Release with `external: { platform, url }` is read only on that official platform: the Chapter List credits the platform ("Read on MANGA Plus ↗") and opens its page in a new tab; a Release readable here is chosen over it unless the preferred group's is the external one. It can't be downloaded (its button says why, and bulk downloads skip it), Swift Reading and carrying on past the last page never go into it, and at a Chapter's end the reader links out to it. The content and file routes answer 409 `{ error, external }` for it.
 
 ## Adding a Source
 
-Write a Connector (`packages/server/src/connectors/connector.ts`) that keeps to its Source's rate limit (`connectors/rate-limiter.ts`) and maps its tags onto the shared Genre list (`GENRES` in the domain package), add saved responses and a contract test for it, and register it in `packages/server/src/connectors/index.ts`. Only Sources that may legally distribute their content get Connectors (ADR 0001).
+Write a Connector (`packages/server/src/connectors/connector.ts`) that keeps to its Source's rate limit (`connectors/rate-limiter.ts`) and maps its tags onto the shared Genre list (`GENRES` in the domain package), add saved responses and a contract test for it, and register it in `packages/server/src/connectors/index.ts`. A Chapter readable only on an official platform is an External Release: give the Release `external: { platform, url }` (https) and throw `ExternalReleaseError` from `getReleaseContent` for it. Only Sources that may legally distribute their content get Connectors (ADR 0001).
 
 ## Files from Sources
 

@@ -1,0 +1,3678 @@
+{
+ "result": "ok",
+ "response": "collection",
+ "data": [
+  {
+   "id": "a77742b1-befd-49a4-bff5-1ad4e6b0ef7b",
+   "type": "manga",
+   "attributes": {
+    "title": {
+     "ja-ro": "Chainsaw Man"
+    },
+    "altTitles": [
+     {
+      "uk": "Людина-бензопила"
+     },
+     {
+      "ru": "Человек-бензопила"
+     },
+     {
+      "ja": "チェンソーマン"
+     },
+     {
+      "zh": "电锯人"
+     },
+     {
+      "zh-hk": "鏈鋸人"
+     },
+     {
+      "zh-hk": "電鋸人"
+     },
+     {
+      "tr": "Testere Adam"
+     },
+     {
+      "kk": "Шынжырлы ара адам"
+     },
+     {
+      "ro": "Omul Drujbă"
+     },
+     {
+      "en": "Chainsaw Man"
+     }
+    ],
+    "description": {
+     "en": "Broke young man + chainsaw dog demon = Chainsaw Man!  \n  \nThe name says it all! Denji's life of poverty is changed forever when he merges with his pet chainsaw dog, Pochita! Now he's living in the big city and an official Devil Hunter. But he's got a lot to learn about his new job and chainsaw powers!",
+     "fr": "Pour rembourser ses dettes, Denji, jeune homme dans la dèche la plus totale, est exploité en tant que Devil Hunter avec son chien-démon-tronçonneuse, “Pochita”. Mais suite à une cruelle trahison, il voit enfin une possibilité de se tirer des bas-fonds où il croupit ! Devenu surpuissant après sa fusion avec Pochita, Denji est recruté par une organisation et part à la chasse aux démons…\n\n---\n\nMaison d'édition FR : **Kazé / Crunchyroll**"
+    },
+    "isLocked": true,
+    "links": {
+     "al": "105778",
+     "ap": "chainsaw-man",
+     "bl": "582763",
+     "bw": "series/191172/list",
+     "kt": "54139",
+     "mu": "ylx5wzn",
+     "amz": "https://www.amazon.co.jp/dp/B07MX551PW",
+     "cdj": "https://www.cdjapan.co.jp/product/NEOBK-2326199",
+     "ebj": "https://ebookjapan.yahoo.co.jp/books/527520",
+     "mal": "116778",
+     "raw": "https://www.shonenjump.com/j/rensai/chainsaw.html",
+     "engtl": "https://mangaplus.shueisha.co.jp/titles/100037"
+    },
+    "officialLinks": null,
+    "originalLanguage": "ja",
+    "lastVolume": "",
+    "lastChapter": "232",
+    "publicationDemographic": "shounen",
+    "status": "completed",
+    "year": 2018,
+    "contentRating": "suggestive",
+    "tags": [
+     {
+      "id": "0a39b5a1-b235-4886-a747-1d05d216532d",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Award Winning"
+       },
+       "description": {},
+       "group": "format",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "36fd93ea-e8b8-445e-b836-358f02b3d33d",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Monsters"
+       },
+       "description": {},
+       "group": "theme",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "391b0423-d847-456f-aff0-8b0cfc03066b",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Action"
+       },
+       "description": {},
+       "group": "genre",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "39730448-9a5f-48a2-85b0-a70db87b1233",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Demons"
+       },
+       "description": {},
+       "group": "theme",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "4d32cc48-9f00-4cca-9b5a-a839f0764984",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Comedy"
+       },
+       "description": {},
+       "group": "genre",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "b29d6a3d-1569-4e7a-8caf-7557bc92cd5d",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Gore"
+       },
+       "description": {},
+       "group": "content",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "cdad7e68-1419-41dd-bdce-27753074a640",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Horror"
+       },
+       "description": {},
+       "group": "genre",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "eabc5b4c-6aff-42f3-b657-3e90cbd00b75",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Supernatural"
+       },
+       "description": {},
+       "group": "theme",
+       "version": 1
+      },
+      "relationships": []
+     }
+    ],
+    "state": "published",
+    "chapterNumbersResetOnNewVolume": false,
+    "createdAt": "2019-09-10T13:07:45+00:00",
+    "updatedAt": "2026-10-08T19:53:07+00:00",
+    "version": 122,
+    "availableTranslatedLanguages": [
+     "fa",
+     "hu",
+     "cs",
+     "en",
+     "it",
+     "pt-br",
+     "es-la",
+     "uk",
+     "vi",
+     "es",
+     "ru",
+     "pl",
+     "id",
+     "th",
+     "fi",
+     "kk",
+     "fr",
+     "zh-hk",
+     "mn",
+     "ro",
+     "tr",
+     "bg",
+     "de",
+     "sr",
+     "ms",
+     "la",
+     "ar",
+     "hr",
+     "tl",
+     "el",
+     "ur",
+     "sv"
+    ],
+    "latestUploadedChapter": "1626059d-9355-4ab0-8b67-2d81e537938e"
+   },
+   "relationships": [
+    {
+     "id": "f85a5b93-3c87-4c61-9032-07ceacbb9e64",
+     "type": "author",
+     "attributes": {
+      "name": "Fujimoto Tatsuki",
+      "imageUrl": null,
+      "biography": {
+       "en": "**Name In Native Language:** 藤本タツキ\n\n**Other Languages:**\n藤本树\n\nFujimoto Tatsuki (born October 10, 1992 or 1993) is a Japanese manga artist, known for his works Fire Punch and Chainsaw Man.\n\nFujimoto published his first major and serialized work, Fire Punch, on Shueisha's Shounen Jump+ online magazine, where it ran from April 18, 2016, to January 1, 2018. The series spawned eight tankoubon volumes. Fujimoto also published on Shounen Jump+ the one-shot Me wo Sametara Onnanoko ni Natteita Byou (目が覚めたら女の子になっていた病) on April 24, 2017, and the one-shot Imouto no Ane (妹の姉) in the June 2018 issue of Jump Square on May 2, 2018.\n\nFujimoto's second major serialized work, Chainsaw Man, was published in Shueisha's Weekly Shounen Jump from December 3, 2018, to December 14, 2020. The series was collected in eleven tankoubon volumes. A sequel to the series is planned to start publishing in Shounen Jump+. Chainsaw Man topped Takarajimasha's Kono Manga ga Sugoi! list of best manga of 2021 for male readers and earned Fujimoto the 66th Shogakukan Manga Award for Best Shounen Manga. In 2021, the manga won the Harvey Awards for Best Manga.\n\nFujimoto claimed to be M. When he was in college, he was happy that a girl played tricks on him. In the self portrait, he claimed to be an 11-year-old girl.\n"
+      },
+      "twitter": "https://twitter.com/nagayama_koharu",
+      "pixiv": null,
+      "melonBook": null,
+      "fanBox": null,
+      "booth": null,
+      "namicomi": null,
+      "nicoVideo": null,
+      "skeb": null,
+      "fantia": null,
+      "tumblr": null,
+      "youtube": null,
+      "weibo": null,
+      "naver": null,
+      "website": null,
+      "createdAt": "2021-04-19T21:59:45+00:00",
+      "updatedAt": "2024-12-16T00:46:59+00:00",
+      "version": 5
+     }
+    },
+    {
+     "id": "f85a5b93-3c87-4c61-9032-07ceacbb9e64",
+     "type": "artist",
+     "attributes": {
+      "name": "Fujimoto Tatsuki",
+      "imageUrl": null,
+      "biography": {
+       "en": "**Name In Native Language:** 藤本タツキ\n\n**Other Languages:**\n藤本树\n\nFujimoto Tatsuki (born October 10, 1992 or 1993) is a Japanese manga artist, known for his works Fire Punch and Chainsaw Man.\n\nFujimoto published his first major and serialized work, Fire Punch, on Shueisha's Shounen Jump+ online magazine, where it ran from April 18, 2016, to January 1, 2018. The series spawned eight tankoubon volumes. Fujimoto also published on Shounen Jump+ the one-shot Me wo Sametara Onnanoko ni Natteita Byou (目が覚めたら女の子になっていた病) on April 24, 2017, and the one-shot Imouto no Ane (妹の姉) in the June 2018 issue of Jump Square on May 2, 2018.\n\nFujimoto's second major serialized work, Chainsaw Man, was published in Shueisha's Weekly Shounen Jump from December 3, 2018, to December 14, 2020. The series was collected in eleven tankoubon volumes. A sequel to the series is planned to start publishing in Shounen Jump+. Chainsaw Man topped Takarajimasha's Kono Manga ga Sugoi! list of best manga of 2021 for male readers and earned Fujimoto the 66th Shogakukan Manga Award for Best Shounen Manga. In 2021, the manga won the Harvey Awards for Best Manga.\n\nFujimoto claimed to be M. When he was in college, he was happy that a girl played tricks on him. In the self portrait, he claimed to be an 11-year-old girl.\n"
+      },
+      "twitter": "https://twitter.com/nagayama_koharu",
+      "pixiv": null,
+      "melonBook": null,
+      "fanBox": null,
+      "booth": null,
+      "namicomi": null,
+      "nicoVideo": null,
+      "skeb": null,
+      "fantia": null,
+      "tumblr": null,
+      "youtube": null,
+      "weibo": null,
+      "naver": null,
+      "website": null,
+      "createdAt": "2021-04-19T21:59:45+00:00",
+      "updatedAt": "2024-12-16T00:46:59+00:00",
+      "version": 5
+     }
+    },
+    {
+     "id": "23f4ba42-b58f-4216-b4cb-186e5506e1cf",
+     "type": "cover_art",
+     "attributes": {
+      "description": "",
+      "volume": "23",
+      "fileName": "6e518bd1-5f60-446b-8832-bfe6bf74834b.jpg",
+      "locale": "ja",
+      "createdAt": "2026-03-19T11:30:19+00:00",
+      "updatedAt": "2026-03-19T11:30:19+00:00",
+      "version": 1
+     }
+    },
+    {
+     "id": "192b2c21-e762-4927-8261-dc96adf11b0c",
+     "type": "manga",
+     "related": "doujinshi"
+    },
+    {
+     "id": "61325e33-e80b-443d-9b81-53b857b6ecdb",
+     "type": "manga",
+     "related": "doujinshi"
+    },
+    {
+     "id": "65cfafb6-2f7e-4f9e-9c19-db6915b3165b",
+     "type": "manga",
+     "related": "doujinshi"
+    },
+    {
+     "id": "6767bf31-1d6d-4215-9264-469555c7c513",
+     "type": "manga",
+     "related": "doujinshi"
+    },
+    {
+     "id": "89911b68-1f85-445c-95d9-a188f6469a86",
+     "type": "manga",
+     "related": "doujinshi"
+    },
+    {
+     "id": "8d5d7c3b-eb95-4e58-838f-4da6c2cbee1f",
+     "type": "manga",
+     "related": "doujinshi"
+    },
+    {
+     "id": "94e1bcf0-4c18-4a4f-8843-d1039bd5d6b4",
+     "type": "manga",
+     "related": "doujinshi"
+    },
+    {
+     "id": "a0d05d57-4a2c-4d4b-9aa6-7b99bed425ca",
+     "type": "manga",
+     "related": "doujinshi"
+    },
+    {
+     "id": "b1d12720-49d7-4730-9945-1cd8737d97e4",
+     "type": "manga",
+     "related": "doujinshi"
+    },
+    {
+     "id": "c63e5e58-f6b1-422f-bd41-1efaca70476b",
+     "type": "manga",
+     "related": "doujinshi"
+    },
+    {
+     "id": "ca56f180-bba8-4d5c-a6e7-39f42d4a3413",
+     "type": "manga",
+     "related": "doujinshi"
+    },
+    {
+     "id": "e896c48c-3150-437d-ba57-d8567eb399ae",
+     "type": "manga",
+     "related": "colored"
+    }
+   ]
+  },
+  {
+   "id": "7ce2efff-b549-4726-beb8-b8423c5bd55c",
+   "type": "manga",
+   "attributes": {
+    "title": {
+     "en": "Chainsaw Man - Kusarinoko Katsurei (doujinshi)"
+    },
+    "altTitles": [
+     {
+      "ja-ro": "Kusarinoko Katsurei (Chainsaw Man)"
+     },
+     {
+      "ja": "鎖鋸割礼 (チェンソーマン)"
+     },
+     {
+      "es": "Circuncisión con una motosierra (Chainsaw Man)"
+     },
+     {
+      "es-la": "Circuncisión con una motosierra (Chainsaw Man)"
+     }
+    ],
+    "description": {
+     "es": "Tres diferentes historias que involucran a Denji, Makima, Reze y Ángel.",
+     "es-la": "Tres diferentes historias que involucran a Denji, Makima, Reze y Ángel."
+    },
+    "isLocked": false,
+    "links": {},
+    "officialLinks": null,
+    "originalLanguage": "ja",
+    "lastVolume": "",
+    "lastChapter": "",
+    "publicationDemographic": "shounen",
+    "status": "completed",
+    "year": 2020,
+    "contentRating": "pornographic",
+    "tags": [
+     {
+      "id": "0234a31e-a729-4e28-9d6a-3f87c4966b9e",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Oneshot"
+       },
+       "description": {},
+       "group": "format",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "07251805-a27e-4d59-b488-f0bfbec15168",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Thriller"
+       },
+       "description": {},
+       "group": "genre",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "391b0423-d847-456f-aff0-8b0cfc03066b",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Action"
+       },
+       "description": {},
+       "group": "genre",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "39730448-9a5f-48a2-85b0-a70db87b1233",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Demons"
+       },
+       "description": {},
+       "group": "theme",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "423e2eae-a7a2-4a8b-ac03-a8351462d71d",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Romance"
+       },
+       "description": {},
+       "group": "genre",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "4d32cc48-9f00-4cca-9b5a-a839f0764984",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Comedy"
+       },
+       "description": {},
+       "group": "genre",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "5fff9cde-849c-4d78-aab0-0d52b2ee1d25",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Survival"
+       },
+       "description": {},
+       "group": "theme",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "92d6d951-ca5e-429c-ac78-451071cbf064",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Office Workers"
+       },
+       "description": {},
+       "group": "theme",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "b13b2a48-c720-44a9-9c77-39c9979373fb",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Doujinshi"
+       },
+       "description": {},
+       "group": "format",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "b9af3a63-f058-46de-a9a0-e0c13906197a",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Drama"
+       },
+       "description": {},
+       "group": "genre",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "cdc58593-87dd-415e-bbc0-2ec27bf404cc",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Fantasy"
+       },
+       "description": {},
+       "group": "genre",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "ee968100-4191-4968-93d3-f82d72be7e46",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Mystery"
+       },
+       "description": {},
+       "group": "genre",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "f8f62932-27da-4fe4-8ee1-6779a8c5edba",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Tragedy"
+       },
+       "description": {},
+       "group": "genre",
+       "version": 1
+      },
+      "relationships": []
+     }
+    ],
+    "state": "published",
+    "chapterNumbersResetOnNewVolume": false,
+    "createdAt": "2025-04-29T02:44:37+00:00",
+    "updatedAt": "2026-09-21T20:13:35+00:00",
+    "version": 4,
+    "availableTranslatedLanguages": [
+     "es"
+    ],
+    "latestUploadedChapter": "f4bb8eb2-2cef-4988-a304-4933342848f5"
+   },
+   "relationships": [
+    {
+     "id": "16d40cdb-cecf-432f-957a-4d68d3cff834",
+     "type": "author",
+     "attributes": {
+      "name": "4why",
+      "imageUrl": null,
+      "biography": {},
+      "twitter": null,
+      "pixiv": null,
+      "melonBook": null,
+      "fanBox": null,
+      "booth": null,
+      "namicomi": null,
+      "nicoVideo": null,
+      "skeb": null,
+      "fantia": null,
+      "tumblr": null,
+      "youtube": null,
+      "weibo": null,
+      "naver": null,
+      "website": null,
+      "createdAt": "2021-04-19T21:59:45+00:00",
+      "updatedAt": "2021-04-19T21:59:45+00:00",
+      "version": 1
+     }
+    },
+    {
+     "id": "547ab999-4538-4d94-abef-32d8a498435b",
+     "type": "author",
+     "attributes": {
+      "name": "Chicke iii",
+      "imageUrl": null,
+      "biography": {},
+      "twitter": null,
+      "pixiv": null,
+      "melonBook": null,
+      "fanBox": null,
+      "booth": null,
+      "namicomi": null,
+      "nicoVideo": null,
+      "skeb": null,
+      "fantia": null,
+      "tumblr": null,
+      "youtube": null,
+      "weibo": null,
+      "naver": null,
+      "website": null,
+      "createdAt": "2025-04-29T02:43:09+00:00",
+      "updatedAt": "2025-04-29T02:43:09+00:00",
+      "version": 1
+     }
+    },
+    {
+     "id": "16d40cdb-cecf-432f-957a-4d68d3cff834",
+     "type": "artist",
+     "attributes": {
+      "name": "4why",
+      "imageUrl": null,
+      "biography": {},
+      "twitter": null,
+      "pixiv": null,
+      "melonBook": null,
+      "fanBox": null,
+      "booth": null,
+      "namicomi": null,
+      "nicoVideo": null,
+      "skeb": null,
+      "fantia": null,
+      "tumblr": null,
+      "youtube": null,
+      "weibo": null,
+      "naver": null,
+      "website": null,
+      "createdAt": "2021-04-19T21:59:45+00:00",
+      "updatedAt": "2021-04-19T21:59:45+00:00",
+      "version": 1
+     }
+    },
+    {
+     "id": "547ab999-4538-4d94-abef-32d8a498435b",
+     "type": "artist",
+     "attributes": {
+      "name": "Chicke iii",
+      "imageUrl": null,
+      "biography": {},
+      "twitter": null,
+      "pixiv": null,
+      "melonBook": null,
+      "fanBox": null,
+      "booth": null,
+      "namicomi": null,
+      "nicoVideo": null,
+      "skeb": null,
+      "fantia": null,
+      "tumblr": null,
+      "youtube": null,
+      "weibo": null,
+      "naver": null,
+      "website": null,
+      "createdAt": "2025-04-29T02:43:09+00:00",
+      "updatedAt": "2025-04-29T02:43:09+00:00",
+      "version": 1
+     }
+    },
+    {
+     "id": "0d410feb-f1f4-4727-842c-5c507c3ba8ad",
+     "type": "cover_art",
+     "attributes": {
+      "description": "",
+      "volume": "1",
+      "fileName": "91a623d0-4b00-4a53-8b0d-e77c8948308e.jpg",
+      "locale": "ja",
+      "createdAt": "2025-05-04T02:10:33+00:00",
+      "updatedAt": "2025-05-04T02:10:33+00:00",
+      "version": 1
+     }
+    },
+    {
+     "id": "e896c48c-3150-437d-ba57-d8567eb399ae",
+     "type": "manga",
+     "related": "based_on"
+    },
+    {
+     "id": "3a37de04-37d4-4ab2-ac9c-27232fd8bbd6",
+     "type": "creator"
+    }
+   ]
+  },
+  {
+   "id": "e896c48c-3150-437d-ba57-d8567eb399ae",
+   "type": "manga",
+   "attributes": {
+    "title": {
+     "en": "Chainsaw Man (Official Colored)"
+    },
+    "altTitles": [
+     {
+      "en": "Chainsaw Man - Digital Colored Comics"
+     },
+     {
+      "fr": "Chainsaw Man (Couleur Officielle)"
+     },
+     {
+      "kk": "Шынжыра адам (Түрлі Түсті)"
+     },
+     {
+      "ja": "チェンソーマン カラー版"
+     },
+     {
+      "kk": "Шынжара жан (Түрлі түсті)"
+     },
+     {
+      "uz": "Arra Odam (Original Rangli)"
+     },
+     {
+      "sr": "ČOVEK TESTERA"
+     }
+    ],
+    "description": {
+     "en": "From Viz:\nDenji’s a poor young man who’ll do anything for money, even hunting down devils with his pet devil Pochita. He’s a simple man with simple dreams, drowning under a mountain of debt. But his sad life gets turned upside down one day when he’s betrayed by someone he trusts. Now with the power of a devil inside him, Denji’s become a whole new man, Chainsaw Man!",
+     "fr": "Jeune homme fauché + démon-chien-tronçonneuse = Chainsaw Man!\n\nTout est dans le titre! La vie précaire de Denji change à jamais quand il fusionne avec son chien-tronçonneuse de compagnie, Pochita! Maintenant, il vit en centre-ville et est un Devil Hunter officiel. Mais il a beaucoup à apprendre de son nouveau job et de ses pouvoirs de tronçonneuse!\nMaintenant en couleur!",
+     "kk": "«Мен әрқашан қарапайым өмір сүруді армандадым: жылы төсекте ұйықтау, таңертең тосаппен нан жеу, қызыммен кездесуге бару және күнде күлімдеу. Әкемнің өлімімен кейін бәрі өзгерді - енді, Почита, өлтіретін кез келді!» - бұл сөзбен  Денжи өзінің шынжырлы иті Почитамен бірге басқа шартқа аттанады, өйткені олар сайтан аулаушылар. Күн сайын олар ақша үшін өлтіреді, оны Денджи бір якудзаға беруі керек, әйтпесе ол марқұм әкесінің қарызын өз өмірімен өтеуі керек. Бірақ Дэнджи барлық қарызын өтеген кезде оны не күтіп тұр: ол қарапайым өмір сүре ме, әлде әлемді сайтандардан құтқара ма? Мүмкін тағдырдың кейіпкерге қатысты өз жоспарлары бар шығар?",
+     "pt-br": "Quando seu pai morreu, Denji ficou preso com uma dívida que era incapaz de pagar. Mas graças à ajuda de um cachorro demônio que ele salvou chamado Pochita, Denji é capaz de sobreviver como caçador de demônios de aluguel. Os poderes de serra elétrica do Pochita são bem poderosos contra estes demônios. E então, quando o Denji acaba sendo morto por um demônio, o Pochita desiste de sua vida para revivê-lo. Mas, agora o Denji renasceu como um hibrido de demônio com humano... Agora ele é o \"Chainsaw Man\"!"
+    },
+    "isLocked": false,
+    "links": {
+     "bw": "series/333770/list",
+     "mu": "ylx5wzn"
+    },
+    "officialLinks": null,
+    "originalLanguage": "ja",
+    "lastVolume": "",
+    "lastChapter": "",
+    "publicationDemographic": "shounen",
+    "status": "ongoing",
+    "year": 2021,
+    "contentRating": "suggestive",
+    "tags": [
+     {
+      "id": "0a39b5a1-b235-4886-a747-1d05d216532d",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Award Winning"
+       },
+       "description": {},
+       "group": "format",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "320831a8-4026-470b-94f6-8353740e6f04",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Official Colored"
+       },
+       "description": {},
+       "group": "format",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "36fd93ea-e8b8-445e-b836-358f02b3d33d",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Monsters"
+       },
+       "description": {},
+       "group": "theme",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "391b0423-d847-456f-aff0-8b0cfc03066b",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Action"
+       },
+       "description": {},
+       "group": "genre",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "39730448-9a5f-48a2-85b0-a70db87b1233",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Demons"
+       },
+       "description": {},
+       "group": "theme",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "3b60b75c-a2d7-4860-ab56-05f391bb889c",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Psychological"
+       },
+       "description": {},
+       "group": "genre",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "4d32cc48-9f00-4cca-9b5a-a839f0764984",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Comedy"
+       },
+       "description": {},
+       "group": "genre",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "b1e97889-25b4-4258-b28b-cd7f4d28ea9b",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Philosophical"
+       },
+       "description": {},
+       "group": "genre",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "b29d6a3d-1569-4e7a-8caf-7557bc92cd5d",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Gore"
+       },
+       "description": {},
+       "group": "content",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "b9af3a63-f058-46de-a9a0-e0c13906197a",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Drama"
+       },
+       "description": {},
+       "group": "genre",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "cdad7e68-1419-41dd-bdce-27753074a640",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Horror"
+       },
+       "description": {},
+       "group": "genre",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "eabc5b4c-6aff-42f3-b657-3e90cbd00b75",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Supernatural"
+       },
+       "description": {},
+       "group": "theme",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "ee968100-4191-4968-93d3-f82d72be7e46",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Mystery"
+       },
+       "description": {},
+       "group": "genre",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "f8f62932-27da-4fe4-8ee1-6779a8c5edba",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Tragedy"
+       },
+       "description": {},
+       "group": "genre",
+       "version": 1
+      },
+      "relationships": []
+     }
+    ],
+    "state": "published",
+    "chapterNumbersResetOnNewVolume": false,
+    "createdAt": "2020-12-29T07:39:30+00:00",
+    "updatedAt": "2026-08-10T03:28:47+00:00",
+    "version": 32,
+    "availableTranslatedLanguages": [
+     "pt-br",
+     "it",
+     "en",
+     "tr",
+     "es-la",
+     "pl",
+     "la",
+     "fr",
+     "kk",
+     "fa",
+     "ro",
+     "uk",
+     "sr",
+     "ta",
+     "id"
+    ],
+    "latestUploadedChapter": "97d49e63-2048-4295-bb6f-bade2d889917"
+   },
+   "relationships": [
+    {
+     "id": "f85a5b93-3c87-4c61-9032-07ceacbb9e64",
+     "type": "author",
+     "attributes": {
+      "name": "Fujimoto Tatsuki",
+      "imageUrl": null,
+      "biography": {
+       "en": "**Name In Native Language:** 藤本タツキ\n\n**Other Languages:**\n藤本树\n\nFujimoto Tatsuki (born October 10, 1992 or 1993) is a Japanese manga artist, known for his works Fire Punch and Chainsaw Man.\n\nFujimoto published his first major and serialized work, Fire Punch, on Shueisha's Shounen Jump+ online magazine, where it ran from April 18, 2016, to January 1, 2018. The series spawned eight tankoubon volumes. Fujimoto also published on Shounen Jump+ the one-shot Me wo Sametara Onnanoko ni Natteita Byou (目が覚めたら女の子になっていた病) on April 24, 2017, and the one-shot Imouto no Ane (妹の姉) in the June 2018 issue of Jump Square on May 2, 2018.\n\nFujimoto's second major serialized work, Chainsaw Man, was published in Shueisha's Weekly Shounen Jump from December 3, 2018, to December 14, 2020. The series was collected in eleven tankoubon volumes. A sequel to the series is planned to start publishing in Shounen Jump+. Chainsaw Man topped Takarajimasha's Kono Manga ga Sugoi! list of best manga of 2021 for male readers and earned Fujimoto the 66th Shogakukan Manga Award for Best Shounen Manga. In 2021, the manga won the Harvey Awards for Best Manga.\n\nFujimoto claimed to be M. When he was in college, he was happy that a girl played tricks on him. In the self portrait, he claimed to be an 11-year-old girl.\n"
+      },
+      "twitter": "https://twitter.com/nagayama_koharu",
+      "pixiv": null,
+      "melonBook": null,
+      "fanBox": null,
+      "booth": null,
+      "namicomi": null,
+      "nicoVideo": null,
+      "skeb": null,
+      "fantia": null,
+      "tumblr": null,
+      "youtube": null,
+      "weibo": null,
+      "naver": null,
+      "website": null,
+      "createdAt": "2021-04-19T21:59:45+00:00",
+      "updatedAt": "2024-12-16T00:46:59+00:00",
+      "version": 5
+     }
+    },
+    {
+     "id": "f85a5b93-3c87-4c61-9032-07ceacbb9e64",
+     "type": "artist",
+     "attributes": {
+      "name": "Fujimoto Tatsuki",
+      "imageUrl": null,
+      "biography": {
+       "en": "**Name In Native Language:** 藤本タツキ\n\n**Other Languages:**\n藤本树\n\nFujimoto Tatsuki (born October 10, 1992 or 1993) is a Japanese manga artist, known for his works Fire Punch and Chainsaw Man.\n\nFujimoto published his first major and serialized work, Fire Punch, on Shueisha's Shounen Jump+ online magazine, where it ran from April 18, 2016, to January 1, 2018. The series spawned eight tankoubon volumes. Fujimoto also published on Shounen Jump+ the one-shot Me wo Sametara Onnanoko ni Natteita Byou (目が覚めたら女の子になっていた病) on April 24, 2017, and the one-shot Imouto no Ane (妹の姉) in the June 2018 issue of Jump Square on May 2, 2018.\n\nFujimoto's second major serialized work, Chainsaw Man, was published in Shueisha's Weekly Shounen Jump from December 3, 2018, to December 14, 2020. The series was collected in eleven tankoubon volumes. A sequel to the series is planned to start publishing in Shounen Jump+. Chainsaw Man topped Takarajimasha's Kono Manga ga Sugoi! list of best manga of 2021 for male readers and earned Fujimoto the 66th Shogakukan Manga Award for Best Shounen Manga. In 2021, the manga won the Harvey Awards for Best Manga.\n\nFujimoto claimed to be M. When he was in college, he was happy that a girl played tricks on him. In the self portrait, he claimed to be an 11-year-old girl.\n"
+      },
+      "twitter": "https://twitter.com/nagayama_koharu",
+      "pixiv": null,
+      "melonBook": null,
+      "fanBox": null,
+      "booth": null,
+      "namicomi": null,
+      "nicoVideo": null,
+      "skeb": null,
+      "fantia": null,
+      "tumblr": null,
+      "youtube": null,
+      "weibo": null,
+      "naver": null,
+      "website": null,
+      "createdAt": "2021-04-19T21:59:45+00:00",
+      "updatedAt": "2024-12-16T00:46:59+00:00",
+      "version": 5
+     }
+    },
+    {
+     "id": "4b599b92-fb4c-4baa-a6c9-02c0976232e4",
+     "type": "cover_art",
+     "attributes": {
+      "description": "",
+      "volume": "1",
+      "fileName": "fa06e4e4-ef2a-477b-bfb6-a2a88793620b.jpg",
+      "locale": "ja",
+      "createdAt": "2023-07-15T12:33:23+00:00",
+      "updatedAt": "2023-07-15T12:33:23+00:00",
+      "version": 1
+     }
+    },
+    {
+     "id": "65cfafb6-2f7e-4f9e-9c19-db6915b3165b",
+     "type": "manga",
+     "related": "doujinshi"
+    },
+    {
+     "id": "7ce2efff-b549-4726-beb8-b8423c5bd55c",
+     "type": "manga",
+     "related": "doujinshi"
+    },
+    {
+     "id": "a77742b1-befd-49a4-bff5-1ad4e6b0ef7b",
+     "type": "manga",
+     "related": "monochrome"
+    },
+    {
+     "id": "de0e6822-cc50-47de-9efa-d25fb0d1d687",
+     "type": "manga",
+     "related": "doujinshi"
+    },
+    {
+     "id": "f5470021-1f40-4246-94ce-7b68681c2d36",
+     "type": "manga",
+     "related": "doujinshi"
+    }
+   ]
+  },
+  {
+   "id": "f5470021-1f40-4246-94ce-7b68681c2d36",
+   "type": "manga",
+   "attributes": {
+    "title": {
+     "en": "Chainsaw Man - Kimi wa eien no Enoshima (doujinshi)"
+    },
+    "altTitles": [
+     {
+      "ja-ro": "Kimi wa eien no Enoshima (Chainsaw Man)"
+     },
+     {
+      "es": "Eres la Bahía de la Isla Eterna (Chainsaw Man)"
+     },
+     {
+      "es-la": "Eres la Bahía de la Isla Eterna (Chainsaw Man)"
+     },
+     {
+      "ja": "キミは永遠の江ノ島 (チェンソーマン)"
+     }
+    ],
+    "description": {
+     "es": "Denji y Reze quedaron atrapados en una isla por culpa de Makima sin saber sus verdades intensiones.",
+     "es-la": "Denji y Reze quedaron atrapados en una isla por culpa de Makima sin saber sus verdades intensiones."
+    },
+    "isLocked": false,
+    "links": {},
+    "officialLinks": null,
+    "originalLanguage": "ja",
+    "lastVolume": "",
+    "lastChapter": "",
+    "publicationDemographic": "shounen",
+    "status": "completed",
+    "year": 2024,
+    "contentRating": "pornographic",
+    "tags": [
+     {
+      "id": "0234a31e-a729-4e28-9d6a-3f87c4966b9e",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Oneshot"
+       },
+       "description": {},
+       "group": "format",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "07251805-a27e-4d59-b488-f0bfbec15168",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Thriller"
+       },
+       "description": {},
+       "group": "genre",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "39730448-9a5f-48a2-85b0-a70db87b1233",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Demons"
+       },
+       "description": {},
+       "group": "theme",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "423e2eae-a7a2-4a8b-ac03-a8351462d71d",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Romance"
+       },
+       "description": {},
+       "group": "genre",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "4d32cc48-9f00-4cca-9b5a-a839f0764984",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Comedy"
+       },
+       "description": {},
+       "group": "genre",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "87cc87cd-a395-47af-b27a-93258283bbc6",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Adventure"
+       },
+       "description": {},
+       "group": "genre",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "b13b2a48-c720-44a9-9c77-39c9979373fb",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Doujinshi"
+       },
+       "description": {},
+       "group": "format",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "b9af3a63-f058-46de-a9a0-e0c13906197a",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Drama"
+       },
+       "description": {},
+       "group": "genre",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "cdc58593-87dd-415e-bbc0-2ec27bf404cc",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Fantasy"
+       },
+       "description": {},
+       "group": "genre",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "f8f62932-27da-4fe4-8ee1-6779a8c5edba",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Tragedy"
+       },
+       "description": {},
+       "group": "genre",
+       "version": 1
+      },
+      "relationships": []
+     }
+    ],
+    "state": "published",
+    "chapterNumbersResetOnNewVolume": false,
+    "createdAt": "2025-04-29T02:35:23+00:00",
+    "updatedAt": "2026-09-21T20:13:08+00:00",
+    "version": 3,
+    "availableTranslatedLanguages": [
+     "es"
+    ],
+    "latestUploadedChapter": "8f91cc2c-bde8-4b87-9419-cc64af23679a"
+   },
+   "relationships": [
+    {
+     "id": "3e8f5627-a159-4380-ac7e-3be93fc03d4c",
+     "type": "author",
+     "attributes": {
+      "name": "Onikuya",
+      "imageUrl": null,
+      "biography": {},
+      "twitter": null,
+      "pixiv": null,
+      "melonBook": null,
+      "fanBox": null,
+      "booth": null,
+      "namicomi": null,
+      "nicoVideo": null,
+      "skeb": null,
+      "fantia": null,
+      "tumblr": null,
+      "youtube": null,
+      "weibo": null,
+      "naver": null,
+      "website": null,
+      "createdAt": "2025-04-29T02:32:15+00:00",
+      "updatedAt": "2025-04-29T02:32:15+00:00",
+      "version": 1
+     }
+    },
+    {
+     "id": "3e8f5627-a159-4380-ac7e-3be93fc03d4c",
+     "type": "artist",
+     "attributes": {
+      "name": "Onikuya",
+      "imageUrl": null,
+      "biography": {},
+      "twitter": null,
+      "pixiv": null,
+      "melonBook": null,
+      "fanBox": null,
+      "booth": null,
+      "namicomi": null,
+      "nicoVideo": null,
+      "skeb": null,
+      "fantia": null,
+      "tumblr": null,
+      "youtube": null,
+      "weibo": null,
+      "naver": null,
+      "website": null,
+      "createdAt": "2025-04-29T02:32:15+00:00",
+      "updatedAt": "2025-04-29T02:32:15+00:00",
+      "version": 1
+     }
+    },
+    {
+     "id": "d8fb4015-2184-4ac2-8661-261585990b94",
+     "type": "cover_art",
+     "attributes": {
+      "description": "",
+      "volume": "1",
+      "fileName": "368e3826-d34a-44c7-a8c0-9c43b60142b2.jpg",
+      "locale": "ja",
+      "createdAt": "2025-05-04T02:13:11+00:00",
+      "updatedAt": "2025-05-04T02:13:11+00:00",
+      "version": 1
+     }
+    },
+    {
+     "id": "e896c48c-3150-437d-ba57-d8567eb399ae",
+     "type": "manga",
+     "related": "based_on"
+    },
+    {
+     "id": "3a37de04-37d4-4ab2-ac9c-27232fd8bbd6",
+     "type": "creator"
+    }
+   ]
+  },
+  {
+   "id": "268f5da0-d158-4c95-bc2b-b4d962c2f325",
+   "type": "manga",
+   "attributes": {
+    "title": {
+     "en": "Chainsaw Man - The Hayakawa Family (Doujinshi)"
+    },
+    "altTitles": [
+     {
+      "ja": "連続テレビ小説　はやかわ家！"
+     },
+     {
+      "ja-ro": "Renzoku terebi shōsetsu　Hayakawa ie!"
+     },
+     {
+      "en": "Serial TV Novel: The Hayakawa Family!"
+     },
+     {
+      "en": "Chainsaw Man dj - The Hayakawa Family"
+     }
+    ],
+    "description": {},
+    "isLocked": false,
+    "links": {
+     "raw": "https://www.pixiv.net/en/artworks/113453222"
+    },
+    "officialLinks": null,
+    "originalLanguage": "ja",
+    "lastVolume": "",
+    "lastChapter": "",
+    "publicationDemographic": null,
+    "status": "completed",
+    "year": 2023,
+    "contentRating": "safe",
+    "tags": [
+     {
+      "id": "0234a31e-a729-4e28-9d6a-3f87c4966b9e",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Oneshot"
+       },
+       "description": {},
+       "group": "format",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "4d32cc48-9f00-4cca-9b5a-a839f0764984",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Comedy"
+       },
+       "description": {},
+       "group": "genre",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "b13b2a48-c720-44a9-9c77-39c9979373fb",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Doujinshi"
+       },
+       "description": {},
+       "group": "format",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "e5301a23-ebd9-49dd-a0cb-2add944c7fe9",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Slice of Life"
+       },
+       "description": {},
+       "group": "genre",
+       "version": 1
+      },
+      "relationships": []
+     }
+    ],
+    "state": "published",
+    "chapterNumbersResetOnNewVolume": false,
+    "createdAt": "2024-02-16T15:42:38+00:00",
+    "updatedAt": "2024-03-31T04:37:19+00:00",
+    "version": 9,
+    "availableTranslatedLanguages": [
+     "en"
+    ],
+    "latestUploadedChapter": "0e85d6b6-25e0-4526-941f-17efff8c92f0"
+   },
+   "relationships": [
+    {
+     "id": "f0f70a25-3ed6-4e4b-ae52-c49d1244a487",
+     "type": "author",
+     "attributes": {
+      "name": "Iing Naoe",
+      "imageUrl": null,
+      "biography": {},
+      "twitter": null,
+      "pixiv": null,
+      "melonBook": null,
+      "fanBox": null,
+      "booth": null,
+      "namicomi": null,
+      "nicoVideo": null,
+      "skeb": null,
+      "fantia": null,
+      "tumblr": null,
+      "youtube": null,
+      "weibo": null,
+      "naver": null,
+      "website": null,
+      "createdAt": "2024-02-16T15:40:32+00:00",
+      "updatedAt": "2024-02-16T15:40:32+00:00",
+      "version": 1
+     }
+    },
+    {
+     "id": "f0f70a25-3ed6-4e4b-ae52-c49d1244a487",
+     "type": "artist",
+     "attributes": {
+      "name": "Iing Naoe",
+      "imageUrl": null,
+      "biography": {},
+      "twitter": null,
+      "pixiv": null,
+      "melonBook": null,
+      "fanBox": null,
+      "booth": null,
+      "namicomi": null,
+      "nicoVideo": null,
+      "skeb": null,
+      "fantia": null,
+      "tumblr": null,
+      "youtube": null,
+      "weibo": null,
+      "naver": null,
+      "website": null,
+      "createdAt": "2024-02-16T15:40:32+00:00",
+      "updatedAt": "2024-02-16T15:40:32+00:00",
+      "version": 1
+     }
+    },
+    {
+     "id": "1776ab78-1d5d-4acd-9659-232c2409288b",
+     "type": "cover_art",
+     "attributes": {
+      "description": "",
+      "volume": "1",
+      "fileName": "47936fb5-86e3-4c4b-a8f6-30b9f2d503ad.jpg",
+      "locale": "ja",
+      "createdAt": "2024-02-16T15:42:45+00:00",
+      "updatedAt": "2024-02-16T15:42:45+00:00",
+      "version": 1
+     }
+    },
+    {
+     "id": "ca1c734e-5798-46d8-94f9-cd2e8393c2ed",
+     "type": "creator"
+    }
+   ]
+  },
+  {
+   "id": "00845fce-3943-4558-ad63-3dc0c83f9fa3",
+   "type": "manga",
+   "attributes": {
+    "title": {
+     "ja-ro": "Chainsaw Man - Yume no tsuzuki • Makima-san nashi no sekaisen (Doujinshi)"
+    },
+    "altTitles": [
+     {
+      "ja": "夢の続き • マキマさんなしの世界線 (チェンソーマン)"
+     },
+     {
+      "ja-ro": "Yume no tsuzuki • Makima-san nashi no sekaisen (Chainsaw Man)"
+     },
+     {
+      "es-la": "La Continuación Del Sueño - Un Universo Alternativo Donde La Señorita Makima No Existe (Chainsaw Man)"
+     },
+     {
+      "es": "La Continuación Del Sueño - Un Universo Alternativo Donde La Señorita Makima No Existe (Chainsaw Man)"
+     },
+     {
+      "zh": "续梦—电锯人同人H (Chainsaw Man)"
+     },
+     {
+      "zh": "续梦 • 没有玛奇玛的世界线 (电锯人)"
+     },
+     {
+      "zh-ro": "Xù mèng • méiyǒu mǎ qí mǎ de shìjiè xiàn (Chainsaw Man)"
+     }
+    ],
+    "description": {
+     "es": "En un universo alternativo donde Makima no existe, Himeno le propone tener sexo a Denji, así que Denji acepta la proposición al no estar bajo la manipulación de Makima.",
+     "es-la": "En un universo alternativo donde Makima no existe, Himeno le propone tener sexo a Denji, así que Denji acepta la proposición al no estar bajo la manipulación de Makima."
+    },
+    "isLocked": false,
+    "links": {},
+    "officialLinks": null,
+    "originalLanguage": "zh",
+    "lastVolume": "",
+    "lastChapter": "",
+    "publicationDemographic": "shounen",
+    "status": "completed",
+    "year": 2026,
+    "contentRating": "pornographic",
+    "tags": [
+     {
+      "id": "256c8bd9-4904-4360-bf4f-508a76d67183",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Sci-Fi"
+       },
+       "description": {},
+       "group": "genre",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "39730448-9a5f-48a2-85b0-a70db87b1233",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Demons"
+       },
+       "description": {},
+       "group": "theme",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "423e2eae-a7a2-4a8b-ac03-a8351462d71d",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Romance"
+       },
+       "description": {},
+       "group": "genre",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "4d32cc48-9f00-4cca-9b5a-a839f0764984",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Comedy"
+       },
+       "description": {},
+       "group": "genre",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "87cc87cd-a395-47af-b27a-93258283bbc6",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Adventure"
+       },
+       "description": {},
+       "group": "genre",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "b13b2a48-c720-44a9-9c77-39c9979373fb",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Doujinshi"
+       },
+       "description": {},
+       "group": "format",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "e5301a23-ebd9-49dd-a0cb-2add944c7fe9",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Slice of Life"
+       },
+       "description": {},
+       "group": "genre",
+       "version": 1
+      },
+      "relationships": []
+     }
+    ],
+    "state": "published",
+    "chapterNumbersResetOnNewVolume": false,
+    "createdAt": "2026-05-10T20:20:03+00:00",
+    "updatedAt": "2026-06-18T16:26:14+00:00",
+    "version": 7,
+    "availableTranslatedLanguages": [
+     "es"
+    ],
+    "latestUploadedChapter": "2d3f4c89-1b9c-470e-8951-6181f7298b73"
+   },
+   "relationships": [
+    {
+     "id": "6b1afddc-5149-4dcb-b4fe-3aa48ada0099",
+     "type": "author",
+     "attributes": {
+      "name": "Zuòyè bāng",
+      "imageUrl": null,
+      "biography": {},
+      "twitter": null,
+      "pixiv": null,
+      "melonBook": null,
+      "fanBox": null,
+      "booth": null,
+      "namicomi": null,
+      "nicoVideo": null,
+      "skeb": null,
+      "fantia": null,
+      "tumblr": null,
+      "youtube": null,
+      "weibo": null,
+      "naver": null,
+      "website": null,
+      "createdAt": "2026-05-10T20:22:25+00:00",
+      "updatedAt": "2026-05-10T20:22:25+00:00",
+      "version": 1
+     }
+    },
+    {
+     "id": "6b1afddc-5149-4dcb-b4fe-3aa48ada0099",
+     "type": "artist",
+     "attributes": {
+      "name": "Zuòyè bāng",
+      "imageUrl": null,
+      "biography": {},
+      "twitter": null,
+      "pixiv": null,
+      "melonBook": null,
+      "fanBox": null,
+      "booth": null,
+      "namicomi": null,
+      "nicoVideo": null,
+      "skeb": null,
+      "fantia": null,
+      "tumblr": null,
+      "youtube": null,
+      "weibo": null,
+      "naver": null,
+      "website": null,
+      "createdAt": "2026-05-10T20:22:25+00:00",
+      "updatedAt": "2026-05-10T20:22:25+00:00",
+      "version": 1
+     }
+    },
+    {
+     "id": "f672b826-b6d6-4e15-a9de-5555625dae40",
+     "type": "cover_art",
+     "attributes": {
+      "description": "",
+      "volume": "1",
+      "fileName": "76140d3e-d9cb-4898-ae2a-3eab50ff3181.png",
+      "locale": "zh",
+      "createdAt": "2026-05-10T20:20:08+00:00",
+      "updatedAt": "2026-05-10T20:20:08+00:00",
+      "version": 1
+     }
+    },
+    {
+     "id": "3a37de04-37d4-4ab2-ac9c-27232fd8bbd6",
+     "type": "creator"
+    }
+   ]
+  },
+  {
+   "id": "de0e6822-cc50-47de-9efa-d25fb0d1d687",
+   "type": "manga",
+   "attributes": {
+    "title": {
+     "en": "Chainaw Man - Wanrūmu, besshō tengoku (doujinshi)"
+    },
+    "altTitles": [
+     {
+      "ja": "ワンルーム、別称天国 (チェンソーマン)"
+     },
+     {
+      "ja-ro": "Wanrūmu, besshō tengoku (Chainaw Man)"
+     },
+     {
+      "es": "Una habitación también conocida como el cielo (Chainaw Man)"
+     },
+     {
+      "es-la": "Una habitación también conocida como el cielo"
+     },
+     {
+      "en": "The Oneroom was also called heaven"
+     }
+    ],
+    "description": {
+     "es": "Aki se encuentra en depresión por el poco tiempo de vida que le queda, Ángel irá a visitarlo y tratar de consolarlo pero terminará de una manera muy importante.",
+     "es-la": "Aki se encuentra en depresión por el poco tiempo de vida que le queda, Ángel irá a visitarlo y tratar de consolarlo pero terminará de una manera muy importante."
+    },
+    "isLocked": false,
+    "links": {},
+    "officialLinks": null,
+    "originalLanguage": "ja",
+    "lastVolume": "",
+    "lastChapter": "",
+    "publicationDemographic": "shounen",
+    "status": "completed",
+    "year": 2021,
+    "contentRating": "pornographic",
+    "tags": [
+     {
+      "id": "0234a31e-a729-4e28-9d6a-3f87c4966b9e",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Oneshot"
+       },
+       "description": {},
+       "group": "format",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "39730448-9a5f-48a2-85b0-a70db87b1233",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Demons"
+       },
+       "description": {},
+       "group": "theme",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "423e2eae-a7a2-4a8b-ac03-a8351462d71d",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Romance"
+       },
+       "description": {},
+       "group": "genre",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "4d32cc48-9f00-4cca-9b5a-a839f0764984",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Comedy"
+       },
+       "description": {},
+       "group": "genre",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "5920b825-4181-4a17-beeb-9918b0ff7a30",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Boys' Love"
+       },
+       "description": {},
+       "group": "genre",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "87cc87cd-a395-47af-b27a-93258283bbc6",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Adventure"
+       },
+       "description": {},
+       "group": "genre",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "b13b2a48-c720-44a9-9c77-39c9979373fb",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Doujinshi"
+       },
+       "description": {},
+       "group": "format",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "b9af3a63-f058-46de-a9a0-e0c13906197a",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Drama"
+       },
+       "description": {},
+       "group": "genre",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "cdc58593-87dd-415e-bbc0-2ec27bf404cc",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Fantasy"
+       },
+       "description": {},
+       "group": "genre",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "e5301a23-ebd9-49dd-a0cb-2add944c7fe9",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Slice of Life"
+       },
+       "description": {},
+       "group": "genre",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "f8f62932-27da-4fe4-8ee1-6779a8c5edba",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Tragedy"
+       },
+       "description": {},
+       "group": "genre",
+       "version": 1
+      },
+      "relationships": []
+     }
+    ],
+    "state": "published",
+    "chapterNumbersResetOnNewVolume": false,
+    "createdAt": "2025-04-27T18:52:16+00:00",
+    "updatedAt": "2025-11-29T06:50:28+00:00",
+    "version": 5,
+    "availableTranslatedLanguages": [
+     "es"
+    ],
+    "latestUploadedChapter": "07c93ff5-540e-48fb-b4ec-ba78a459d03c"
+   },
+   "relationships": [
+    {
+     "id": "23078289-303a-4922-9028-b27efb006bc5",
+     "type": "author",
+     "attributes": {
+      "name": "Uzura Syouyu ni",
+      "imageUrl": null,
+      "biography": {},
+      "twitter": null,
+      "pixiv": null,
+      "melonBook": null,
+      "fanBox": null,
+      "booth": null,
+      "namicomi": null,
+      "nicoVideo": null,
+      "skeb": null,
+      "fantia": null,
+      "tumblr": null,
+      "youtube": null,
+      "weibo": null,
+      "naver": null,
+      "website": null,
+      "createdAt": "2025-04-27T18:50:27+00:00",
+      "updatedAt": "2025-04-27T18:50:27+00:00",
+      "version": 1
+     }
+    },
+    {
+     "id": "23078289-303a-4922-9028-b27efb006bc5",
+     "type": "artist",
+     "attributes": {
+      "name": "Uzura Syouyu ni",
+      "imageUrl": null,
+      "biography": {},
+      "twitter": null,
+      "pixiv": null,
+      "melonBook": null,
+      "fanBox": null,
+      "booth": null,
+      "namicomi": null,
+      "nicoVideo": null,
+      "skeb": null,
+      "fantia": null,
+      "tumblr": null,
+      "youtube": null,
+      "weibo": null,
+      "naver": null,
+      "website": null,
+      "createdAt": "2025-04-27T18:50:27+00:00",
+      "updatedAt": "2025-04-27T18:50:27+00:00",
+      "version": 1
+     }
+    },
+    {
+     "id": "50d128ce-1fb5-45a7-ac20-2289c316e33e",
+     "type": "cover_art",
+     "attributes": {
+      "description": "",
+      "volume": "1",
+      "fileName": "8f121c61-a83c-4426-879c-d5ebf4af2aec.jpg",
+      "locale": "ja",
+      "createdAt": "2025-04-27T18:52:22+00:00",
+      "updatedAt": "2025-04-27T18:52:22+00:00",
+      "version": 1
+     }
+    },
+    {
+     "id": "e896c48c-3150-437d-ba57-d8567eb399ae",
+     "type": "manga",
+     "related": "based_on"
+    },
+    {
+     "id": "3a37de04-37d4-4ab2-ac9c-27232fd8bbd6",
+     "type": "creator"
+    }
+   ]
+  },
+  {
+   "id": "ad238a4f-4ead-4577-8db3-89104e22b2f9",
+   "type": "manga",
+   "attributes": {
+    "title": {
+     "ja-ro": "Chainsaw Man (Fan Colored)"
+    },
+    "altTitles": [
+     {
+      "ja": "チェンソーマン"
+     },
+     {
+      "kk": "Шынжырлы ара адам"
+     },
+     {
+      "ro": "Omul Drujbă"
+     },
+     {
+      "ru": "Человек-бензопила"
+     },
+     {
+      "tr": "Testere Adam"
+     },
+     {
+      "uk": "Людина-бензопила"
+     },
+     {
+      "zh": "电锯人"
+     },
+     {
+      "zh-hk": "鏈鋸人"
+     },
+     {
+      "zh-hk": "電鋸人"
+     }
+    ],
+    "description": {
+     "en": "Broke young man + chainsaw dog demon = Chainsaw Man!\n\nThe name says it all! Denji's life of poverty is changed forever when he merges with his pet chainsaw dog, Pochita! Now he's living in the big city and an official Devil Hunter. But he's got a lot to learn about his new job and chainsaw powers!"
+    },
+    "isLocked": false,
+    "links": {},
+    "officialLinks": null,
+    "originalLanguage": "ja",
+    "lastVolume": "",
+    "lastChapter": "",
+    "publicationDemographic": "shounen",
+    "status": "ongoing",
+    "year": 2018,
+    "contentRating": "suggestive",
+    "tags": [
+     {
+      "id": "0a39b5a1-b235-4886-a747-1d05d216532d",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Award Winning"
+       },
+       "description": {},
+       "group": "format",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "36fd93ea-e8b8-445e-b836-358f02b3d33d",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Monsters"
+       },
+       "description": {},
+       "group": "theme",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "391b0423-d847-456f-aff0-8b0cfc03066b",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Action"
+       },
+       "description": {},
+       "group": "genre",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "39730448-9a5f-48a2-85b0-a70db87b1233",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Demons"
+       },
+       "description": {},
+       "group": "theme",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "4d32cc48-9f00-4cca-9b5a-a839f0764984",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Comedy"
+       },
+       "description": {},
+       "group": "genre",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "7b2ce280-79ef-4c09-9b58-12b7c23a9b78",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Fan Colored"
+       },
+       "description": {},
+       "group": "format",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "b29d6a3d-1569-4e7a-8caf-7557bc92cd5d",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Gore"
+       },
+       "description": {},
+       "group": "content",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "eabc5b4c-6aff-42f3-b657-3e90cbd00b75",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Supernatural"
+       },
+       "description": {},
+       "group": "theme",
+       "version": 1
+      },
+      "relationships": []
+     }
+    ],
+    "state": "published",
+    "chapterNumbersResetOnNewVolume": false,
+    "createdAt": "2026-01-29T15:55:26+00:00",
+    "updatedAt": "2026-02-01T11:32:47+00:00",
+    "version": 4,
+    "availableTranslatedLanguages": [],
+    "latestUploadedChapter": null
+   },
+   "relationships": [
+    {
+     "id": "f85a5b93-3c87-4c61-9032-07ceacbb9e64",
+     "type": "author",
+     "attributes": {
+      "name": "Fujimoto Tatsuki",
+      "imageUrl": null,
+      "biography": {
+       "en": "**Name In Native Language:** 藤本タツキ\n\n**Other Languages:**\n藤本树\n\nFujimoto Tatsuki (born October 10, 1992 or 1993) is a Japanese manga artist, known for his works Fire Punch and Chainsaw Man.\n\nFujimoto published his first major and serialized work, Fire Punch, on Shueisha's Shounen Jump+ online magazine, where it ran from April 18, 2016, to January 1, 2018. The series spawned eight tankoubon volumes. Fujimoto also published on Shounen Jump+ the one-shot Me wo Sametara Onnanoko ni Natteita Byou (目が覚めたら女の子になっていた病) on April 24, 2017, and the one-shot Imouto no Ane (妹の姉) in the June 2018 issue of Jump Square on May 2, 2018.\n\nFujimoto's second major serialized work, Chainsaw Man, was published in Shueisha's Weekly Shounen Jump from December 3, 2018, to December 14, 2020. The series was collected in eleven tankoubon volumes. A sequel to the series is planned to start publishing in Shounen Jump+. Chainsaw Man topped Takarajimasha's Kono Manga ga Sugoi! list of best manga of 2021 for male readers and earned Fujimoto the 66th Shogakukan Manga Award for Best Shounen Manga. In 2021, the manga won the Harvey Awards for Best Manga.\n\nFujimoto claimed to be M. When he was in college, he was happy that a girl played tricks on him. In the self portrait, he claimed to be an 11-year-old girl.\n"
+      },
+      "twitter": "https://twitter.com/nagayama_koharu",
+      "pixiv": null,
+      "melonBook": null,
+      "fanBox": null,
+      "booth": null,
+      "namicomi": null,
+      "nicoVideo": null,
+      "skeb": null,
+      "fantia": null,
+      "tumblr": null,
+      "youtube": null,
+      "weibo": null,
+      "naver": null,
+      "website": null,
+      "createdAt": "2021-04-19T21:59:45+00:00",
+      "updatedAt": "2024-12-16T00:46:59+00:00",
+      "version": 5
+     }
+    },
+    {
+     "id": "f85a5b93-3c87-4c61-9032-07ceacbb9e64",
+     "type": "artist",
+     "attributes": {
+      "name": "Fujimoto Tatsuki",
+      "imageUrl": null,
+      "biography": {
+       "en": "**Name In Native Language:** 藤本タツキ\n\n**Other Languages:**\n藤本树\n\nFujimoto Tatsuki (born October 10, 1992 or 1993) is a Japanese manga artist, known for his works Fire Punch and Chainsaw Man.\n\nFujimoto published his first major and serialized work, Fire Punch, on Shueisha's Shounen Jump+ online magazine, where it ran from April 18, 2016, to January 1, 2018. The series spawned eight tankoubon volumes. Fujimoto also published on Shounen Jump+ the one-shot Me wo Sametara Onnanoko ni Natteita Byou (目が覚めたら女の子になっていた病) on April 24, 2017, and the one-shot Imouto no Ane (妹の姉) in the June 2018 issue of Jump Square on May 2, 2018.\n\nFujimoto's second major serialized work, Chainsaw Man, was published in Shueisha's Weekly Shounen Jump from December 3, 2018, to December 14, 2020. The series was collected in eleven tankoubon volumes. A sequel to the series is planned to start publishing in Shounen Jump+. Chainsaw Man topped Takarajimasha's Kono Manga ga Sugoi! list of best manga of 2021 for male readers and earned Fujimoto the 66th Shogakukan Manga Award for Best Shounen Manga. In 2021, the manga won the Harvey Awards for Best Manga.\n\nFujimoto claimed to be M. When he was in college, he was happy that a girl played tricks on him. In the self portrait, he claimed to be an 11-year-old girl.\n"
+      },
+      "twitter": "https://twitter.com/nagayama_koharu",
+      "pixiv": null,
+      "melonBook": null,
+      "fanBox": null,
+      "booth": null,
+      "namicomi": null,
+      "nicoVideo": null,
+      "skeb": null,
+      "fantia": null,
+      "tumblr": null,
+      "youtube": null,
+      "weibo": null,
+      "naver": null,
+      "website": null,
+      "createdAt": "2021-04-19T21:59:45+00:00",
+      "updatedAt": "2024-12-16T00:46:59+00:00",
+      "version": 5
+     }
+    },
+    {
+     "id": "0be4b613-8277-4f61-9b89-e84a1066758f",
+     "type": "cover_art",
+     "attributes": {
+      "description": "",
+      "volume": "22",
+      "fileName": "11239839-c6df-4cc8-9da7-4bbf0a8c76cb.jpg",
+      "locale": "ja",
+      "createdAt": "2026-01-29T15:55:31+00:00",
+      "updatedAt": "2026-01-29T15:55:31+00:00",
+      "version": 1
+     }
+    },
+    {
+     "id": "21e52e1b-e7f4-4e2b-a81d-f63ee0ff40f3",
+     "type": "creator"
+    }
+   ]
+  },
+  {
+   "id": "863366ea-9ba1-4776-9c0d-a73238ce0c51",
+   "type": "manga",
+   "attributes": {
+    "title": {
+     "ja-ro": "Chainsaw Man - JK Power"
+    },
+    "altTitles": [
+     {
+      "ja": "チェンソーマン - JKパワー"
+     }
+    ],
+    "description": {
+     "en": "| Namespace | Tags |\n| :- | :- |\n| publication | Comiket 101 |\n| parody | chainsaw man |\n| chara. | power |\n| male | sole male |\n| female | nakadashi, sole female, schoolgirl uniform, horns |"
+    },
+    "isLocked": false,
+    "links": {},
+    "officialLinks": null,
+    "originalLanguage": "ja",
+    "lastVolume": "",
+    "lastChapter": "",
+    "publicationDemographic": null,
+    "status": "completed",
+    "year": 2024,
+    "contentRating": "pornographic",
+    "tags": [
+     {
+      "id": "97893a4c-12af-4dac-b6be-0dffb353568e",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Sexual Violence"
+       },
+       "description": {},
+       "group": "content",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "b13b2a48-c720-44a9-9c77-39c9979373fb",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Doujinshi"
+       },
+       "description": {},
+       "group": "format",
+       "version": 1
+      },
+      "relationships": []
+     }
+    ],
+    "state": "published",
+    "chapterNumbersResetOnNewVolume": false,
+    "createdAt": "2024-07-13T22:59:26+00:00",
+    "updatedAt": "2026-10-15T21:52:41+00:00",
+    "version": 10,
+    "availableTranslatedLanguages": [
+     "en",
+     "pt-br"
+    ],
+    "latestUploadedChapter": "f868deed-dc91-4c5c-8664-6c6ae3ae1acd"
+   },
+   "relationships": [
+    {
+     "id": "8529c8bc-a726-4951-8c22-e0d9f8304125",
+     "type": "author",
+     "attributes": {
+      "name": "Mix Fry (Circle)",
+      "imageUrl": null,
+      "biography": {},
+      "twitter": null,
+      "pixiv": null,
+      "melonBook": null,
+      "fanBox": null,
+      "booth": null,
+      "namicomi": null,
+      "nicoVideo": null,
+      "skeb": null,
+      "fantia": null,
+      "tumblr": null,
+      "youtube": null,
+      "weibo": null,
+      "naver": null,
+      "website": null,
+      "createdAt": "2021-04-19T21:59:45+00:00",
+      "updatedAt": "2021-04-19T21:59:45+00:00",
+      "version": 1
+     }
+    },
+    {
+     "id": "95a2b994-4a16-48d8-93b4-52afb3768eb5",
+     "type": "author",
+     "attributes": {
+      "name": "Takurou",
+      "imageUrl": null,
+      "biography": {},
+      "twitter": null,
+      "pixiv": null,
+      "melonBook": null,
+      "fanBox": null,
+      "booth": null,
+      "namicomi": null,
+      "nicoVideo": null,
+      "skeb": null,
+      "fantia": null,
+      "tumblr": null,
+      "youtube": null,
+      "weibo": null,
+      "naver": null,
+      "website": null,
+      "createdAt": "2021-04-19T21:59:45+00:00",
+      "updatedAt": "2021-04-19T21:59:45+00:00",
+      "version": 1
+     }
+    },
+    {
+     "id": "8529c8bc-a726-4951-8c22-e0d9f8304125",
+     "type": "artist",
+     "attributes": {
+      "name": "Mix Fry (Circle)",
+      "imageUrl": null,
+      "biography": {},
+      "twitter": null,
+      "pixiv": null,
+      "melonBook": null,
+      "fanBox": null,
+      "booth": null,
+      "namicomi": null,
+      "nicoVideo": null,
+      "skeb": null,
+      "fantia": null,
+      "tumblr": null,
+      "youtube": null,
+      "weibo": null,
+      "naver": null,
+      "website": null,
+      "createdAt": "2021-04-19T21:59:45+00:00",
+      "updatedAt": "2021-04-19T21:59:45+00:00",
+      "version": 1
+     }
+    },
+    {
+     "id": "95a2b994-4a16-48d8-93b4-52afb3768eb5",
+     "type": "artist",
+     "attributes": {
+      "name": "Takurou",
+      "imageUrl": null,
+      "biography": {},
+      "twitter": null,
+      "pixiv": null,
+      "melonBook": null,
+      "fanBox": null,
+      "booth": null,
+      "namicomi": null,
+      "nicoVideo": null,
+      "skeb": null,
+      "fantia": null,
+      "tumblr": null,
+      "youtube": null,
+      "weibo": null,
+      "naver": null,
+      "website": null,
+      "createdAt": "2021-04-19T21:59:45+00:00",
+      "updatedAt": "2021-04-19T21:59:45+00:00",
+      "version": 1
+     }
+    },
+    {
+     "id": "9113449a-3e96-41b2-a5e0-492d03e9014e",
+     "type": "cover_art",
+     "attributes": {
+      "description": "",
+      "volume": "1",
+      "fileName": "da4d4f14-92f6-4f60-b9e4-3798f2787d6d.png",
+      "locale": "ja",
+      "createdAt": "2024-07-13T22:59:38+00:00",
+      "updatedAt": "2024-07-13T22:59:38+00:00",
+      "version": 1
+     }
+    },
+    {
+     "id": "2e135360-564a-4f9e-988a-b10c2e30dfd4",
+     "type": "creator"
+    }
+   ]
+  },
+  {
+   "id": "a0d05d57-4a2c-4d4b-9aa6-7b99bed425ca",
+   "type": "manga",
+   "attributes": {
+    "title": {
+     "en": "Chainsaw Man - \"Big Smoke\" Fami (Doujinshi)"
+    },
+    "altTitles": [
+     {
+      "en": "\"Big Smoke\" Fami"
+     }
+    ],
+    "description": {
+     "en": "**Links:**\n- Alternative Official English - [X (Formerly Twitter)](https://twitter.com/ibumuc/status/1635626877283966979), [DeviantArt](https://www.deviantart.com/ibumuc/art/Big-Smoke-Fami-953575170)"
+    },
+    "isLocked": false,
+    "links": {
+     "engtl": "https://www.pixiv.net/en/artworks/106218143"
+    },
+    "officialLinks": null,
+    "originalLanguage": "en",
+    "lastVolume": "",
+    "lastChapter": "",
+    "publicationDemographic": null,
+    "status": "completed",
+    "year": 2023,
+    "contentRating": "safe",
+    "tags": [
+     {
+      "id": "0234a31e-a729-4e28-9d6a-3f87c4966b9e",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Oneshot"
+       },
+       "description": {},
+       "group": "format",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "b13b2a48-c720-44a9-9c77-39c9979373fb",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Doujinshi"
+       },
+       "description": {},
+       "group": "format",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "e197df38-d0e7-43b5-9b09-2842d0c326dd",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Web Comic"
+       },
+       "description": {},
+       "group": "format",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "f5ba408b-0e7a-484d-8d49-4e9125ac96de",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Full Color"
+       },
+       "description": {},
+       "group": "format",
+       "version": 1
+      },
+      "relationships": []
+     }
+    ],
+    "state": "published",
+    "chapterNumbersResetOnNewVolume": false,
+    "createdAt": "2023-08-10T08:09:13+00:00",
+    "updatedAt": "2024-04-17T17:11:05+00:00",
+    "version": 8,
+    "availableTranslatedLanguages": [
+     "pt-br"
+    ],
+    "latestUploadedChapter": "e2803114-0dcb-47c9-9aa5-4ad8c89b681a"
+   },
+   "relationships": [
+    {
+     "id": "d4841445-2197-46f5-967b-8c4c3b949568",
+     "type": "author",
+     "attributes": {
+      "name": "ibumuc",
+      "imageUrl": null,
+      "biography": {},
+      "twitter": "https://twitter.com/ibumuc",
+      "pixiv": "https://www.pixiv.net/en/users/47238164",
+      "melonBook": null,
+      "fanBox": null,
+      "booth": null,
+      "namicomi": null,
+      "nicoVideo": null,
+      "skeb": null,
+      "fantia": null,
+      "tumblr": "https://ibumuc.tumblr.com/",
+      "youtube": "https://www.youtube.com/@ibumuc",
+      "weibo": null,
+      "naver": null,
+      "website": "https://ibumuc.carrd.co/",
+      "createdAt": "2023-08-10T08:07:49+00:00",
+      "updatedAt": "2023-08-10T09:44:41+00:00",
+      "version": 5
+     }
+    },
+    {
+     "id": "d4841445-2197-46f5-967b-8c4c3b949568",
+     "type": "artist",
+     "attributes": {
+      "name": "ibumuc",
+      "imageUrl": null,
+      "biography": {},
+      "twitter": "https://twitter.com/ibumuc",
+      "pixiv": "https://www.pixiv.net/en/users/47238164",
+      "melonBook": null,
+      "fanBox": null,
+      "booth": null,
+      "namicomi": null,
+      "nicoVideo": null,
+      "skeb": null,
+      "fantia": null,
+      "tumblr": "https://ibumuc.tumblr.com/",
+      "youtube": "https://www.youtube.com/@ibumuc",
+      "weibo": null,
+      "naver": null,
+      "website": "https://ibumuc.carrd.co/",
+      "createdAt": "2023-08-10T08:07:49+00:00",
+      "updatedAt": "2023-08-10T09:44:41+00:00",
+      "version": 5
+     }
+    },
+    {
+     "id": "51252aa4-3aba-4f9b-8d6d-2353a8a06ea5",
+     "type": "cover_art",
+     "attributes": {
+      "description": "",
+      "volume": "1",
+      "fileName": "4f49ec57-da1a-4fe5-8dd8-6e9c069267c2.jpg",
+      "locale": "en",
+      "createdAt": "2023-08-10T08:09:17+00:00",
+      "updatedAt": "2023-08-10T08:09:17+00:00",
+      "version": 1
+     }
+    },
+    {
+     "id": "a77742b1-befd-49a4-bff5-1ad4e6b0ef7b",
+     "type": "manga",
+     "related": "based_on"
+    },
+    {
+     "id": "f319d314-4310-4610-bcea-98c0128def1d",
+     "type": "creator"
+    }
+   ]
+  },
+  {
+   "id": "94e1bcf0-4c18-4a4f-8843-d1039bd5d6b4",
+   "type": "manga",
+   "attributes": {
+    "title": {
+     "en": "Chainsaw Man - Yoru had ONE job (Doujinshi)"
+    },
+    "altTitles": [
+     {
+      "en": "Yoru had ONE job"
+     }
+    ],
+    "description": {},
+    "isLocked": false,
+    "links": {
+     "raw": "https://www.pixiv.net/en/artworks/104981487"
+    },
+    "officialLinks": null,
+    "originalLanguage": "en",
+    "lastVolume": "",
+    "lastChapter": "",
+    "publicationDemographic": null,
+    "status": "completed",
+    "year": 2023,
+    "contentRating": "safe",
+    "tags": [
+     {
+      "id": "0234a31e-a729-4e28-9d6a-3f87c4966b9e",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Oneshot"
+       },
+       "description": {},
+       "group": "format",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "b13b2a48-c720-44a9-9c77-39c9979373fb",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Doujinshi"
+       },
+       "description": {},
+       "group": "format",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "e197df38-d0e7-43b5-9b09-2842d0c326dd",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Web Comic"
+       },
+       "description": {},
+       "group": "format",
+       "version": 1
+      },
+      "relationships": []
+     }
+    ],
+    "state": "published",
+    "chapterNumbersResetOnNewVolume": false,
+    "createdAt": "2023-08-15T13:46:09+00:00",
+    "updatedAt": "2023-08-15T13:46:25+00:00",
+    "version": 2,
+    "availableTranslatedLanguages": [
+     "pt-br"
+    ],
+    "latestUploadedChapter": "b22908e2-9741-4ad2-9d88-46251865b3d1"
+   },
+   "relationships": [
+    {
+     "id": "d4841445-2197-46f5-967b-8c4c3b949568",
+     "type": "author",
+     "attributes": {
+      "name": "ibumuc",
+      "imageUrl": null,
+      "biography": {},
+      "twitter": "https://twitter.com/ibumuc",
+      "pixiv": "https://www.pixiv.net/en/users/47238164",
+      "melonBook": null,
+      "fanBox": null,
+      "booth": null,
+      "namicomi": null,
+      "nicoVideo": null,
+      "skeb": null,
+      "fantia": null,
+      "tumblr": "https://ibumuc.tumblr.com/",
+      "youtube": "https://www.youtube.com/@ibumuc",
+      "weibo": null,
+      "naver": null,
+      "website": "https://ibumuc.carrd.co/",
+      "createdAt": "2023-08-10T08:07:49+00:00",
+      "updatedAt": "2023-08-10T09:44:41+00:00",
+      "version": 5
+     }
+    },
+    {
+     "id": "d4841445-2197-46f5-967b-8c4c3b949568",
+     "type": "artist",
+     "attributes": {
+      "name": "ibumuc",
+      "imageUrl": null,
+      "biography": {},
+      "twitter": "https://twitter.com/ibumuc",
+      "pixiv": "https://www.pixiv.net/en/users/47238164",
+      "melonBook": null,
+      "fanBox": null,
+      "booth": null,
+      "namicomi": null,
+      "nicoVideo": null,
+      "skeb": null,
+      "fantia": null,
+      "tumblr": "https://ibumuc.tumblr.com/",
+      "youtube": "https://www.youtube.com/@ibumuc",
+      "weibo": null,
+      "naver": null,
+      "website": "https://ibumuc.carrd.co/",
+      "createdAt": "2023-08-10T08:07:49+00:00",
+      "updatedAt": "2023-08-10T09:44:41+00:00",
+      "version": 5
+     }
+    },
+    {
+     "id": "55083d61-fd37-4fb7-b0e3-af6a3b2a822b",
+     "type": "cover_art",
+     "attributes": {
+      "description": "",
+      "volume": "1",
+      "fileName": "fcb9a593-555a-41f9-9d8e-005aba2b2586.jpg",
+      "locale": "en",
+      "createdAt": "2023-08-15T13:46:12+00:00",
+      "updatedAt": "2023-08-15T13:46:12+00:00",
+      "version": 1
+     }
+    },
+    {
+     "id": "a77742b1-befd-49a4-bff5-1ad4e6b0ef7b",
+     "type": "manga",
+     "related": "based_on"
+    },
+    {
+     "id": "f319d314-4310-4610-bcea-98c0128def1d",
+     "type": "creator"
+    }
+   ]
+  },
+  {
+   "id": "4813051f-a543-4fad-877f-337fed34820e",
+   "type": "manga",
+   "attributes": {
+    "title": {
+     "en": "Chainsaw Man - Coffee with Makima-san (Doujinshi)"
+    },
+    "altTitles": [
+     {
+      "ja": "マキマさんと珈琲"
+     }
+    ],
+    "description": {
+     "en": "I think coffee pairs well with Makima-san.\n\"Let's have a nice hot cup of tea\" sounds nice, but \"Let's have some hot black coffee\" is good too."
+    },
+    "isLocked": false,
+    "links": {
+     "raw": "https://www.pixiv.net/en/artworks/86986083"
+    },
+    "officialLinks": null,
+    "originalLanguage": "ja",
+    "lastVolume": "",
+    "lastChapter": "",
+    "publicationDemographic": null,
+    "status": "completed",
+    "year": null,
+    "contentRating": "safe",
+    "tags": [
+     {
+      "id": "0234a31e-a729-4e28-9d6a-3f87c4966b9e",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Oneshot"
+       },
+       "description": {},
+       "group": "format",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "4d32cc48-9f00-4cca-9b5a-a839f0764984",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Comedy"
+       },
+       "description": {},
+       "group": "genre",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "b13b2a48-c720-44a9-9c77-39c9979373fb",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Doujinshi"
+       },
+       "description": {},
+       "group": "format",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "e197df38-d0e7-43b5-9b09-2842d0c326dd",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Web Comic"
+       },
+       "description": {},
+       "group": "format",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "e5301a23-ebd9-49dd-a0cb-2add944c7fe9",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Slice of Life"
+       },
+       "description": {},
+       "group": "genre",
+       "version": 1
+      },
+      "relationships": []
+     }
+    ],
+    "state": "published",
+    "chapterNumbersResetOnNewVolume": false,
+    "createdAt": "2021-11-20T01:28:15+00:00",
+    "updatedAt": "2024-09-11T04:33:42+00:00",
+    "version": 7,
+    "availableTranslatedLanguages": [
+     "en",
+     "id",
+     "pt-br"
+    ],
+    "latestUploadedChapter": "ef12a5c1-e417-4df6-a949-9d47e77ae177"
+   },
+   "relationships": [
+    {
+     "id": "cc5f8180-dd6d-4a3a-ab39-c41503906a6d",
+     "type": "author",
+     "attributes": {
+      "name": "Matsumoto Asumu",
+      "imageUrl": null,
+      "biography": {},
+      "twitter": "https://twitter.com/matsumotoasumu",
+      "pixiv": "https://www.pixiv.net/users/23045901",
+      "melonBook": null,
+      "fanBox": null,
+      "booth": null,
+      "namicomi": null,
+      "nicoVideo": null,
+      "skeb": null,
+      "fantia": null,
+      "tumblr": null,
+      "youtube": null,
+      "weibo": null,
+      "naver": null,
+      "website": null,
+      "createdAt": "2021-04-19T21:59:45+00:00",
+      "updatedAt": "2022-08-26T15:54:28+00:00",
+      "version": 2
+     }
+    },
+    {
+     "id": "cc5f8180-dd6d-4a3a-ab39-c41503906a6d",
+     "type": "artist",
+     "attributes": {
+      "name": "Matsumoto Asumu",
+      "imageUrl": null,
+      "biography": {},
+      "twitter": "https://twitter.com/matsumotoasumu",
+      "pixiv": "https://www.pixiv.net/users/23045901",
+      "melonBook": null,
+      "fanBox": null,
+      "booth": null,
+      "namicomi": null,
+      "nicoVideo": null,
+      "skeb": null,
+      "fantia": null,
+      "tumblr": null,
+      "youtube": null,
+      "weibo": null,
+      "naver": null,
+      "website": null,
+      "createdAt": "2021-04-19T21:59:45+00:00",
+      "updatedAt": "2022-08-26T15:54:28+00:00",
+      "version": 2
+     }
+    },
+    {
+     "id": "df95e6fa-ff5e-4f16-be80-888a6e144085",
+     "type": "cover_art",
+     "attributes": {
+      "description": "",
+      "volume": null,
+      "fileName": "55cb0b66-b0c1-44d3-91e9-8aa8435aac36.png",
+      "locale": "en",
+      "createdAt": "2021-11-20T01:28:17+00:00",
+      "updatedAt": "2024-09-11T04:32:08+00:00",
+      "version": 2
+     }
+    },
+    {
+     "id": "4e4f1cff-887b-474a-bb2b-d0a9ae50171b",
+     "type": "creator"
+    }
+   ]
+  },
+  {
+   "id": "b1d12720-49d7-4730-9945-1cd8737d97e4",
+   "type": "manga",
+   "attributes": {
+    "title": {
+     "en": "Chainsaw Man - Nayuta tries the Grimace Shake (Doujinshi)"
+    },
+    "altTitles": [
+     {
+      "en": "Nayuta tries the Grimace Shake"
+     }
+    ],
+    "description": {
+     "en": "**Links:**\n- Alternative Official English - [X (Formerly Twitter)](https://twitter.com/ibumuc/status/1674455307379163136), [DeviantArt](https://www.deviantart.com/ibumuc/art/Nayuta-tries-the-Grimace-Shake-969460733)"
+    },
+    "isLocked": false,
+    "links": {
+     "engtl": "https://www.pixiv.net/en/artworks/109460984"
+    },
+    "officialLinks": null,
+    "originalLanguage": "en",
+    "lastVolume": "",
+    "lastChapter": "",
+    "publicationDemographic": null,
+    "status": "completed",
+    "year": 2023,
+    "contentRating": "safe",
+    "tags": [
+     {
+      "id": "0234a31e-a729-4e28-9d6a-3f87c4966b9e",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Oneshot"
+       },
+       "description": {},
+       "group": "format",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "b13b2a48-c720-44a9-9c77-39c9979373fb",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Doujinshi"
+       },
+       "description": {},
+       "group": "format",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "e197df38-d0e7-43b5-9b09-2842d0c326dd",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Web Comic"
+       },
+       "description": {},
+       "group": "format",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "f5ba408b-0e7a-484d-8d49-4e9125ac96de",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Full Color"
+       },
+       "description": {},
+       "group": "format",
+       "version": 1
+      },
+      "relationships": []
+     }
+    ],
+    "state": "published",
+    "chapterNumbersResetOnNewVolume": false,
+    "createdAt": "2023-08-10T09:52:43+00:00",
+    "updatedAt": "2024-04-17T17:08:21+00:00",
+    "version": 5,
+    "availableTranslatedLanguages": [
+     "pt-br"
+    ],
+    "latestUploadedChapter": "0c983695-15e1-4fd2-89f4-8c46d171e143"
+   },
+   "relationships": [
+    {
+     "id": "d4841445-2197-46f5-967b-8c4c3b949568",
+     "type": "author",
+     "attributes": {
+      "name": "ibumuc",
+      "imageUrl": null,
+      "biography": {},
+      "twitter": "https://twitter.com/ibumuc",
+      "pixiv": "https://www.pixiv.net/en/users/47238164",
+      "melonBook": null,
+      "fanBox": null,
+      "booth": null,
+      "namicomi": null,
+      "nicoVideo": null,
+      "skeb": null,
+      "fantia": null,
+      "tumblr": "https://ibumuc.tumblr.com/",
+      "youtube": "https://www.youtube.com/@ibumuc",
+      "weibo": null,
+      "naver": null,
+      "website": "https://ibumuc.carrd.co/",
+      "createdAt": "2023-08-10T08:07:49+00:00",
+      "updatedAt": "2023-08-10T09:44:41+00:00",
+      "version": 5
+     }
+    },
+    {
+     "id": "d4841445-2197-46f5-967b-8c4c3b949568",
+     "type": "artist",
+     "attributes": {
+      "name": "ibumuc",
+      "imageUrl": null,
+      "biography": {},
+      "twitter": "https://twitter.com/ibumuc",
+      "pixiv": "https://www.pixiv.net/en/users/47238164",
+      "melonBook": null,
+      "fanBox": null,
+      "booth": null,
+      "namicomi": null,
+      "nicoVideo": null,
+      "skeb": null,
+      "fantia": null,
+      "tumblr": "https://ibumuc.tumblr.com/",
+      "youtube": "https://www.youtube.com/@ibumuc",
+      "weibo": null,
+      "naver": null,
+      "website": "https://ibumuc.carrd.co/",
+      "createdAt": "2023-08-10T08:07:49+00:00",
+      "updatedAt": "2023-08-10T09:44:41+00:00",
+      "version": 5
+     }
+    },
+    {
+     "id": "e40361c0-0d95-4cbc-8255-5e6409351ded",
+     "type": "cover_art",
+     "attributes": {
+      "description": "",
+      "volume": "1",
+      "fileName": "8c610638-7a05-4a4c-bfa5-aabda22a6631.jpg",
+      "locale": "en",
+      "createdAt": "2023-08-10T09:53:13+00:00",
+      "updatedAt": "2023-08-10T09:53:13+00:00",
+      "version": 1
+     }
+    },
+    {
+     "id": "a77742b1-befd-49a4-bff5-1ad4e6b0ef7b",
+     "type": "manga",
+     "related": "based_on"
+    },
+    {
+     "id": "f319d314-4310-4610-bcea-98c0128def1d",
+     "type": "creator"
+    }
+   ]
+  },
+  {
+   "id": "8d5d7c3b-eb95-4e58-838f-4da6c2cbee1f",
+   "type": "manga",
+   "attributes": {
+    "title": {
+     "en": "Chainsaw Man - The Story of Himeno, Aki and Tobacco (Doujinshi)"
+    },
+    "altTitles": [
+     {
+      "en": "The Story of Himeno, Aki and Tobacco"
+     },
+     {
+      "uk": "Історія Хімено, Акі та Тютюну"
+     },
+     {
+      "fr": "L'histoire d'Himeno, Aki et le Tabac"
+     }
+    ],
+    "description": {
+     "en": "A short comic by ebanoniwa detailing the relationship between Himeno and Aki from the series Chainsaw Man",
+     "fr": "Une histoire courte par ebaniniwa détaillant la relation entre Himeno et Aki de Chainsaw Man"
+    },
+    "isLocked": false,
+    "links": {
+     "raw": "https://x.com/ebanoniwa/status/1269979415078776832"
+    },
+    "officialLinks": null,
+    "originalLanguage": "ja",
+    "lastVolume": "",
+    "lastChapter": "",
+    "publicationDemographic": null,
+    "status": "completed",
+    "year": 2020,
+    "contentRating": "safe",
+    "tags": [
+     {
+      "id": "0234a31e-a729-4e28-9d6a-3f87c4966b9e",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Oneshot"
+       },
+       "description": {},
+       "group": "format",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "4d32cc48-9f00-4cca-9b5a-a839f0764984",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Comedy"
+       },
+       "description": {},
+       "group": "genre",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "b13b2a48-c720-44a9-9c77-39c9979373fb",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Doujinshi"
+       },
+       "description": {},
+       "group": "format",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "b9af3a63-f058-46de-a9a0-e0c13906197a",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Drama"
+       },
+       "description": {},
+       "group": "genre",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "dd1f77c5-dea9-4e2b-97ae-224af09caf99",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Monster Girls"
+       },
+       "description": {},
+       "group": "theme",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "df33b754-73a3-4c54-80e6-1a74a8058539",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Police"
+       },
+       "description": {},
+       "group": "theme",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "eabc5b4c-6aff-42f3-b657-3e90cbd00b75",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Supernatural"
+       },
+       "description": {},
+       "group": "theme",
+       "version": 1
+      },
+      "relationships": []
+     }
+    ],
+    "state": "published",
+    "chapterNumbersResetOnNewVolume": false,
+    "createdAt": "2020-08-01T20:28:13+00:00",
+    "updatedAt": "2026-09-09T22:24:11+00:00",
+    "version": 5,
+    "availableTranslatedLanguages": [
+     "en",
+     "pt-br",
+     "fr"
+    ],
+    "latestUploadedChapter": "b6bc5ec9-c78d-4f0d-a035-3555bb0283ea"
+   },
+   "relationships": [
+    {
+     "id": "bc4b28b0-c6c8-4f0f-a89b-3883c5989e6e",
+     "type": "author",
+     "attributes": {
+      "name": "Ebanoniwa",
+      "imageUrl": null,
+      "biography": {},
+      "twitter": "https://twitter.com/ebanoniwa",
+      "pixiv": "https://www.pixiv.net/users/26729452",
+      "melonBook": null,
+      "fanBox": null,
+      "booth": null,
+      "namicomi": null,
+      "nicoVideo": null,
+      "skeb": "https://skeb.jp/@ebanoniwa",
+      "fantia": null,
+      "tumblr": null,
+      "youtube": null,
+      "weibo": null,
+      "naver": null,
+      "website": null,
+      "createdAt": "2021-04-19T21:59:45+00:00",
+      "updatedAt": "2026-09-09T22:27:07+00:00",
+      "version": 2
+     }
+    },
+    {
+     "id": "bc4b28b0-c6c8-4f0f-a89b-3883c5989e6e",
+     "type": "artist",
+     "attributes": {
+      "name": "Ebanoniwa",
+      "imageUrl": null,
+      "biography": {},
+      "twitter": "https://twitter.com/ebanoniwa",
+      "pixiv": "https://www.pixiv.net/users/26729452",
+      "melonBook": null,
+      "fanBox": null,
+      "booth": null,
+      "namicomi": null,
+      "nicoVideo": null,
+      "skeb": "https://skeb.jp/@ebanoniwa",
+      "fantia": null,
+      "tumblr": null,
+      "youtube": null,
+      "weibo": null,
+      "naver": null,
+      "website": null,
+      "createdAt": "2021-04-19T21:59:45+00:00",
+      "updatedAt": "2026-09-09T22:27:07+00:00",
+      "version": 2
+     }
+    },
+    {
+     "id": "1c853ba7-5159-4eb9-9442-ebe8226391ed",
+     "type": "cover_art",
+     "attributes": {
+      "description": "",
+      "volume": "1",
+      "fileName": "2ba25b3e-def2-4cfa-98fc-1a66ddf49de4.jpg",
+      "locale": "ja",
+      "createdAt": "2026-09-09T22:24:11+00:00",
+      "updatedAt": "2026-09-09T22:24:11+00:00",
+      "version": 1
+     }
+    },
+    {
+     "id": "a77742b1-befd-49a4-bff5-1ad4e6b0ef7b",
+     "type": "manga",
+     "related": "based_on"
+    }
+   ]
+  },
+  {
+   "id": "991e9f15-8368-4843-a78a-5605918f9c3e",
+   "type": "manga",
+   "attributes": {
+    "title": {
+     "en": "Tatsuki Fujimoto Short Story Collection"
+    },
+    "altTitles": [
+     {
+      "en": "Tatsuki Fujimoto Short Stories"
+     },
+     {
+      "ja-ro": "Fujimoto Tatsuki Tanpenshuu: 17-21"
+     },
+     {
+      "ja-ro": "Fujimoto Tatsuki Tanpenshuu: 22-26"
+     },
+     {
+      "ja-ro": "Fujimoto Tatsuki Tanpenshuu"
+     },
+     {
+      "ru": "Болезнь \"Когда я проснулся, то стал девочкой\""
+     },
+     {
+      "ru": "Рапсодия русалки"
+     },
+     {
+      "ko": "여동생의 언니"
+     },
+     {
+      "ja": "シカク"
+     },
+     {
+      "ja": "予言のナユタ"
+     },
+     {
+      "ja": "人魚ラプソディ"
+     },
+     {
+      "ja": "妺の姉"
+     },
+     {
+      "ja": "佐々木くんが銃弾止めた"
+     },
+     {
+      "ja": "庭には二羽ニワトリがいた。"
+     },
+     {
+      "ja": "恋は盲目"
+     },
+     {
+      "ja": "目が覚めたら女の子になっていた病"
+     },
+     {
+      "ja": "藤本タツキ短編集"
+     },
+     {
+      "fr": "Nayuta, l'enfant de la prophétie"
+     },
+     {
+      "id": "Nayuta Si Anak Nubuat"
+     },
+     {
+      "zh": "妹妹的姐姐"
+     },
+     {
+      "uk": "Старша сестра меншої сестри"
+     },
+     {
+      "zh": "院子里曾有两只鸡"
+     },
+     {
+      "en": "\"When I Woke Up I had Become a Girl\" Disease"
+     },
+     {
+      "ja-ro": "Niwa ni wa Niwa Niwatori ga Ita"
+     },
+     {
+      "ja-ro": "Sasaki-kun ga Judan Tometa"
+     },
+     {
+      "ja-ro": "Koi wa Moumoku"
+     },
+     {
+      "ja-ro": "Shikaku"
+     },
+     {
+      "ja-ro": "Ningyo Rhapsody"
+     },
+     {
+      "ja-ro": "Me wo Sametara Onnanoko ni Natteita Byou"
+     },
+     {
+      "ja-ro": "Yogen no Nayuta"
+     },
+     {
+      "ja-ro": "Imouto no Ane"
+     },
+     {
+      "en": "There were Two Chickens in the Garden"
+     },
+     {
+      "en": "Sasaki-kun Has Stopped the Bullet"
+     },
+     {
+      "en": "Love is Blind"
+     },
+     {
+      "en": "Siren Rhapsody"
+     },
+     {
+      "en": "Nayuta of the Prophecy"
+     },
+     {
+      "en": "Little Sister's Elder Sister"
+     },
+     {
+      "en": "Tatsuki Fujimoto Before Chainsaw Man: 17-21, 22-26"
+     },
+     {
+      "ro": "Tatsuki Fujimoto Înainte de Chainsaw Man"
+     }
+    ],
+    "description": {
+     "en": "Collection of oneshots from author Tatsuki Fujimoto.\n\nVolume 1: 17-21\n\n- Chapter 1. **There were Two Chickens in the Garden (Niwa ni wa Niwa Niwatori ga Ita, 庭には二羽ニワトリがいた。)**\nA strange world where aliens have taken over the human world, and only two humans are left which are apparently disguising themselves as mere chickens.\n\n- Chapter 2. **Sasaki-kun Has Stopped the Bullet (Sasaki-kun ga Judan Tometa, 佐々木くんが銃弾止めた)**\nTo Sasaki, his teacher Kawaguchi is God. She taught him not to be ashamed of his own dreams and made him feel fully capable to forge forward and make them come true, no matter how low the odds. Yet one day, trouble from Kawaguchi's past follows her into the classroom. With his god in danger of total humiliation, Sasaki sets out to protect his teacher using her very own teachings: to strive for the impossible.\n\n- Chapter 3. **Love is Blind (Koi wa Moumoku, 恋は盲目)**\nA one-shot story about a boy that is blind to everything but love. Can he confess to his crush?\n\n- Chapter 4. **Shikaku (シカク)**\nA notorious hit-man bites off more than they can chew when their newest target turns out to be holding a supernatural secret. Bullets fly and love is in the air.\n\nVolume 2: 22-26\n\n- Chapter 1. **Siren Rhapsody (Ningyo Rhapsody, 人魚ラプソディ)**\nIn a world where sirens are common, the protagonist is a hybrid of a human father and a mermaid mother. He's always playing the piano under the sea, when a strange siren approaches him…\n\n- Chapter 2. **\"When I Woke Up I had Become a Girl\" Disease (Me wo Sametara Onnanoko ni Natteita Byou, 目が覚めたら女の子になっていた病)**\nA boy wakes up to discover he has become a girl! How will this affect his daily life?!\n\n- Chapter 3. **Nayuta of the Prophecy (Yogen no Nayuta, 予言のナユタ)**\nA tale about a prophecy involving a girl with horns who is said to bring destruction upon the world, and her brother.\n\n- Chapter 4. **Little Sister's Elder Sister (Imouto no Ane, 妹の姉)**\nA story about sisters aspiring to be artists."
+    },
+    "isLocked": false,
+    "links": {
+     "al": "139855",
+     "kt": "65687",
+     "mu": "2fnistt",
+     "mal": "141214",
+     "engtl": "https://www.viz.com/tatsuki-fujimoto-before-chainsaw-man"
+    },
+    "officialLinks": null,
+    "originalLanguage": "ja",
+    "lastVolume": "2",
+    "lastChapter": "4",
+    "publicationDemographic": "shounen",
+    "status": "completed",
+    "year": 2021,
+    "contentRating": "suggestive",
+    "tags": [
+     {
+      "id": "256c8bd9-4904-4360-bf4f-508a76d67183",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Sci-Fi"
+       },
+       "description": {},
+       "group": "genre",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "2bd2e8d0-f146-434a-9b51-fc9ff2c5fe6a",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Genderswap"
+       },
+       "description": {},
+       "group": "theme",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "391b0423-d847-456f-aff0-8b0cfc03066b",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Action"
+       },
+       "description": {},
+       "group": "genre",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "3b60b75c-a2d7-4860-ab56-05f391bb889c",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Psychological"
+       },
+       "description": {},
+       "group": "genre",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "423e2eae-a7a2-4a8b-ac03-a8351462d71d",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Romance"
+       },
+       "description": {},
+       "group": "genre",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "4d32cc48-9f00-4cca-9b5a-a839f0764984",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Comedy"
+       },
+       "description": {},
+       "group": "genre",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "51d83883-4103-437c-b4b1-731cb73d786c",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Anthology"
+       },
+       "description": {},
+       "group": "format",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "b1e97889-25b4-4258-b28b-cd7f4d28ea9b",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Philosophical"
+       },
+       "description": {},
+       "group": "genre",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "b9af3a63-f058-46de-a9a0-e0c13906197a",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Drama"
+       },
+       "description": {},
+       "group": "genre",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "caaa44eb-cd40-4177-b930-79d3ef2afe87",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "School Life"
+       },
+       "description": {},
+       "group": "theme",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "e64f6742-c834-471d-8d72-dd51fc02b835",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Aliens"
+       },
+       "description": {},
+       "group": "theme",
+       "version": 1
+      },
+      "relationships": []
+     },
+     {
+      "id": "eabc5b4c-6aff-42f3-b657-3e90cbd00b75",
+      "type": "tag",
+      "attributes": {
+       "name": {
+        "en": "Supernatural"
+       },
+       "description": {},
+       "group": "theme",
+       "version": 1
+      },
+      "relationships": []
+     }
+    ],
+    "state": "published",
+    "chapterNumbersResetOnNewVolume": false,
+    "createdAt": "2022-02-12T10:14:03+00:00",
+    "updatedAt": "2025-11-15T17:59:23+00:00",
+    "version": 18,
+    "availableTranslatedLanguages": [
+     "en",
+     "it",
+     "uk",
+     "pt-br",
+     "fr",
+     "ro",
+     "ru",
+     "zh",
+     "zh-hk",
+     "id",
+     "pl",
+     "sr",
+     "ar",
+     "es-la",
+     "kk",
+     "tr"
+    ],
+    "latestUploadedChapter": "75372530-9294-431c-a657-f0953d1042bf"
+   },
+   "relationships": [
+    {
+     "id": "f85a5b93-3c87-4c61-9032-07ceacbb9e64",
+     "type": "author",
+     "attributes": {
+      "name": "Fujimoto Tatsuki",
+      "imageUrl": null,
+      "biography": {
+       "en": "**Name In Native Language:** 藤本タツキ\n\n**Other Languages:**\n藤本树\n\nFujimoto Tatsuki (born October 10, 1992 or 1993) is a Japanese manga artist, known for his works Fire Punch and Chainsaw Man.\n\nFujimoto published his first major and serialized work, Fire Punch, on Shueisha's Shounen Jump+ online magazine, where it ran from April 18, 2016, to January 1, 2018. The series spawned eight tankoubon volumes. Fujimoto also published on Shounen Jump+ the one-shot Me wo Sametara Onnanoko ni Natteita Byou (目が覚めたら女の子になっていた病) on April 24, 2017, and the one-shot Imouto no Ane (妹の姉) in the June 2018 issue of Jump Square on May 2, 2018.\n\nFujimoto's second major serialized work, Chainsaw Man, was published in Shueisha's Weekly Shounen Jump from December 3, 2018, to December 14, 2020. The series was collected in eleven tankoubon volumes. A sequel to the series is planned to start publishing in Shounen Jump+. Chainsaw Man topped Takarajimasha's Kono Manga ga Sugoi! list of best manga of 2021 for male readers and earned Fujimoto the 66th Shogakukan Manga Award for Best Shounen Manga. In 2021, the manga won the Harvey Awards for Best Manga.\n\nFujimoto claimed to be M. When he was in college, he was happy that a girl played tricks on him. In the self portrait, he claimed to be an 11-year-old girl.\n"
+      },
+      "twitter": "https://twitter.com/nagayama_koharu",
+      "pixiv": null,
+      "melonBook": null,
+      "fanBox": null,
+      "booth": null,
+      "namicomi": null,
+      "nicoVideo": null,
+      "skeb": null,
+      "fantia": null,
+      "tumblr": null,
+      "youtube": null,
+      "weibo": null,
+      "naver": null,
+      "website": null,
+      "createdAt": "2021-04-19T21:59:45+00:00",
+      "updatedAt": "2024-12-16T00:46:59+00:00",
+      "version": 5
+     }
+    },
+    {
+     "id": "f85a5b93-3c87-4c61-9032-07ceacbb9e64",
+     "type": "artist",
+     "attributes": {
+      "name": "Fujimoto Tatsuki",
+      "imageUrl": null,
+      "biography": {
+       "en": "**Name In Native Language:** 藤本タツキ\n\n**Other Languages:**\n藤本树\n\nFujimoto Tatsuki (born October 10, 1992 or 1993) is a Japanese manga artist, known for his works Fire Punch and Chainsaw Man.\n\nFujimoto published his first major and serialized work, Fire Punch, on Shueisha's Shounen Jump+ online magazine, where it ran from April 18, 2016, to January 1, 2018. The series spawned eight tankoubon volumes. Fujimoto also published on Shounen Jump+ the one-shot Me wo Sametara Onnanoko ni Natteita Byou (目が覚めたら女の子になっていた病) on April 24, 2017, and the one-shot Imouto no Ane (妹の姉) in the June 2018 issue of Jump Square on May 2, 2018.\n\nFujimoto's second major serialized work, Chainsaw Man, was published in Shueisha's Weekly Shounen Jump from December 3, 2018, to December 14, 2020. The series was collected in eleven tankoubon volumes. A sequel to the series is planned to start publishing in Shounen Jump+. Chainsaw Man topped Takarajimasha's Kono Manga ga Sugoi! list of best manga of 2021 for male readers and earned Fujimoto the 66th Shogakukan Manga Award for Best Shounen Manga. In 2021, the manga won the Harvey Awards for Best Manga.\n\nFujimoto claimed to be M. When he was in college, he was happy that a girl played tricks on him. In the self portrait, he claimed to be an 11-year-old girl.\n"
+      },
+      "twitter": "https://twitter.com/nagayama_koharu",
+      "pixiv": null,
+      "melonBook": null,
+      "fanBox": null,
+      "booth": null,
+      "namicomi": null,
+      "nicoVideo": null,
+      "skeb": null,
+      "fantia": null,
+      "tumblr": null,
+      "youtube": null,
+      "weibo": null,
+      "naver": null,
+      "website": null,
+      "createdAt": "2021-04-19T21:59:45+00:00",
+      "updatedAt": "2024-12-16T00:46:59+00:00",
+      "version": 5
+     }
+    },
+    {
+     "id": "64c17e60-2abf-4d08-882a-1274b8216164",
+     "type": "cover_art",
+     "attributes": {
+      "description": "",
+      "volume": "2",
+      "fileName": "71863bda-f2f4-4570-b8ac-5c8d59de88fd.jpg",
+      "locale": "ja",
+      "createdAt": "2022-02-12T10:14:18+00:00",
+      "updatedAt": "2022-02-12T10:14:18+00:00",
+      "version": 1
+     }
+    },
+    {
+     "id": "a36259df-5a74-4bd4-8d33-1d3df22191fa",
+     "type": "manga",
+     "related": "same_franchise"
+    },
+    {
+     "id": "62aa2303-0f49-4a49-bcb5-9d3fa7bcbc75",
+     "type": "creator"
+    }
+   ]
+  }
+ ],
+ "limit": 20,
+ "offset": 0,
+ "total": 15
+}

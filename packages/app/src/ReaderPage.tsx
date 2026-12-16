@@ -4,6 +4,7 @@
 import type {
   Chapter,
   ChapterListRow,
+  ExternalLink,
   ImageChapterContent,
   ReadingPosition,
   Release,
@@ -15,13 +16,13 @@ import type {
 } from "@global-reader/domain";
 import { nextChapter, pageToResume, rowOf, sameRelease } from "@global-reader/domain";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { getChapterList, type ChapterListAnswer, getReadingPosition, getReleaseContent, getTitle, keptPosition, UnauthorizedError } from "./api";
+import { ExternalReleaseError, getChapterList, type ChapterListAnswer, getReadingPosition, getReleaseContent, getTitle, keptPosition, UnauthorizedError } from "./api";
 import { autoDownloadAfter, openDownload, type OpenedDownload } from "./downloads/downloads";
 import { ImageReader } from "./ImageReader";
 import { PdfReader } from "./PdfReader";
 import { followLink, readerHref, titleHref } from "./router";
 import { TextReader } from "./TextReader";
-import { chapterName, Credit, NextChapter } from "./chapter-display";
+import { chapterName, Credit, ExternalLinkOut, ExternalMark, NextChapter } from "./chapter-display";
 
 interface Loaded {
   title: TitleDetails;
@@ -45,7 +46,12 @@ interface Loaded {
   download?: OpenedDownload;
 }
 
-type State = { kind: "loading" } | { kind: "failed"; message: string } | { kind: "ready"; value: Loaded };
+type State =
+  | { kind: "loading" }
+  | { kind: "failed"; message: string }
+  /** An External Release: read only on its official platform. */
+  | { kind: "external"; external: ExternalLink }
+  | { kind: "ready"; value: Loaded };
 
 /** The server's answer, or what the download kept when the server can't be reached. */
 function orKept<T>(answer: Promise<T>, kept: T): Promise<T> {
@@ -178,7 +184,8 @@ export function ReaderPage({
       },
       (e) => {
         if (e instanceof UnauthorizedError) onLocked();
-        if (live) setState({ kind: "failed", message: "This Chapter couldn't be loaded." });
+        if (live && e instanceof ExternalReleaseError) setState({ kind: "external", external: e.external });
+        else if (live) setState({ kind: "failed", message: "This Chapter couldn't be loaded." });
       },
     );
     return () => {
@@ -199,6 +206,14 @@ export function ReaderPage({
       {state.kind === "failed" && (
         <p role="alert" className="error">
           {state.message}
+        </p>
+      )}
+      {state.kind === "external" && (
+        <p className="status">
+          This Chapter is read on {state.external.platform}.{" "}
+          <ExternalLinkOut external={state.external} className="button">
+            <ExternalMark external={state.external} />
+          </ExternalLinkOut>
         </p>
       )}
       {state.kind === "ready" && state.value.text?.format === "pdf" && (

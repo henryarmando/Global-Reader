@@ -1,6 +1,6 @@
 // The Chapter List rule: merge every Release of a Title into one ordered list
 // with one chosen Release per Chapter. See GLOSSARY.md (Chapter List, Gap).
-import { sameRelease, type Chapter, type ChapterList, type ChapterListRow, type Gap, type Release, type ReleaseRef } from "./index";
+import { isExternal, sameRelease, type Chapter, type ChapterList, type ChapterListRow, type Gap, type Release, type ReleaseRef } from "./index";
 
 export interface ChapterListOptions {
   /** Only Releases in these languages (BCP 47). Omitted means every language. */
@@ -20,7 +20,8 @@ export interface ChapterListOptions {
  *
  * - One row per Chapter number; Releases are never matched across different
  *   numbers, so two Sources that number a Chapter differently give two rows.
- * - The chosen Release is the preferred Scanlation Group's, else the newest.
+ * - The chosen Release is the preferred Scanlation Group's, else the newest one
+ *   readable here, else (only External Releases) the newest External Release.
  * - A Chapter without a number sorts by release date after the numbered
  *   Chapter it follows; extras with the same title share a row.
  * - A whole-number Chapter between the lowest and highest known one that no
@@ -102,7 +103,10 @@ export function nextChapter(
 
 function toRow(candidates: Release[], preferredGroupId: string | undefined, read: boolean): ChapterListRow {
   const sorted = [...candidates].sort((a, b) => time(b) - time(a));
-  const chosen = sorted.find((r) => preferredGroupId && r.scanlationGroup?.id === preferredGroupId) ?? sorted[0]!;
+  const chosen =
+    sorted.find((r) => preferredGroupId && r.scanlationGroup?.id === preferredGroupId) ??
+    sorted.find((r) => !isExternal(r)) ??
+    sorted[0]!;
   const chapter: Chapter = {
     ...chosen.chapter,
     volume: chosen.chapter.volume ?? sorted.find((r) => r.chapter.volume !== undefined)?.chapter.volume,

@@ -161,6 +161,14 @@ describe("narrowing search", () => {
     expect(titles.map((t) => t.title)).toEqual(["The Ancient Magus' Bride: The Silver Yarn"]);
   });
 
+  it("narrows results to Comics, Western comics read left-to-right", async () => {
+    server = await startTestServer();
+    const token = await server.logIn();
+    const titles = await titlesFor(token, "q=courier&mediaType=Comic");
+    expect(titles.map((t) => [t.title, t.mediaType])).toEqual([["The Clockwork Courier", "Comic"]]);
+    expect(await titlesFor(token, "q=courier&mediaType=Manga")).toEqual([]);
+  });
+
   it("gives each result a cover", async () => {
     server = await startTestServer();
     const token = await server.logIn();

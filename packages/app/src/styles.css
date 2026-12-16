@@ -479,6 +479,17 @@ button.quiet {
   padding: 0 0.5rem;
 }
 
+/* An External Release: read on its official platform, opened in a new tab. */
+.external-mark {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--accent);
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  padding: 0 0.5rem;
+  white-space: nowrap;
+}
+
 .gap .chapter-name {
   color: var(--ink-soft);
   font-style: italic;

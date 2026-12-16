@@ -1,7 +1,7 @@
 // Where Swift Reading goes when a Chapter ends: the next row of the Chapter
 // List, in the Release that row shows, when it is a Text Chapter with text
 // (EPUB, plain text, or a PDF with selectable text).
-import { rowOf, type ChapterListRow, type ReleaseRef, type Title } from "@global-reader/domain";
+import { isExternal, rowOf, type ChapterListRow, type ReleaseRef, type Title } from "@global-reader/domain";
 import { getChapterList, getReleaseContent, UnauthorizedError } from "../api";
 import { openDownload } from "../downloads/downloads";
 import { openPdf, type PdfDocument } from "../pdf/pdf-document";
@@ -27,7 +27,8 @@ export async function loadChapterAfter(
   release: ReleaseRef,
 ): Promise<SwiftChapter | null> {
   const next = await rowAfter(titleId, release);
-  if (!next) return null;
+  // An External Release is read on its official platform, never here.
+  if (!next || isExternal(next.chosen)) return null;
   // A downloaded Release is read from this device's storage, so this works with no connection.
   const download = await openDownload(next.chosen);
   let text: TextDocument | null;

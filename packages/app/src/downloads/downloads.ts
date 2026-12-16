@@ -2,7 +2,7 @@
 // into this browser's storage (storage.ts), progress the pages can watch, and
 // reading a downloaded Release back with its files served from storage.
 import type { ChapterListRow, ReleaseContent, Source, Title, TitleDetails, ReleaseRef } from "@global-reader/domain";
-import { contentFiles, withFileUrls } from "@global-reader/domain";
+import { contentFiles, isExternal, withFileUrls } from "@global-reader/domain";
 import { useEffect, useState } from "react";
 import { currentTitleIds, getPreferences, getReleaseContent } from "../api";
 import {
@@ -106,11 +106,12 @@ let running = false;
 
 /**
  * Downloads the given rows' chosen Releases (the ones the Chapter List shows),
- * skipping any already downloaded or on their way.
+ * skipping any already downloaded or on their way, and External Releases.
  */
 export async function downloadChapters(snapshot: TitleSnapshot, chosen: ChapterListRow[]): Promise<void> {
   await loadRecords();
-  for (const row of chosen) {
+  // An External Release is read only on its official platform: there is nothing to download.
+  for (const row of chosen.filter((r) => !isExternal(r.chosen))) {
     const key = downloadKey(row.chosen);
     const existing = records.get(key);
     if ((existing && existing.state !== "failed") || removing.has(key)) continue;

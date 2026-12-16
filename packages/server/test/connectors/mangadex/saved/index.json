@@ -61,13 +61,13 @@
   },
   {
     "method": "GET",
-    "url": "https://api.mangadex.org/manga/195023bf-cf9a-4772-94ef-09dd6eddea84/feed?translatedLanguage%5B%5D=en&includes%5B%5D=scanlation_group&order%5Bvolume%5D=asc&order%5Bchapter%5D=asc&limit=500&offset=0&contentRating%5B%5D=safe&contentRating%5B%5D=suggestive&contentRating%5B%5D=erotica&contentRating%5B%5D=pornographic&includeExternalUrl=0&includeEmptyPages=0&includeUnavailable=0",
+    "url": "https://api.mangadex.org/manga/195023bf-cf9a-4772-94ef-09dd6eddea84/feed?translatedLanguage%5B%5D=en&includes%5B%5D=scanlation_group&order%5Bvolume%5D=asc&order%5Bchapter%5D=asc&limit=500&offset=0&contentRating%5B%5D=safe&contentRating%5B%5D=suggestive&contentRating%5B%5D=erotica&contentRating%5B%5D=pornographic&includeUnavailable=0",
     "status": 200,
     "headers": {
       "content-type": "application/json",
       "x-cache": "MISS"
     },
-    "bodyFile": "manga-195023bf-cf9a-4772-94ef-09dd6eddea84-feed-d937cd85.json"
+    "bodyFile": "manga-195023bf-cf9a-4772-94ef-09dd6eddea84-feed-b482e4d0.json"
   },
   {
     "method": "GET",
@@ -91,5 +91,114 @@
       "x-cache": "MISS"
     },
     "bodyFile": "data-f75240926871411fb933411dc5128829-x1-cb1a9dcf60a61ca1d35-412f97a6.jpeg"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.mangadex.org/manga?title=chainsaw+man&limit=20&contentRating%5B%5D=safe&contentRating%5B%5D=suggestive&contentRating%5B%5D=erotica&contentRating%5B%5D=pornographic&includes%5B%5D=author&includes%5B%5D=artist&includes%5B%5D=cover_art&order%5Brelevance%5D=desc",
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "x-cache": "MISS"
+    },
+    "bodyFile": "manga-88e906b5.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.mangadex.org/manga?title=chainsaw+man&limit=20&contentRating%5B%5D=safe&contentRating%5B%5D=suggestive&contentRating%5B%5D=erotica&contentRating%5B%5D=pornographic&excludedOriginalLanguage%5B%5D=ko&excludedOriginalLanguage%5B%5D=zh&excludedOriginalLanguage%5B%5D=zh-hk&includes%5B%5D=author&includes%5B%5D=artist&includes%5B%5D=cover_art&order%5Brelevance%5D=desc",
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "x-cache": "MISS"
+    },
+    "bodyFile": "manga-aca75715.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.mangadex.org/manga?title=chainsaw+man&limit=20&contentRating%5B%5D=safe&includes%5B%5D=author&includes%5B%5D=artist&includes%5B%5D=cover_art&order%5Brelevance%5D=desc",
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "x-cache": "MISS"
+    },
+    "bodyFile": "manga-66b7509c.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.mangadex.org/manga/a77742b1-befd-49a4-bff5-1ad4e6b0ef7b?includes%5B%5D=author&includes%5B%5D=artist&includes%5B%5D=cover_art",
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "x-cache": "MISS"
+    },
+    "bodyFile": "manga-a77742b1-befd-49a4-bff5-1ad4e6b0ef7b-78afc0b9.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.mangadex.org/manga/a77742b1-befd-49a4-bff5-1ad4e6b0ef7b/feed?translatedLanguage%5B%5D=en&includes%5B%5D=scanlation_group&order%5Bvolume%5D=asc&order%5Bchapter%5D=asc&limit=500&offset=0&contentRating%5B%5D=safe&contentRating%5B%5D=suggestive&contentRating%5B%5D=erotica&contentRating%5B%5D=pornographic&includeUnavailable=0",
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "x-cache": "MISS"
+    },
+    "bodyFile": "manga-a77742b1-befd-49a4-bff5-1ad4e6b0ef7b-feed-e0cca0f9.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.mangadex.org/at-home/server/73af4d8d-1532-4a72-b1b9-8f4e5cd295c9",
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "x-cache": "MISS",
+      "x-ratelimit-limit": "40",
+      "x-ratelimit-remaining": "39",
+      "x-ratelimit-retry-after": "1797378610"
+    },
+    "bodyFile": "at-home-server-73af4d8d-1532-4a72-b1b9-8f4e5cd295c9-dfbc1f3d.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.mangadex.org/at-home/server/6f2b5712-2461-48fd-a519-c2c9cb93f0b1",
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "x-cache": "MISS",
+      "x-ratelimit-limit": "40",
+      "x-ratelimit-remaining": "38",
+      "x-ratelimit-retry-after": "1797378610"
+    },
+    "bodyFile": "at-home-server-6f2b5712-2461-48fd-a519-c2c9cb93f0b1-dde7777a.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.mangadex.org/chapter/6f2b5712-2461-48fd-a519-c2c9cb93f0b1",
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "x-cache": "MISS"
+    },
+    "bodyFile": "chapter-6f2b5712-2461-48fd-a519-c2c9cb93f0b1-e597df44.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.mangadex.org/at-home/server/a59b7d15-50f0-4534-b7e1-e8f1e0db8695",
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "x-cache": "MISS",
+      "x-ratelimit-limit": "40",
+      "x-ratelimit-remaining": "39",
+      "x-ratelimit-retry-after": "1797378619"
+    },
+    "bodyFile": "at-home-server-a59b7d15-50f0-4534-b7e1-e8f1e0db8695-05612e64.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://api.mangadex.org/chapter/a59b7d15-50f0-4534-b7e1-e8f1e0db8695",
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "x-cache": "HIT (fresh)"
+    },
+    "bodyFile": "chapter-a59b7d15-50f0-4534-b7e1-e8f1e0db8695-770dc4bf.json"
   }
 ]

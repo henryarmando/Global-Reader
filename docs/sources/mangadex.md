@@ -22,11 +22,12 @@ spec's "Verify before building the MangaDex Connector" item (issue #1). Code: `p
 - **Title** name: the English title or English alternate title, else the main title (which may be romanized, e.g. Korean). All other titles become alternate titles.
 - **Genres**: tags in MangaDex's `genre` group (Sci-Fi becomes Science Fiction). Theme, format and content tags are not Genres.
 - **Content Rating** and status map one to one. The chapter feed is asked for all four ratings because it hides pornographic chapters by default; search filters by the user's ratings.
-- **Releases**: chapters with an external URL (e.g. MANGA Plus), no pages, or marked unavailable are left out. Chapter and Volume numbers are decimals; a one-shot has no number. `readableAt` is the date.
+- **Releases**: a chapter with an https external URL (official chapters of licensed series, e.g. Chainsaw Man on MANGA Plus or VIZ) is an External Release (ADR 0006): `external` names the platform (by host: MANGA Plus, VIZ, WEBTOON, Comikey, Azuki, INKR, else the host name) and its URL, the Scanlation Group is still credited, and asking for its content throws `ExternalReleaseError` (MangaDex@Home answers with no pages, so the Connector looks up the chapter's external URL). The feed is asked without `includeExternalUrl` or `includeEmptyPages` (`includeExternalUrl=1` means *only* external chapters, and `includeEmptyPages=0` drops them). Chapters with no pages and no external URL, or marked unavailable, are left out. Chapter and Volume numbers are decimals; a one-shot has no number. `readableAt` is the date.
 
 ## Saved responses for tests
 
 `packages/server/test/connectors/mangadex/saved/` holds real responses, replayed by `replay.ts`; tests never call
 the live API. Re-record with `npx tsx packages/server/test/connectors/mangadex/record.ts` (needs api.mangadex.org and
-uploads.mangadex.org). The development network blocks @Home nodes (`*.mangadex.network`), so the recorder fetches
+uploads.mangadex.org): it records only requests not saved yet and drops saved responses no longer asked for;
+`--all` records everything afresh. The development network blocks @Home nodes (`*.mangadex.network`), so the recorder fetches
 the same page path from uploads.mangadex.org and saves it under the node URL, and sends no reports.

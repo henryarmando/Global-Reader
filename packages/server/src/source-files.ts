@@ -2,10 +2,11 @@
 // content's file URLs and Listing covers are rewritten to signed server URLs
 // (see file-urls.ts); the server fetches each file itself and passes it through
 // the file safety gate before sending it on.
-import { contentFiles, type ReleaseContent } from "@global-reader/domain";
+import { contentFiles, type ExternalLink, type ReleaseContent } from "@global-reader/domain";
 import type { FastifyInstance, FastifyReply } from "fastify";
 import type { ComicArchives, Download } from "./comic-archives";
 import {
+  ExternalReleaseError,
   ImageNotAllowedError,
   ReleaseNotFoundError,
   type Connector,
@@ -23,15 +24,27 @@ interface ReleaseParams {
 async function loadContent(
   registry: ConnectorRegistry,
   params: ReleaseParams,
-): Promise<{ connector: Connector; content: SourceReleaseContent } | undefined> {
+): Promise<
+  | { connector: Connector; content: SourceReleaseContent; external: undefined }
+  | { external: ExternalLink; content: undefined }
+  | undefined
+> {
   const connector = registry.get(params.sourceId);
   if (!connector) return undefined;
   try {
-    return { connector, content: await connector.getReleaseContent(params.releaseId) };
+    return { connector, content: await connector.getReleaseContent(params.releaseId), external: undefined };
   } catch (err) {
     if (err instanceof ReleaseNotFoundError) return undefined;
+    if (err instanceof ExternalReleaseError) return { external: err.external, content: undefined };
     throw err;
   }
+}
+
+/** The answer for an External Release, whose content lives only on its official platform. */
+function externalAnswer(reply: FastifyReply, external: ExternalLink) {
+  return reply
+    .code(409)
+    .send({ error: `This Release is read on ${external.platform}, not in Global Reader.`, external });
 }
 
 /** The Release content route; it needs a device token, so register it on the protected API. */
@@ -40,6 +53,7 @@ export function releaseContentRoute(registry: ConnectorRegistry, urls: FileUrls,
     api.get<{ Params: ReleaseParams }>("/sources/:sourceId/releases/:releaseId/content", async (req, reply) => {
       const found = await loadContent(registry, req.params);
       if (!found) return reply.code(404).send({ error: "No such Release" });
+      if (found.external) return externalAnswer(reply, found.external);
       let content: ReleaseContent;
       if (found.content.kind === "archive") {
         // A comic book archive reaches the app as ordinary pages.
@@ -72,6 +86,7 @@ export function sourceFileRoutes(
         }
         const found = await loadContent(registry, req.params);
         if (!found) return reply.code(404).send({ error: "No such Release" });
+        if (found.external) return externalAnswer(reply, found.external);
         const { connector, content } = found;
         if (content.kind === "archive") {
           const page = await comics.page(connector, releaseId, content.url, index);

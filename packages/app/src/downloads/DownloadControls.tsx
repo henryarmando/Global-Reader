@@ -1,6 +1,6 @@
 // Download controls for the Title page: per Chapter, per Volume, a range, and
 // everything I haven't read. Each always takes the Release its row shows.
-import type { ChapterListRow } from "@global-reader/domain";
+import { isExternal, type ChapterListRow } from "@global-reader/domain";
 import { useState } from "react";
 import { shortChapterName } from "../chapter-display";
 import { downloadChapters, downloadKey, removeDownload, type DownloadRecord, type TitleSnapshot } from "./downloads";
@@ -45,7 +45,21 @@ export function ChapterDownload({
   snapshot?: TitleSnapshot;
   downloads: Map<string, DownloadRecord>;
 }) {
-  const record = downloads.get(downloadKey(row.chosen));
+  const { chosen } = row;
+  if (isExternal(chosen)) {
+    return (
+      <button
+        type="button"
+        className="quiet"
+        aria-label={`Download ${name}`}
+        title={`Read on ${chosen.external.platform} only, so it can't be downloaded`}
+        disabled
+      >
+        Download
+      </button>
+    );
+  }
+  const record = downloads.get(downloadKey(chosen));
   if (!record || record.state === "failed") {
     return (
       <>

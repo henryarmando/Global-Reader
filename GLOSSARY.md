@@ -1,6 +1,6 @@
 # Global Reader
 
-A personal reading hub that finds books, light novels, manga, manhwa and manhua across many free sources, keeps them in one library, and lets you read them in one place.
+A personal reading hub that finds books, light novels, manga, manhwa, manhua and comics across many free sources, keeps them in one library, and lets you read them in one place.
 
 ## Works and where they come from
 
@@ -9,8 +9,12 @@ One work in one **Media Type**, such as the *Ancient Magus' Bride* manga. An ada
 _Avoid_: Series, book (for the work itself), manga (for the work itself)
 
 **Media Type**:
-The kind of a **Title**: Book, Light Novel, Manga, Manhwa or Manhua.
+The kind of a **Title**: Book, Light Novel, Manga, Manhwa, Manhua or Comic.
 _Avoid_: Category, format
+
+**Comic**:
+A **Media Type**: a Western comic, such as a public-domain golden-age comic book or a webcomic that is not manhwa or manhua. Its **Chapters** are **Image Chapters** read left-to-right.
+_Avoid_: Comic book (for the **Media Type**), graphic novel, strip
 
 **Source**:
 A site or repository that offers **Titles**, such as MangaDex or Project Gutenberg, or your own imported files.
@@ -58,12 +62,20 @@ _Avoid_: Tome, book
 One **Chapter** as published by one **Scanlation Group**, in one language, on one **Source**. A **Chapter** can have many **Releases**.
 _Avoid_: Upload, version, scan
 
+**External Release**:
+A **Release** that can only be read on an official platform (such as MANGA Plus or Webtoon), not in Global Reader: it links to the platform's page for the **Chapter**, credits the platform, and can't be downloaded.
+_Avoid_: Link-out, official chapter, external chapter
+
+**Official Platform**:
+A publisher's own site or app where its **Titles** are read free and legally, such as MANGA Plus or Webtoon. Global Reader only links to it.
+_Avoid_: Publisher site, licensed source
+
 **Scanlation Group**:
 A fan team that translates and publishes **Releases**.
 _Avoid_: Scanning group, scanner, translator
 
 **Chapter List**:
-The ordered list of a **Title**'s **Chapters**, merged across all its **Listings**, with one chosen **Release** per **Chapter**.
+The ordered list of a **Title**'s **Chapters**, merged across all its **Listings**, with one chosen **Release** per **Chapter**. A **Release** readable here is chosen over an **External Release** unless the **Preferred Group**'s is the external one.
 _Avoid_: Chapter feed, episode list
 
 **Preferred Group**:

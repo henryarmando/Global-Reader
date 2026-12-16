@@ -12,6 +12,7 @@ import type {
 } from "@global-reader/domain";
 import { isGenre } from "@global-reader/domain";
 import {
+  ExternalReleaseError,
   ListingNotFoundError,
   ReleaseNotFoundError,
   searchListing,
@@ -155,6 +156,8 @@ export function createStandInConnector(options: StandInOptions = {}): Connector 
     },
 
     async getReleaseContent(releaseId) {
+      const external = catalogue.releases.find((r) => r.id === releaseId)?.external;
+      if (external) throw new ExternalReleaseError(source.id, releaseId, external);
       const content = catalogue.contents[releaseId];
       if (!content) throw new ReleaseNotFoundError(source.id, releaseId);
       return content;

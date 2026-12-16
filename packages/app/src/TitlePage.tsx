@@ -24,7 +24,7 @@ import {
 import { ChapterDownload, TitleDownloads, VolumeDownload } from "./downloads/DownloadControls";
 import { useDownloads, type DownloadRecord, type TitleSnapshot } from "./downloads/downloads";
 import { downloadedTitles, OfflineChapterList, OfflineNotice } from "./downloads/OfflineViews";
-import { chapterName, Credit, UnavailableSources } from "./chapter-display";
+import { chapterName, Credit, ExternalLinkOut, ExternalMark, ReleaseLink, UnavailableSources } from "./chapter-display";
 import { LanguageFilter } from "./language-filter";
 import { LibraryToggle, positionLabel, StatusSelect } from "./library-controls";
 import { BookTitlePage, isTextMedia } from "./BookTitlePage";
@@ -386,9 +386,9 @@ function ChapterRow({
   return (
     <li className={row.read ? "chapter-row read" : "chapter-row"}>
       <div className="chapter-main">
-        <a className="chapter-name" href={readerHref(titleId, row.chosen)} onClick={followLink}>
+        <ReleaseLink className="chapter-name" titleId={titleId} release={row.chosen}>
           {name}
-        </a>
+        </ReleaseLink>
         {row.read && <span className="read-mark">Read</span>}
         {row.groupChanged && <span className="group-change">New group</span>}
         <Credit release={row.chosen} sources={sources} />
@@ -404,6 +404,11 @@ function ChapterRow({
           {row.alternatives.map((release) => (
             <li key={`${release.sourceId}-${release.id}`}>
               <Credit release={release} sources={sources} />
+              {release.external && (
+                <ExternalLinkOut external={release.external} className="quiet">
+                  <ExternalMark external={release.external} />
+                </ExternalLinkOut>
+              )}
               {release.scanlationGroup && (
                 <button
                   type="button"

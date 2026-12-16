@@ -1,0 +1,36 @@
+{
+ "result": "ok",
+ "response": "entity",
+ "data": {
+  "id": "a59b7d15-50f0-4534-b7e1-e8f1e0db8695",
+  "type": "chapter",
+  "attributes": {
+   "volume": "1",
+   "chapter": "1",
+   "title": "Dog & Chainsaw",
+   "translatedLanguage": "en",
+   "externalUrl": "https://mangaplus.shueisha.co.jp/viewer/1001249",
+   "isUnavailable": false,
+   "publishAt": "2025-11-05T01:10:05+00:00",
+   "readableAt": "2025-11-05T01:10:05+00:00",
+   "createdAt": "2025-11-05T01:10:05+00:00",
+   "updatedAt": "2026-09-01T08:48:05+00:00",
+   "version": 5,
+   "pages": 0
+  },
+  "relationships": [
+   {
+    "id": "4f1de6a2-f0c5-4ac5-bce5-02c7dbb67deb",
+    "type": "scanlation_group"
+   },
+   {
+    "id": "a77742b1-befd-49a4-bff5-1ad4e6b0ef7b",
+    "type": "manga"
+   },
+   {
+    "id": "74d95af1-7492-4fca-bc44-10c9142703e8",
+    "type": "user"
+   }
+  ]
+ }
+}
