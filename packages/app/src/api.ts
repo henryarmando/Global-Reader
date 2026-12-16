@@ -3,6 +3,7 @@ import {
   DEFAULT_PREFERENCES,
   type ChapterList,
   type ExternalLink,
+  type LanguageChapters,
   type LibraryItem,
   type MediaType,
   type Preferences,
@@ -206,6 +207,11 @@ export interface ChapterListAnswer {
   /** Every language and Scanlation Group the Title has Releases in. */
   languages: string[];
   scanlationGroups: ScanlationGroup[];
+  /**
+   * Chapters readable in each language, whatever the list is filtered by, with the
+   * Official Platforms of each even while official links are hidden.
+   */
+  chaptersByLanguage: LanguageChapters[];
 }
 
 export function getChapterList(titleId: Title["id"], query: ChapterListQuery): Promise<ChapterListAnswer> {

@@ -1,6 +1,6 @@
 // The Chapter List rule: merge every Release of a Title into one ordered list
 // with one chosen Release per Chapter. See GLOSSARY.md (Chapter List, Gap).
-import { inLanguages } from "./language";
+import { inLanguages, languageCode } from "./language";
 import { isExternal, sameRelease, type Chapter, type ChapterList, type ChapterListRow, type Gap, type Release, type ReleaseRef } from "./index";
 
 export interface ChapterListOptions {
@@ -70,6 +70,45 @@ export function buildChapterList(releases: Release[], options: ChapterListOption
   const shown = scanlationGroupId ? rows.filter((r) => groupOf(r) === scanlationGroupId) : rows;
   const list = withGaps(shown, gapsBetween(known));
   return sort === "newest" ? list.reverse() : list;
+}
+
+/** A language a Title has Releases in: its Chapters readable here and its Official Platforms. */
+export interface LanguageChapters {
+  /** The language as `languageCode` writes it ("pt-br"), so it can be added to my languages. */
+  language: string;
+  /**
+   * How many Chapters have a Release readable here in it. Counts Chapters only on
+   * an official platform too while official links are shown, as the Chapter List does.
+   */
+  chapters: number;
+  /**
+   * The Official Platforms its External Releases are read on, by name, whether
+   * official links are shown or not (ADR 0008).
+   */
+  officialPlatforms: string[];
+}
+
+/**
+ * Each language a Title has Releases in, the one with the most Chapters first: what
+ * the Chapter List offers when nothing is readable in my languages. A Chapter is
+ * counted once per language, however many Releases it has in that language.
+ */
+export function chaptersByLanguage(releases: Release[], options: { showExternal?: boolean } = {}): LanguageChapters[] {
+  const languages = new Map<string, { chapters: Set<string>; platforms: Set<string> }>();
+  for (const release of releases) {
+    const code = languageCode(release.language);
+    const language = languages.get(code) ?? { chapters: new Set(), platforms: new Set() };
+    languages.set(code, language);
+    if (isExternal(release)) language.platforms.add(release.external.platform);
+    if (!isExternal(release) || options.showExternal) language.chapters.add(chapterKey(release));
+  }
+  return [...languages]
+    .map(([language, { chapters, platforms }]) => ({
+      language,
+      chapters: chapters.size,
+      officialPlatforms: [...platforms].sort((a, b) => a.localeCompare(b)),
+    }))
+    .sort((a, b) => b.chapters - a.chapters || a.language.localeCompare(b.language));
 }
 
 /**

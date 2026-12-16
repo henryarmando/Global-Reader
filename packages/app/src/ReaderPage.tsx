@@ -115,6 +115,7 @@ async function open(titleId: Title["id"], release: ReleaseRef): Promise<Opening>
         unavailableSources: [],
         languages: [],
         scanlationGroups: [],
+        chaptersByLanguage: [],
       })
     : getChapterList(titleId, { sort: "oldest" });
   // Handled where they are used; this keeps a failure from going unheard before then.
