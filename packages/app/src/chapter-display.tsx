@@ -1,10 +1,20 @@
 // How a Chapter and its Release are named and credited, wherever they are shown.
-import { isExternal, type Chapter, type ChapterListRow, type ExternalLink, type Release, type Source, type Title } from "@global-reader/domain";
+import {
+  isExternal,
+  type Chapter,
+  type ChapterListRow,
+  type ExternalLink,
+  type OtherLanguageChapter,
+  type Release,
+  type Source,
+  type Title,
+} from "@global-reader/domain";
 import type { ReactNode } from "react";
+import { languageName } from "./language-filter";
 import { followLink, readerHref } from "./router";
 
 /** "Chapter 2: Fog", "Chapter 3", or an extra's own title. */
-export function chapterName(row: ChapterListRow): string {
+export function chapterName(row: Pick<ChapterListRow, "chapter">): string {
   const { number, title } = row.chapter;
   if (number === undefined) return title ?? "Extra";
   return title ? `Chapter ${number}: ${title}` : `Chapter ${number}`;
@@ -129,5 +139,37 @@ export function UnavailableSources({ sources = [], what }: { sources?: Source[];
     <p role="status" className="status unavailable">
       {names} didn't answer just now, so {sources.length > 1 ? "their" : "its"} {what} are missing.
     </p>
+  );
+}
+
+/**
+ * What a Chapter only in other languages shows after its name: those languages, and
+ * a button to add each to my languages in one click (then the Chapter is readable).
+ */
+export function OnlyInLanguages({
+  entry,
+  className,
+  onAddLanguage,
+}: {
+  entry: OtherLanguageChapter;
+  /** The label's class, as the page's other rows style theirs. */
+  className: string;
+  onAddLanguage: (language: string) => void;
+}) {
+  return (
+    <>
+      <span className={className}>Only in {entry.languages.map(languageName).join(" / ")}</span>
+      {entry.languages.map((language) => (
+        <button
+          key={language}
+          type="button"
+          className="quiet"
+          title={`Add ${languageName(language)} to my languages`}
+          onClick={() => onAddLanguage(language)}
+        >
+          Add {languageName(language)}
+        </button>
+      ))}
+    </>
   );
 }

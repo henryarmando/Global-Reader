@@ -265,8 +265,20 @@ export interface ChapterListRow {
   read: boolean;
 }
 
+/**
+ * A Chapter in the Chapter List with no Release in my languages but with Releases in
+ * others: shown so it doesn't vanish, never read, downloaded or offered as the next
+ * Chapter, as it isn't readable in my languages.
+ */
+export interface OtherLanguageChapter {
+  kind: "other-language";
+  chapter: Chapter;
+  /** The languages it has Releases in, as `languageCode` writes them ("pt-br"), so one can be added to mine. */
+  languages: string[];
+}
+
 /** The ordered list of a Title's Chapters, merged across all its Listings. */
-export type ChapterList = (ChapterListRow | Gap)[];
+export type ChapterList = (ChapterListRow | OtherLanguageChapter | Gap)[];
 
 // ---- Reading ----
 

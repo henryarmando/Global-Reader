@@ -2,7 +2,7 @@
 // "Signal Fire": Chapters 1 and 2 by Ember Scans (readable here) and by "Official"
 // on MANGA Plus; Chapter 3 only on MANGA Plus; Chapter 4 by Ember Scans. Official
 // links are hidden unless "Show official links" is on (ADR 0007). Reserved for this spec.
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "./support/own-server";
 import { E2E_PASSPHRASE } from "./support/passphrase";
 
@@ -134,4 +134,19 @@ test("opening an External Release's reader address says where to read it", async
   await page.goto(`${titlePath}/read/stand-in/signal-3-official`);
   await expect(page.getByText("This Chapter is read on MANGA Plus.")).toBeVisible();
   await expect(page.getByRole("link", { name: "Read on MANGA Plus" })).toHaveAttribute("href", `${PLATFORM}3`);
+});
+
+test("lays out the Chapter name and label apart on a Gap and on a row only on an official platform", async ({ page }) => {
+  await openSignalFire(page);
+  const three = rowNamed(page, "Chapter 3");
+  const apart = async (label: Locator) => {
+    const nameBox = (await three.getByText("Chapter 3", { exact: true }).boundingBox())!;
+    const labelBox = (await label.boundingBox())!;
+    expect(labelBox.x).toBeGreaterThan(nameBox.x + nameBox.width);
+  };
+  await apart(three.getByText("No Source has this Chapter", { exact: true }));
+  await showOfficialLinks(page, true);
+  const link = three.getByRole("link", { name: "Only on MANGA Plus" });
+  await expect(link).toBeVisible();
+  await apart(link);
 });

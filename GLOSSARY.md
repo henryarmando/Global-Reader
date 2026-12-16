@@ -83,7 +83,7 @@ The **Scanlation Group** whose **Release** the **Chapter List** chooses for a **
 _Avoid_: Favourite group, default group
 
 **Gap**:
-A **Chapter** in the **Chapter List** that no **Source** has a **Release** for, in any language.
+A **Chapter** in the **Chapter List** that no **Source** has a **Release** for, in any language. A **Chapter** with **Releases** only in languages other than mine is not a **Gap**: it is an other-language row naming those languages, one click from mine (ADR 0009).
 _Avoid_: Missing chapter, hole
 
 ## Reading

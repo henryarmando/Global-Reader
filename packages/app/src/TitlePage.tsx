@@ -2,8 +2,10 @@
 import {
   isExternal,
   type ChapterListRow,
+  type ChapterList,
   type Gap,
   type LibraryItem,
+  type OtherLanguageChapter,
   type ReadingPosition,
   type Release,
   type Source,
@@ -27,7 +29,15 @@ import {
 import { ChapterDownload, TitleDownloads, VolumeDownload } from "./downloads/DownloadControls";
 import { useDownloads, type DownloadRecord, type TitleSnapshot } from "./downloads/downloads";
 import { downloadedTitles, OfflineChapterList, OfflineNotice } from "./downloads/OfflineViews";
-import { chapterName, Credit, ExternalLinkOut, ExternalMark, ReleaseLink, UnavailableSources } from "./chapter-display";
+import {
+  chapterName,
+  Credit,
+  ExternalLinkOut,
+  ExternalMark,
+  OnlyInLanguages,
+  ReleaseLink,
+  UnavailableSources,
+} from "./chapter-display";
 import { LanguageFilter } from "./language-filter";
 import { NothingReadable } from "./nothing-readable";
 import { LibraryToggle, positionLabel, StatusSelect } from "./library-controls";
@@ -325,6 +335,7 @@ function ChapterListSection({
     }
   }
 
+  const addLanguage = (language: string) => onLanguagesChange([...languages, language]);
   const answer = list.kind === "ready" ? list.value : undefined;
   const sources = new Map((answer?.sources ?? []).map((s) => [s.id, s]));
   const downloads = useDownloads();
@@ -376,19 +387,16 @@ function ChapterListSection({
       )}
       {answer && <UnavailableSources sources={answer.unavailableSources} what="Chapters" />}
       {answer && !answer.chapters.some((c) => c.kind === "chapter") && (
-        <NothingReadable
-          languages={languages}
-          byLanguage={answer.chaptersByLanguage}
-          onAddLanguage={(language) => onLanguagesChange([...languages, language])}
-        />
+        <NothingReadable languages={languages} byLanguage={answer.chaptersByLanguage} onAddLanguage={addLanguage} />
       )}
-      {answer && answer.chapters.length > 0 && <TitleDownloads snapshot={snapshot} />}
+      {/* Nothing to download while no Chapter is readable in my languages. */}
+      {answer && answer.chapters.some((c) => c.kind === "chapter") && <TitleDownloads snapshot={snapshot} />}
       {answer && answer.chapters.length > 0 && (
         <ul className="chapter-list" aria-label="Chapter List">
           {answer.chapters.map((chapter, i) => {
             const volume = volumeOf(chapter);
             const previous = i > 0 ? volumeOf(answer.chapters[i - 1]!) : undefined;
-            const key = chapter.kind === "gap" ? `gap-${chapter.number}` : `row-${chapter.chosen.sourceId}-${chapter.chosen.id}`;
+            const key = entryKey(chapter);
             return [
               volume !== undefined && volume !== previous && (
                 <li key={`volume-${volume}-${i}`} role="presentation" className="volume">
@@ -398,6 +406,8 @@ function ChapterListSection({
               ),
               chapter.kind === "gap" ? (
                 <GapRow key={key} gap={chapter} />
+              ) : chapter.kind === "other-language" ? (
+                <OtherLanguageRow key={key} entry={chapter} onAddLanguage={addLanguage} />
               ) : isExternal(chapter.chosen) ? (
                 <OfficialOnlyRow key={key} row={chapter} sources={sources} />
               ) : (
@@ -419,15 +429,38 @@ function ChapterListSection({
   );
 }
 
-function volumeOf(chapter: ChapterListRow | Gap): number | undefined {
+function volumeOf(chapter: ChapterList[number]): number | undefined {
   return chapter.kind === "gap" ? chapter.volume : chapter.chapter.volume;
+}
+
+function entryKey(entry: ChapterList[number]): string {
+  if (entry.kind === "gap") return `gap-${entry.number}`;
+  if (entry.kind === "other-language") return `other-${entry.chapter.number ?? entry.chapter.title}`;
+  return `row-${entry.chosen.sourceId}-${entry.chosen.id}`;
 }
 
 function GapRow({ gap }: { gap: Gap }) {
   return (
     <li className="chapter-row gap">
-      <span className="chapter-name">Chapter {gap.number}</span>
-      <span className="credit">No Source has this Chapter</span>
+      <div className="chapter-main">
+        <span className="chapter-name">Chapter {gap.number}</span>
+        <span className="credit">No Source has this Chapter</span>
+      </div>
+    </li>
+  );
+}
+
+/**
+ * A Chapter with Releases only in languages other than mine: like a Gap, since it
+ * can't be read or downloaded in my languages, with its languages one click from mine.
+ */
+function OtherLanguageRow({ entry, onAddLanguage }: { entry: OtherLanguageChapter; onAddLanguage: (language: string) => void }) {
+  return (
+    <li className="chapter-row gap other-language">
+      <div className="chapter-main">
+        <span className="chapter-name">{chapterName(entry)}</span>
+        <OnlyInLanguages entry={entry} className="credit" onAddLanguage={onAddLanguage} />
+      </div>
     </li>
   );
 }
@@ -440,14 +473,16 @@ function OfficialOnlyRow({ row, sources }: { row: ChapterListRow; sources: Map<s
   const { external } = row.chosen;
   return (
     <li className="chapter-row gap official-only">
-      <span className="chapter-name">{chapterName(row)}</span>
-      {external && (
-        <ExternalLinkOut external={external} className="quiet">
-          Only on {external.platform}
-          <span aria-hidden="true"> ↗</span>
-        </ExternalLinkOut>
-      )}
-      <Credit release={row.chosen} sources={sources} />
+      <div className="chapter-main">
+        <span className="chapter-name">{chapterName(row)}</span>
+        {external && (
+          <ExternalLinkOut external={external} className="quiet">
+            Only on {external.platform}
+            <span aria-hidden="true"> ↗</span>
+          </ExternalLinkOut>
+        )}
+        <Credit release={row.chosen} sources={sources} />
+      </div>
     </li>
   );
 }
