@@ -16,9 +16,10 @@ collection was found whose every item is clearly public domain. Collection-curat
 `ace-comics` (Ace Magazines, 1940-56, uploaded by IA staff) are probably public domain through non-renewal, but
 proving that takes a renewal search for each title, so they are left out for now.
 
-So the Connector never searches archive.org at large (ADR 0001). Every search is restricted to the identifiers on the
-allowlist (`identifier:("a" OR "b" ...) AND ...`), any answer outside the list is dropped, and any other id counts as
-unknown without asking archive.org. **Anything not on the list never appears.**
+So the Connector never searches archive.org (ADR 0001). A search is answered from the allowlist itself: an item
+matches when every search word is a word of its title, cartoonist (`creator`) or publisher, so a search takes no
+archive.org request at all. Any other id counts as unknown without asking archive.org. **Anything not on the list
+never appears.**
 
 ## The review rule
 
@@ -39,7 +40,8 @@ When in doubt, leave it out. A small, correct list beats a big doubtful one.
 
 ## Editing the list
 
-Each entry in `comics-allowlist.json` has the archive.org identifier (`id`), `title`, `year`, `publisher`, the
+Each entry in `comics-allowlist.json` has the archive.org identifier (`id`), `title`, `creator` (the cartoonist as the
+catalogue record's `creator` field gives it; search matches it and the Listing's authors come from it), `year`, `publisher`, the
 `library` whose copy was scanned, and a short `reason` it is public domain. An entry may add `contentRating` when the
 item is not Safe (archive.org has no rating field, so items are Safe unless the list says otherwise).
 
@@ -72,7 +74,7 @@ be matched to an edition); `holebook00newell` (Peter Newell's *The Hole Book*, 1
 | Rule or fact | What the Connector does |
 | --- | --- |
 | No published rate limit or API key; archive.org asks for polite use. | At most one request a second (a throttled fetch), the generic User-Agent above, nothing fetched ahead of need. |
-| `advancedsearch.php?q=…&fl[]=…&output=json` answers a Lucene query. | One search request, restricted to the allowlist, the user's words each a quoted phrase. |
+| `advancedsearch.php?q=…&fl[]=…&output=json` answers a Lucene query. | Not used for comics: search matches the user's words against the allowlist's title, `creator` and publisher, so it never takes the archive.org request slot shared with Open Library. |
 | `/metadata/<id>` gives the record (`title`, `creator`, `date`, `publisher`, `language`, `subject`) and `files[]` (`name`, `format`). An unknown id answers `{}`. | Read when a Listing is opened, its Releases listed or its content asked for. |
 | `/services/img/<id>` is the item's thumbnail (served by archive.org itself). | The Listing's cover. |
 | `/download/<id>/<file>` redirects to a storage node (`ia*.us.archive.org`, `dn*.ca.archive.org`). | Content URLs are `/download/` URLs; the server follows the redirect when it fetches the file. The cloud environment this was built in blocks the storage nodes, so the saved responses hold no file bytes and the tests serve small generated files at those URLs. |
@@ -89,6 +91,6 @@ be matched to an edition); `holebook00newell` (Peter Newell's *The Hole Book*, 1
 
 ## Saved responses for tests
 
-`packages/server/test/connectors/internet-archive/responses/`: the searches the tests run, every allowlisted item's
+`packages/server/test/connectors/internet-archive/responses/`: every allowlisted item's
 `/metadata` record, an unknown id, and one item not on the list (`super-mystery-comics-v02n04`, which has both a CBZ
 and a PDF) used only to test the CBZ choice. Re-record with `record.ts`.

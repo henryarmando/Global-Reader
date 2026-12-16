@@ -2,7 +2,7 @@ import type { ReleaseContent } from "@global-reader/domain";
 import { strToU8, zipSync } from "fflate";
 import { afterEach, describe, expect, it } from "vitest";
 import { defaultConnectors, ListingNotFoundError, ReleaseNotFoundError } from "../../src/index";
-import { comicsAllowlist, comicsSearchUrl, createInternetArchiveComicsConnector } from "../../src/connectors/internet-archive/comics";
+import { createInternetArchiveComicsConnector } from "../../src/connectors/internet-archive/comics";
 import { fakeClock, timedFetch } from "../support/fake-clock";
 import { startTestServer, type TestServer } from "../support/test-server";
 import { describeConnectorContract } from "./contract";
@@ -21,23 +21,16 @@ const connector = (fetch: ReplayFetch = replayFetch()) =>
   createInternetArchiveComicsConnector({ fetch, clock: fakeClock() });
 
 describe("Internet Archive comics Connector", () => {
-  it("asks archive.org only about the allowlisted items", async () => {
+  it("searches the allowlist itself, without asking archive.org", async () => {
     const fetch = replayFetch();
-    expect(await connector(fetch).search({ text: "superman" })).toEqual([]);
-    const query = new URL(fetch.requests[0]!).searchParams.get("q")!;
-    expect(query).toMatch(/^identifier:\(/);
-    for (const { id } of comicsAllowlist.items) expect(query).toContain(`"${id}"`);
-  });
-
-  it("never shows an item that isn't on the allowlist, even if archive.org answers with one", async () => {
-    // archive.org's open comics collection holds pirated uploads; one slipping into an answer is dropped.
-    const url = comicsSearchUrl("barney google")!;
-    const docs = [
-      { identifier: "barneygooglespar0000debe", title: "Barney Google & Spark Plug" },
-      { identifier: "hawkeye-thunderbolts-v1-2016", title: "Barney Google: Hawkeye & The Thunderbolts" },
-    ];
-    const fetch = replayFetch({ [url]: { body: JSON.stringify({ response: { docs } }), contentType: "application/json" } });
-    expect((await connector(fetch).search({ text: "barney google" })).map((l) => l.id)).toEqual(["barneygooglespar0000debe"]);
+    const ids = async (text: string) => (await connector(fetch).search({ text })).map((l) => l.id).sort();
+    expect(await ids("buster brown")).toEqual(["BusterBrownhisd00Outc", "myresolutionsbus00outc"]);
+    expect(await ids("Barney Google")).toEqual(["barneygooglehisf0000debe_d8b9", "barneygooglespar0000debe"]);
+    expect(await ids("outcault")).toEqual(["BusterBrownhisd00Outc", "myresolutionsbus00outc"]); // the cartoonist
+    expect(await ids("cupples bringing")).toEqual(["McGillLibrary-132334-5275"]); // publisher and title words together
+    expect(await ids("superman")).toEqual([]);
+    expect(await ids("brow")).toEqual([]); // whole words, as archive.org matched them
+    expect(fetch.requests).toEqual([]);
   });
 
   it("treats any id not on the allowlist as unknown without asking archive.org", async () => {
@@ -108,7 +101,7 @@ describe("Internet Archive comics Connector", () => {
     const clock = fakeClock();
     const fetch = timedFetch(clock, replayFetch());
     const c = createInternetArchiveComicsConnector({ fetch, clock });
-    await Promise.all([c.getListingDetails("skippyfromlife00cros"), c.search({ text: "buster brown" }), c.getReleases("BusterBrownhisd00Outc")]);
+    await Promise.all([c.getListingDetails("skippyfromlife00cros"), c.getReleaseContent("barneygooglehisf0000debe_d8b9"), c.getReleases("BusterBrownhisd00Outc")]);
     expect(fetch.started).toHaveLength(3);
     for (let i = 1; i < fetch.started.length; i++) expect(fetch.started[i]! - fetch.started[i - 1]!).toBeGreaterThanOrEqual(1000);
   });
