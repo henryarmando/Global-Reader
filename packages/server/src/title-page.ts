@@ -1,6 +1,6 @@
 // The Title page API: a Title's merged details and its Chapter List.
 // A Title is addressed by the id search gave it (see known-titles.ts).
-import { buildChapterList, chapterKey, isExternal, type ListingDetails, type ReadingPosition, type Release, type Source, type TitleDetails } from "@global-reader/domain";
+import { buildChapterList, chapterKey, isExternal, languageCode, type ListingDetails, type ReadingPosition, type Release, type Source, type TitleDetails } from "@global-reader/domain";
 import type { DatabaseSync } from "node:sqlite";
 import type { FastifyInstance, FastifyReply } from "fastify";
 import { ListingNotFoundError, type Connector } from "./connectors/connector";
@@ -53,7 +53,9 @@ export class TitleSources {
   async releases(refs: ListingRef[]): Promise<{ sources: Source[]; releases: Release[]; unavailable: Source[] }> {
     const { answers, unavailable } = await this.fromEach(refs, (connector, ref) => this.releaseCache.releases(connector, ref.listingId));
     const sources = [...new Map(answers.map((a) => [a.connector.source.id, a.connector.source])).values()];
-    return { sources, releases: answers.flatMap((a) => a.value), unavailable };
+    // Every Source's way of writing a language becomes one (see languageCode), so my languages match them all.
+    const releases = answers.flatMap((a) => a.value.map((r) => ({ ...r, language: languageCode(r.language) })));
+    return { sources, releases, unavailable };
   }
 
   /**

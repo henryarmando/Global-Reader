@@ -1,9 +1,10 @@
 // The Chapter List rule: merge every Release of a Title into one ordered list
 // with one chosen Release per Chapter. See GLOSSARY.md (Chapter List, Gap).
+import { inLanguages } from "./language";
 import { isExternal, sameRelease, type Chapter, type ChapterList, type ChapterListRow, type Gap, type Release, type ReleaseRef } from "./index";
 
 export interface ChapterListOptions {
-  /** Only Releases in these languages (BCP 47). Omitted means every language. */
+  /** Only Releases in these languages (see inLanguages: "en" takes in "en-US"). Omitted means every language. */
   languages?: string[];
   /** The Title's preferred Scanlation Group: its Release is chosen whenever it has one. */
   preferredGroupId?: string;
@@ -42,7 +43,7 @@ export function buildChapterList(releases: Release[], options: ChapterListOption
   const { languages, scanlationGroupId, preferredGroupId, sort = "oldest" } = options;
   const read = new Set(options.readChapters);
   const known = options.showExternal ? releases : releases.filter((r) => !isExternal(r));
-  const readable = known.filter((r) => !languages || languages.includes(r.language));
+  const readable = known.filter((r) => !languages || inLanguages(languages, r.language));
 
   const chapters = new Map<string, Release[]>();
   for (const release of readable) {

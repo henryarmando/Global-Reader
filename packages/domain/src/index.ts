@@ -435,5 +435,6 @@ export interface ReadingPosition {
   updatedAt: string;
 }
 export { buildChapterList, chapterKey, nextChapter, rowOf, type ChapterListOptions } from "./chapter-list";
+export { inLanguages, languageCode } from "./language";
 export { pageToResume } from "./resume";
 export { formatTextLocator, parseTextLocator, type TextLocator } from "./text-locator";
