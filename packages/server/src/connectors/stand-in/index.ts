@@ -96,7 +96,8 @@ export function createStandInConnector(options: StandInOptions = {}): Connector 
   };
 
   /** Files the catalogue names but does not hold are made up: plain pages, short texts, EPUBs and PDFs
-   * (scanned pages when the URL ends in ".scanned.pdf", else selectable text). */
+   * (scanned pages when the URL ends in ".scanned.pdf", else selectable text, with a Japanese heading
+   * that needs pdf.js's data files when it ends in ".japanese.pdf"). */
   const drawnFile = (url: string): Uint8Array | string | undefined => {
     for (const [releaseId, content] of Object.entries(catalogue.contents)) {
       if (content.kind === "image") {
@@ -118,7 +119,12 @@ export function createStandInConnector(options: StandInOptions = {}): Connector 
         if (content.format === "pdf") {
           return url.endsWith(".scanned.pdf")
             ? drawScannedPdf({ pages: 2 })
-            : drawTextPdf({ title: listing?.title ?? "Untitled", chapter: release?.chapter.number ?? 1, pages: 3 });
+            : drawTextPdf({
+                title: listing?.title ?? "Untitled",
+                chapter: release?.chapter.number ?? 1,
+                pages: 3,
+                japanese: url.endsWith(".japanese.pdf"),
+              });
         }
         if (listing?.id === "dusk-crossing") return drawDuskCrossingChapter(release?.chapter.number ?? 1);
         const heading = `${listing?.title ?? "Untitled"}, Chapter ${release?.chapter.number ?? ""}`.trim();

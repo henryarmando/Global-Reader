@@ -423,7 +423,7 @@
     "ferry-5-en": {"kind": "image", "pages": [{"url": "stand-in:ferry-5-en/1"}]},
     "letters-1-en": {"kind": "text", "format": "epub", "url": "stand-in:letters-1-en.epub"},
     "letters-2-en": {"kind": "text", "format": "epub", "url": "stand-in:letters-2-en.epub"},
-    "letters-3-en": { "kind": "text", "format": "pdf", "url": "stand-in:letters-3-en.pdf" },
+    "letters-3-en": { "kind": "text", "format": "pdf", "url": "stand-in:letters-3-en.japanese.pdf" },
     "dusk-1-en": { "kind": "text", "format": "text", "url": "stand-in:dusk-1-en.txt" },
     "dusk-2-en": { "kind": "text", "format": "text", "url": "stand-in:dusk-2-en.txt" },
     "pilot-1-en": { "kind": "text", "format": "pdf", "url": "stand-in:pilot-1-en.pdf" },

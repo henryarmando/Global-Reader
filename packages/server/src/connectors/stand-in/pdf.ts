@@ -1,6 +1,8 @@
 // Made-up PDFs for the stand-in Source: one with selectable text (each page a few
 // lines that start with a marker such as "[p2.3]", so each is easy to find), and
-// one of scanned pages (pictures only, no text at all).
+// one of scanned pages (pictures only, no text at all). The text one can also carry
+// a Japanese heading in a font that isn't embedded, written through a predefined
+// character map, so pdf.js needs some of its data files to show it.
 import { deflateSync } from "node:zlib";
 
 const WORDS = (
@@ -17,8 +19,22 @@ export function pdfLine(chapter: number, page: number, line: number): string {
   return `[p${page + 1}.${line + 1}] ${words.join(" ")}.`;
 }
 
-/** A PDF of `pages` A5 pages of selectable Helvetica text. */
-export function drawTextPdf({ title, chapter, pages }: { title: string; chapter: number; pages: number }): Uint8Array {
+/**
+ * A PDF of `pages` A5 pages of selectable Helvetica text. With `japanese`, each page
+ * also has the heading 地図 ("map") in a Japanese font that isn't embedded, through the
+ * UniJIS-UCS2-H character map: pdf.js fetches that map (and its Unicode map) to show it.
+ */
+export function drawTextPdf({
+  title,
+  chapter,
+  pages,
+  japanese = false,
+}: {
+  title: string;
+  chapter: number;
+  pages: number;
+  japanese?: boolean;
+}): Uint8Array {
   const escape = (s: string) => s.replace(/[\\()]/g, (c) => `\\${c}`);
   return assemble(
     Array.from({ length: pages }, (_, page) => {
@@ -26,9 +42,20 @@ export function drawTextPdf({ title, chapter, pages }: { title: string; chapter:
       const text = [title, ...lines]
         .map((line, i) => `BT /F1 ${i === 0 ? 14 : 10} Tf 36 ${540 - i * 28} Td (${escape(line)}) Tj ET`)
         .join("\n");
-      return { content: text, resources: "<< /Font << /F1 3 0 R >> >>" };
+      return japanese
+        ? { content: `BT /F2 12 Tf 36 570 Td <5730 56F3> Tj ET\n${text}`, resources: "<< /Font << /F1 3 0 R /F2 4 0 R >> >>" }
+        : { content: text, resources: "<< /Font << /F1 3 0 R >> >>" };
     }),
-    ["<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>"],
+    [
+      "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",
+      ...(japanese
+        ? [
+            "<< /Type /Font /Subtype /Type0 /BaseFont /KozMinPr6N-Regular /Encoding /UniJIS-UCS2-H /DescendantFonts [5 0 R] >>",
+            "<< /Type /Font /Subtype /CIDFontType0 /BaseFont /KozMinPr6N-Regular /CIDSystemInfo << /Registry (Adobe) /Ordering (Japan1) /Supplement 6 >> /FontDescriptor 6 0 R /DW 1000 >>",
+            "<< /Type /FontDescriptor /FontName /KozMinPr6N-Regular /Flags 6 /FontBBox [0 -120 1000 880] /ItalicAngle 0 /Ascent 880 /Descent -120 /CapHeight 700 /StemV 80 >>",
+          ]
+        : []),
+    ],
   );
 }
 
