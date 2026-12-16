@@ -1,6 +1,6 @@
 // The Title page API: a Title's merged details and its Chapter List.
 // A Title is addressed by the id search gave it (see known-titles.ts).
-import { buildChapterList, chapterKey, type ListingDetails, type ReadingPosition, type Release, type Source, type TitleDetails } from "@global-reader/domain";
+import { buildChapterList, chapterKey, isExternal, type ListingDetails, type ReadingPosition, type Release, type Source, type TitleDetails } from "@global-reader/domain";
 import type { DatabaseSync } from "node:sqlite";
 import type { FastifyInstance, FastifyReply } from "fastify";
 import { ListingNotFoundError, type Connector } from "./connectors/connector";
@@ -209,9 +209,14 @@ export async function registerTitleRoutes(
     answer(reply, async () => {
       const { query } = req;
       const refs = refsOf(req.params.titleId);
-      const { sources: credited, releases, unavailable } = await sources.releases(refs);
-      const languages = query.language === undefined ? deps.preferences.get().languages : [query.language].flat();
+      const { sources: credited, releases: all, unavailable } = await sources.releases(refs);
+      const preferences = deps.preferences.get();
+      const languages = query.language === undefined ? preferences.languages : [query.language].flat();
+      // External Releases are hidden unless I ask for official links (ADR 0007).
+      const showExternal = preferences.showOfficialLinks;
+      const releases = showExternal ? all : all.filter((r) => !isExternal(r));
       const chapters = buildChapterList(releases, {
+        showExternal,
         languages,
         preferredGroupId: preferredGroups.get(refs),
         scanlationGroupId: query.scanlationGroup || undefined,
@@ -275,7 +280,7 @@ export async function registerTitleRoutes(
       if (current && current.updatedAt > position.updatedAt) return { position: current };
       positions.set(refs, position);
       // The preferred group follows the last Release I read, until I pick one myself.
-      if (read?.scanlationGroup) preferredGroups.followReading(refs, read.scanlationGroup.id);
+      if (read?.scanlationGroup && !isExternal(read)) preferredGroups.followReading(refs, read.scanlationGroup.id);
       return { position };
     }),
   );

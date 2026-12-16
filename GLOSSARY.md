@@ -75,7 +75,7 @@ A fan team that translates and publishes **Releases**.
 _Avoid_: Scanning group, scanner, translator
 
 **Chapter List**:
-The ordered list of a **Title**'s **Chapters**, merged across all its **Listings**, with one chosen **Release** per **Chapter**. A **Release** readable here is chosen over an **External Release** unless the **Preferred Group**'s is the external one.
+The ordered list of a **Title**'s **Chapters**, merged across all its **Listings**, with one chosen **Release** per **Chapter**. A **Release** readable here is always chosen over an **External Release**, whatever the **Preferred Group**; **External Releases** are left out entirely unless official links are shown (ADR 0007).
 _Avoid_: Chapter feed, episode list
 
 **Preferred Group**:

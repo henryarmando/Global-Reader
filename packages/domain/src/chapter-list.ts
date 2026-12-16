@@ -13,6 +13,12 @@ export interface ChapterListOptions {
   sort?: "oldest" | "newest";
   /** The Chapters I have read, by `chapterKey`; their rows are marked `read`. */
   readChapters?: Iterable<string>;
+  /**
+   * Include External Releases (read only on an official platform). Off by default
+   * (ADR 0007): they are left out entirely, so a Chapter only on an official
+   * platform is a Gap.
+   */
+  showExternal?: boolean;
 }
 
 /**
@@ -20,19 +26,23 @@ export interface ChapterListOptions {
  *
  * - One row per Chapter number; Releases are never matched across different
  *   numbers, so two Sources that number a Chapter differently give two rows.
- * - The chosen Release is the preferred Scanlation Group's, else the newest one
- *   readable here, else (only External Releases) the newest External Release.
+ * - External Releases are left out unless `showExternal`.
+ * - The chosen Release is the one readable here of the preferred Scanlation Group,
+ *   else the newest one readable here, else (only External Releases) the newest
+ *   External Release: never an External Release while one is readable here.
+ *   Filtering by a Scanlation Group shows that group's Release, external or not.
  * - A Chapter without a number sorts by release date after the numbered
  *   Chapter it follows; extras with the same title share a row.
  * - A whole-number Chapter between the lowest and highest known one that no
  *   Source has in any language is a Gap; missing decimal Chapters are not.
- * - `groupChanged` marks the row (in story order) where the chosen group changes.
+ * - `groupChanged` marks the row (in story order) where the chosen group changes
+ *   from the last row readable here; rows only on an official platform never are.
  */
 export function buildChapterList(releases: Release[], options: ChapterListOptions = {}): ChapterList {
-  const { languages, scanlationGroupId, sort = "oldest" } = options;
+  const { languages, scanlationGroupId, preferredGroupId, sort = "oldest" } = options;
   const read = new Set(options.readChapters);
-  const preferredGroupId = scanlationGroupId ?? options.preferredGroupId;
-  const readable = releases.filter((r) => !languages || languages.includes(r.language));
+  const known = options.showExternal ? releases : releases.filter((r) => !isExternal(r));
+  const readable = known.filter((r) => !languages || languages.includes(r.language));
 
   const chapters = new Map<string, Release[]>();
   for (const release of readable) {
@@ -43,18 +53,21 @@ export function buildChapterList(releases: Release[], options: ChapterListOption
   const numbered: ChapterListRow[] = [];
   const extras: ChapterListRow[] = [];
   for (const candidates of chapters.values()) {
-    const row = toRow(candidates, preferredGroupId, read.has(chapterKey(candidates[0]!)));
+    const row = toRow(candidates, { scanlationGroupId, preferredGroupId }, read.has(chapterKey(candidates[0]!)));
     (row.chapter.number === undefined ? extras : numbered).push(row);
   }
   numbered.sort((a, b) => a.chapter.number! - b.chapter.number!);
 
   const rows = placeExtras(numbered, extras);
-  rows.forEach((row, i) => {
-    if (i > 0) row.groupChanged = groupOf(row) !== groupOf(rows[i - 1]!);
-  });
+  let lastReadable: ChapterListRow | undefined;
+  for (const row of rows) {
+    if (isExternal(row.chosen)) continue;
+    if (lastReadable) row.groupChanged = groupOf(row) !== groupOf(lastReadable);
+    lastReadable = row;
+  }
 
   const shown = scanlationGroupId ? rows.filter((r) => groupOf(r) === scanlationGroupId) : rows;
-  const list = withGaps(shown, gapsBetween(releases));
+  const list = withGaps(shown, gapsBetween(known));
   return sort === "newest" ? list.reverse() : list;
 }
 
@@ -101,11 +114,18 @@ export function nextChapter(
   return rows[before + 1];
 }
 
-function toRow(candidates: Release[], preferredGroupId: string | undefined, read: boolean): ChapterListRow {
+function toRow(
+  candidates: Release[],
+  groups: { scanlationGroupId?: string; preferredGroupId?: string },
+  read: boolean,
+): ChapterListRow {
   const sorted = [...candidates].sort((a, b) => time(b) - time(a));
+  const of = (groupId: string | undefined) => (r: Release) => groupId !== undefined && r.scanlationGroup?.id === groupId;
+  const here = sorted.filter((r) => !isExternal(r));
   const chosen =
-    sorted.find((r) => preferredGroupId && r.scanlationGroup?.id === preferredGroupId) ??
-    sorted.find((r) => !isExternal(r)) ??
+    sorted.find(of(groups.scanlationGroupId)) ??
+    here.find(of(groups.preferredGroupId)) ??
+    here[0] ??
     sorted[0]!;
   const chapter: Chapter = {
     ...chosen.chapter,
