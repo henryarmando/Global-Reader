@@ -1,6 +1,6 @@
 // The Title page API: a Title's merged details and its Chapter List.
 // A Title is addressed by the id search gave it (see known-titles.ts).
-import { buildChapterList, chapterKey, isExternal, languageCode, type ListingDetails, type ReadingPosition, type Release, type Source, type TitleDetails } from "@global-reader/domain";
+import { buildChapterList, chapterKey, chaptersByLanguage, isExternal, languageCode, type ListingDetails, type ReadingPosition, type Release, type Source, type TitleDetails } from "@global-reader/domain";
 import type { DatabaseSync } from "node:sqlite";
 import type { FastifyInstance, FastifyReply } from "fastify";
 import { ListingNotFoundError, type Connector } from "./connectors/connector";
@@ -11,6 +11,7 @@ import { Library, librarySnapshot } from "./library";
 import { isAtEnd, parseUpdate, ReadChapters, ReadingPositions } from "./reading-position";
 import type { KnownTitles, ListingRef } from "./known-titles";
 import { ReleaseCache } from "./release-cache";
+import { DetailsCache } from "./details-cache";
 
 export class TitleNotFoundError extends Error {
   constructor(message: string) {
@@ -25,6 +26,7 @@ export class TitleSources {
     private readonly registry: ConnectorRegistry,
     private readonly titles: KnownTitles,
     private readonly releaseCache: ReleaseCache = new ReleaseCache(),
+    private readonly detailsCache: DetailsCache = new DetailsCache(),
   ) {}
 
   /** The Listings of a Title; throws TitleNotFoundError for an id search never gave out. */
@@ -34,12 +36,12 @@ export class TitleSources {
     return refs;
   }
 
-  /** Each Listing's details, from the Sources that answer. */
+  /** Each Listing's details, from the Sources that answer. Details are kept for a while (see DetailsCache). */
   async details(
     refs: ListingRef[],
     fileUrls: FileUrls,
   ): Promise<{ found: { source: Source; listing: ListingDetails }[]; unavailable: Source[] }> {
-    const { answers, unavailable } = await this.fromEach(refs, (connector, ref) => connector.getListingDetails(ref.listingId));
+    const { answers, unavailable } = await this.fromEach(refs, (connector, ref) => this.detailsCache.details(connector, ref.listingId));
     return {
       found: answers.map(({ connector, value }) => ({ source: connector.source, listing: fileUrls.listing(connector, value) })),
       unavailable,
@@ -180,9 +182,10 @@ export async function registerTitleRoutes(
     fileUrls: FileUrls;
     titles: KnownTitles;
     releaseCache: ReleaseCache;
+    detailsCache: DetailsCache;
   },
 ): Promise<void> {
-  const sources = new TitleSources(deps.registry, deps.titles, deps.releaseCache);
+  const sources = new TitleSources(deps.registry, deps.titles, deps.releaseCache, deps.detailsCache);
   const refsOf = (titleId: string) => sources.refs(titleId);
   const preferredGroups = new PreferredGroups(deps.db);
   const positions = new ReadingPositions(deps.db);
@@ -244,6 +247,12 @@ export async function registerTitleRoutes(
         /** Every language and Scanlation Group the Title has Releases in, to filter by. */
         languages: [...new Set(releases.map((r) => r.language))].sort(),
         scanlationGroups: [...groups.values()].sort((a, b) => a.name.localeCompare(b.name)),
+        /**
+         * Chapters readable in each language, whatever the list is filtered by, and the Official
+         * Platforms of each even while official links are hidden (ADR 0008): what the Chapter List
+         * offers when nothing is readable in my languages.
+         */
+        chaptersByLanguage: chaptersByLanguage(all, { showExternal }),
       };
     }),
   );

@@ -20,6 +20,7 @@ import { chapterName, ReleaseLink, shortChapterName, UnavailableSources } from "
 import { ChapterDownload, TitleDownloads } from "./downloads/DownloadControls";
 import { useDownloads, type DownloadRecord, type TitleSnapshot } from "./downloads/downloads";
 import { LanguageFilter, languageName } from "./language-filter";
+import { NothingReadable } from "./nothing-readable";
 import { positionLabel } from "./library-controls";
 import { followLink, readerHref } from "./router";
 import { EDITIONS_SHOWN, orderEditions } from "./editions";
@@ -39,6 +40,7 @@ export function BookTitlePage({
   languages,
   onLanguagesChange,
   position,
+  firstChapterList,
   library,
   onFail,
 }: {
@@ -47,12 +49,14 @@ export function BookTitlePage({
   languages: string[];
   onLanguagesChange: (languages: string[]) => void;
   position: ReadingPosition | null;
+  /** The Chapter List as first shown, already asked for. */
+  firstChapterList?: Promise<ChapterListAnswer>;
   /** The Library controls: Add to Library and the Reading Status. */
   library: ReactNode;
   onFail: (e: unknown) => void;
 }) {
   const [groupId, setGroupId] = useState("");
-  const loaded = useChapterList(titleId, { languages, groupId, sort: "oldest" }, onFail);
+  const loaded = useChapterList(titleId, { languages, groupId, sort: "oldest", first: firstChapterList }, onFail);
   const { list } = loaded;
   const answer = list.kind === "ready" ? list.value : undefined;
   const entries = answer?.chapters ?? [];
@@ -343,7 +347,13 @@ function Contents({
         </div>
       </details>
 
-      {answer.chapters.length === 0 && <p className="status">No Chapters in these languages.</p>}
+      {!answer.chapters.some((c) => c.kind === "chapter") && (
+        <NothingReadable
+          languages={languages}
+          byLanguage={answer.chaptersByLanguage}
+          onAddLanguage={(language) => onLanguagesChange([...languages, language])}
+        />
+      )}
       {answer.chapters.length > 0 && (
         <ul className="chapter-list contents-list" aria-label="Chapter List">
           {answer.chapters.map((entry, i) => {

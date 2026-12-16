@@ -18,19 +18,33 @@ function api(lang: string, params: Record<string, string>): string {
   return `https://${lang}.wikisource.org/w/api.php?${query}`;
 }
 
+/** What is asked of a work: its wikitext (for the {{header}}), categories, badges and dates. */
+const WORK_PROPS = {
+  prop: "revisions|categories|pageprops|info",
+  rvprop: "content|timestamp",
+  rvslots: "main",
+  cllimit: "max",
+};
+
 export const wikisourceUrls = {
-  /** Full-text search of the main namespace; titles only. */
+  /**
+   * Full-text search of the main namespace, answering with the hits as works are asked for
+   * (wikitext, categories, badges and dates) and each hit's rank as its `index`.
+   */
   search: (lang: string, text: string) =>
-    api(lang, { list: "search", srsearch: text, srnamespace: "0", srlimit: "50", srprop: "" }),
+    api(lang, {
+      generator: "search",
+      gsrsearch: text,
+      gsrnamespace: "0",
+      gsrlimit: "50",
+      ...WORK_PROPS,
+    }),
   /** Up to 50 works with their wikitext (for the {{header}}), categories, badges and dates. */
   works: (lang: string, titles: string[]) =>
     api(lang, {
       titles: titles.join("|"),
       redirects: "1",
-      prop: "revisions|categories|pageprops|info",
-      rvprop: "content|timestamp",
-      rvslots: "main",
-      cllimit: "max",
+      ...WORK_PROPS,
     }),
   /** The categories of the Index pages (scans) works are transcluded from. */
   indexes: (lang: string, titles: string[]) =>
