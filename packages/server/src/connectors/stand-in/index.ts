@@ -76,11 +76,12 @@ export function createStandInConnector(options: StandInOptions = {}): Connector 
     status: raw.status,
   });
 
-  // Like a real Source's search answer: alternate titles and the latest Chapter, no description.
+  // Like a real Source's search answer: alternate titles, the latest Chapter and the
+  // languages it has Releases in (as MangaDex names them), no description.
   const toListing = (details: ListingDetails): Listing => {
-    const listing = searchListing(details);
-    const latest = catalogue.releases
-      .filter((r) => r.listingId === listing.id)
+    const releases = catalogue.releases.filter((r) => r.listingId === details.id);
+    const listing = { ...searchListing(details), languages: [...new Set(releases.map((r) => r.language))] };
+    const latest = [...releases]
       .sort((a, b) => (a.chapter.number ?? -1) - (b.chapter.number ?? -1) || a.publishedAt.localeCompare(b.publishedAt))
       .at(-1);
     return latest

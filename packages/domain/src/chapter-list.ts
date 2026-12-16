@@ -112,6 +112,14 @@ export function chaptersByLanguage(releases: Release[], options: { showExternal?
 }
 
 /**
+ * Whether any Chapter is readable in one of `languages`, as the Chapter List would show it:
+ * External Releases count only while official links are shown.
+ */
+export function readableIn(releases: Release[], languages: readonly string[], options: { showExternal?: boolean } = {}): boolean {
+  return releases.some((r) => (!isExternal(r) || options.showExternal === true) && inLanguages(languages, r.language));
+}
+
+/**
  * Names the Chapter a Release is of: Releases with the same key share a Chapter
  * List row. Stable across Sources, so it can be stored (as for read Chapters).
  */

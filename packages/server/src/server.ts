@@ -20,6 +20,7 @@ import { download, releaseContentRoute, sourceFileRoutes } from "./source-files"
 import { ComicArchives, DEFAULT_COMIC_CACHE_BYTES } from "./comic-archives";
 import { InvalidPreferenceError, PreferenceStore } from "./preferences";
 import { searchAllSources, type SearchTiming } from "./search/aggregator";
+import { readableFirst } from "./search/readable";
 import { registerLibraryRoutes } from "./library";
 import { registerTitleRoutes } from "./title-page";
 import { DEFAULT_RELEASE_CACHE_TIMING, ReleaseCache, type ReleaseCacheTiming } from "./release-cache";
@@ -115,13 +116,20 @@ export async function createServer(options: ServerOptions): Promise<FastifyInsta
               reply.raw.once("close", () => {
                 if (!reply.raw.writableFinished) cancel.abort();
               });
-              const contentRatings = preferences.get().showAdultContent
+              const { languages, showOfficialLinks, showAdultContent } = preferences.get();
+              const contentRatings = showAdultContent
                 ? undefined
                 : CONTENT_RATINGS.filter((r) => !ADULT_CONTENT_RATINGS.includes(r));
               await searchAllSources(registry.all(), { text, mediaTypes, contentRatings }, write, {
                 ...options.search,
                 signal: cancel.signal,
-                combine: (listings) => titles.combine(listings),
+                // Marked readable or not from what the server already has (see search/readable.ts).
+                combine: (listings) =>
+                  readableFirst(titles.combine(listings), listings, text, {
+                    languages,
+                    showExternal: showOfficialLinks,
+                    kept: (sourceId, listingId) => releaseCache.kept(sourceId, listingId),
+                  }),
                 prepareListing: (connector, listing) => fileUrls.listing(connector, listing),
               });
             }

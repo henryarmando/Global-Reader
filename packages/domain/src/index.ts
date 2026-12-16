@@ -87,6 +87,12 @@ export interface Listing {
   latestChapter?: LatestChapter;
   /** Whether the Title is still coming out, when its search answer includes it. */
   status?: PublicationStatus;
+  /**
+   * The languages the Source may have Releases of it in (readable here or External), when its
+   * search answer says: it has none in any other language. A Source may list a language it has
+   * no readable Release in, never the other way round.
+   */
+  languages?: string[];
 }
 
 /** The most recent Chapter a Listing has a Release for. */
@@ -119,6 +125,12 @@ export interface Title {
   status: PublicationStatus;
   /** Its Listings, one per Source, the Source with the most recent Chapter first. */
   listings: Listing[];
+  /**
+   * Whether it has a Chapter readable in my languages, as search can tell without asking its
+   * Sources for more: false when it has nothing to read in them, true when a Chapter List kept
+   * from before shows something to read, absent when search can't tell.
+   */
+  readableInMyLanguages?: boolean;
 }
 
 /** Content Ratings hidden unless the reader's preference shows them. */
@@ -439,6 +451,7 @@ export {
   chapterKey,
   chaptersByLanguage,
   nextChapter,
+  readableIn,
   rowOf,
   type ChapterListOptions,
   type LanguageChapters,
