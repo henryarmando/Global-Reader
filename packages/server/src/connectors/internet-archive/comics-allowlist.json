@@ -1,0 +1,78 @@
+{
+  "rule": "Only items listed here are ever searched or shown. Each is a comic published in 1930 or earlier (public domain in the US since 1 January 2026 at the latest), scanned by Internet Archive from a named library's copy, with its date and publisher from that library's catalogue record rather than an uploader's say-so. Review rule and how to add an item: docs/sources/internet-archive.md.",
+  "reviewed": "2026-12-16",
+  "items": [
+    {
+      "id": "BusterBrownhisd00Outc",
+      "title": "Buster Brown, his dog Tige and their troubles",
+      "year": 1904,
+      "publisher": "Frederick A. Stokes Company, New York",
+      "library": "Smithsonian Libraries",
+      "reason": "Published 1904 (R. F. Outcault's Buster Brown strip); Smithsonian Libraries copy."
+    },
+    {
+      "id": "myresolutionsbus00outc",
+      "title": "My resolutions, Buster Brown",
+      "year": 1910,
+      "publisher": "R. F. Outcault, Chicago",
+      "library": "University of North Carolina at Chapel Hill",
+      "reason": "Published 1910; UNC Chapel Hill Information and Library Science Library copy."
+    },
+    {
+      "id": "seamansiadventur00pear",
+      "title": "Seaman Si: the adventures of a Blue Jacket on the high seas of fun and trouble",
+      "year": 1918,
+      "publisher": "The Reilly & Britton Co., Chicago",
+      "library": "Getty Research Institute",
+      "reason": "Published 1918 (Perce Pearce's Seaman Si strip); Getty Research Institute copy."
+    },
+    {
+      "id": "barneygooglehisf0000debe_d8b9",
+      "title": "Barney Google and his faithful nag Spark Plug",
+      "year": 1923,
+      "publisher": "Cupples and Leon Co., New York",
+      "library": "The Ohio State University",
+      "reason": "Published 1923 (Billy De Beck's Barney Google strip); Ohio State University Libraries copy."
+    },
+    {
+      "id": "skippyfromlife00cros",
+      "title": "Skippy, from Life",
+      "year": 1924,
+      "publisher": "H. Holt and Company, New York",
+      "library": "Getty Research Institute",
+      "reason": "Published 1924 (Percy Crosby's Skippy, collected from Life magazine); Getty Research Institute copy."
+    },
+    {
+      "id": "highlightsofhist01mans",
+      "title": "Highlights of history",
+      "year": 1925,
+      "publisher": "The Bobbs-Merrill Company, Indianapolis",
+      "library": "Boston Public Library",
+      "reason": "Published 1925 (J. Carroll Mansfield's Highlights of History strip); Boston Public Library copy."
+    },
+    {
+      "id": "barneygooglespar0000debe",
+      "title": "Barney Google & Spark Plug",
+      "year": 1926,
+      "publisher": "Cupples & Leon, New York",
+      "library": "The Ohio State University",
+      "reason": "Published 1926 (Billy De Beck's Barney Google strip); Ohio State University Libraries copy."
+    },
+    {
+      "id": "McGillLibrary-132334-5275",
+      "title": "Bringing up father",
+      "year": 1930,
+      "publisher": "Cupples and Leon Co., New York",
+      "library": "McGill University Library",
+      "reason": "Published 1930 (George McManus's Bringing Up Father strip), public domain in the US since 1 January 2026; McGill University Library rare books copy."
+    },
+    {
+      "id": "littleorphananni01gray",
+      "title": "Little Orphan Annie never say die!",
+      "year": 1930,
+      "publisher": "Cupples and Leon, New York",
+      "library": "Internet Archive (scanned from a printed copy; catalogued 1930, Cupples and Leon)",
+      "reason": "Published 1930 (Harold Gray's Little Orphan Annie strip), public domain in the US since 1 January 2026."
+    }
+  ]
+}

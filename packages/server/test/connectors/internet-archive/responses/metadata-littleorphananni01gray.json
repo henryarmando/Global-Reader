@@ -1,0 +1,1642 @@
+{
+ "alternate_locations": {
+  "servers": [
+   {
+    "server": "dn720003.ca.archive.org",
+    "dir": "/0/items/littleorphananni01gray"
+   },
+   {
+    "server": "dn760007.eu.archive.org",
+    "dir": "/0/items/littleorphananni01gray"
+   }
+  ],
+  "workable": [
+   {
+    "server": "dn720003.ca.archive.org",
+    "dir": "/0/items/littleorphananni01gray"
+   },
+   {
+    "server": "dn760007.eu.archive.org",
+    "dir": "/0/items/littleorphananni01gray"
+   }
+  ]
+ },
+ "created": 1797379422,
+ "d1": "ia903203.us.archive.org",
+ "d2": "ia803203.us.archive.org",
+ "dir": "/32/items/littleorphananni01gray",
+ "files": [
+  {
+   "name": "__ia_thumb.jpg",
+   "source": "original",
+   "mtime": "1767080002",
+   "size": "22450",
+   "format": "Item Tile",
+   "rotation": "0",
+   "md5": "114eb0d0d0e5eb59352e069783599e36",
+   "crc32": "bd8c764b",
+   "sha1": "ba88c306df8e827f80d19d7ff46e263704ade897"
+  },
+  {
+   "name": "littleorphananni01gray.epub",
+   "source": "derivative",
+   "hocr_epub_module_version": "0.0.1",
+   "hocr_epub_hocr_version": "1.1.62",
+   "format": "EPUB",
+   "original": "littleorphananni01gray_hocr.html",
+   "mtime": "1753617638",
+   "size": "55356844",
+   "md5": "c65e51cb3ff4a95662caad52feca8366",
+   "crc32": "39c6576f",
+   "sha1": "0299602c4f76480d5207ff9d2cc1c20a313195e5"
+  },
+  {
+   "name": "littleorphananni01gray.gif",
+   "source": "derivative",
+   "format": "Animated GIF",
+   "original": "littleorphananni01gray_jp2.zip",
+   "md5": "349ccd3b11344756138ba569aaa83bf1",
+   "mtime": "1263978897",
+   "size": "343633",
+   "crc32": "cc8146a5",
+   "sha1": "92281d054b3248fbe0fed1fa687cd606f6ae77d8"
+  },
+  {
+   "name": "littleorphananni01gray.pdf",
+   "source": "derivative",
+   "format": "Text PDF",
+   "original": "littleorphananni01gray_page_numbers.json",
+   "mtime": "1711133700",
+   "size": "10295830",
+   "md5": "7a5c3e152d8c5b61ec87cc55d83431d7",
+   "crc32": "d80e9d24",
+   "sha1": "b02b3d3435c319e08ab4e21fd9beef90bda07d4a"
+  },
+  {
+   "name": "littleorphananni01gray_archive.torrent",
+   "source": "metadata",
+   "btih": "4435954419e7f6f4f048a585d2f025fdfb611914",
+   "mtime": "1777059133",
+   "size": "9701",
+   "md5": "d88ad2fcd91e7b414a90e5bf5248025b",
+   "crc32": "ccf74e13",
+   "sha1": "a8c586829ff24cbd5127d951eb39651f34bd9690",
+   "format": "Archive BitTorrent"
+  },
+  {
+   "name": "littleorphananni01gray_chocr.html.gz",
+   "source": "derivative",
+   "ocr": "tesseract 5.2.0-1-gc42a",
+   "ocr_parameters": "-l eng",
+   "ocr_module_version": "0.0.17",
+   "ocr_detected_script": "Latin",
+   "ocr_detected_script_conf": "0.4438",
+   "ocr_detected_lang": "en",
+   "ocr_detected_lang_conf": "1.0000",
+   "format": "chOCR",
+   "original": "littleorphananni01gray_jp2.zip",
+   "mtime": "1660511933",
+   "size": "708905",
+   "md5": "1104ee880b1fa92e33fd141ea52e5da6",
+   "crc32": "1affd92e",
+   "sha1": "7282aee1bf55eb9fec4ff31d3f7b60dc0d183fab"
+  },
+  {
+   "name": "littleorphananni01gray_cloth_detection.log",
+   "source": "derivative",
+   "cloth_cover_detection_module_version": "1.2",
+   "format": "Cloth Cover Detection Log",
+   "original": "littleorphananni01gray_scandata.xml",
+   "mtime": "1660513344",
+   "size": "779",
+   "md5": "5c56851c80f26694e0508d001c168f05",
+   "crc32": "6394660f",
+   "sha1": "8e3bc37daa56d3c3e1d31bd3cde939816efe3503"
+  },
+  {
+   "name": "littleorphananni01gray_daisy.zip",
+   "source": "derivative",
+   "hocr_epub_module_version": "0.0.1",
+   "hocr_epub_hocr_version": "1.1.66",
+   "format": "Daisy",
+   "original": "littleorphananni01gray_hocr.html",
+   "mtime": "1777058878",
+   "size": "80274",
+   "md5": "4fdc712bc038cb21b7e372562400d4d4",
+   "crc32": "eeaeaa12",
+   "sha1": "05579a1340e86be9c8a4bb877266f69f17bebca7",
+   "filecount": "9"
+  },
+  {
+   "name": "littleorphananni01gray_dc.xml",
+   "source": "original",
+   "format": "Dublin Core",
+   "md5": "359e72e4e0d9239dab65b86a668d1050",
+   "mtime": "1651873375",
+   "size": "458",
+   "crc32": "24d5da52",
+   "sha1": "9f184cf4bbc8a722a97dec4ad971457d277727f8"
+  },
+  {
+   "name": "littleorphananni01gray_djvu.txt",
+   "source": "derivative",
+   "format": "DjVuTXT",
+   "original": "littleorphananni01gray_djvu.xml",
+   "mtime": "1660512147",
+   "size": "45012",
+   "md5": "2d9d29eaf516803d0a4bb275c1bb6ce1",
+   "crc32": "612d23b3",
+   "sha1": "f69b5932bd7353e05781e6fd20e4a49bba52c391"
+  },
+  {
+   "name": "littleorphananni01gray_djvu.xml",
+   "source": "derivative",
+   "format": "Djvu XML",
+   "original": "littleorphananni01gray_hocr.html",
+   "mtime": "1660512004",
+   "size": "805491",
+   "md5": "a81869afe203a243575c17ec3725959e",
+   "crc32": "cfbe4a0d",
+   "sha1": "4a64dfdbe7000c2934c7e7fc532ce45ce5229c54"
+  },
+  {
+   "name": "littleorphananni01gray_files.xml",
+   "source": "original",
+   "format": "Metadata",
+   "md5": "d7bd5e04ca35768869f2047df14c8737",
+   "summation": "md5"
+  },
+  {
+   "name": "littleorphananni01gray_hocr.html",
+   "source": "derivative",
+   "hocr_char_to_word_module_version": "1.1.0",
+   "hocr_char_to_word_hocr_version": "1.1.15",
+   "ocr_parameters": "-l eng",
+   "ocr_module_version": "0.0.17",
+   "ocr_detected_script": "Latin",
+   "ocr_detected_script_conf": "0.4438",
+   "ocr_detected_lang": "en",
+   "ocr_detected_lang_conf": "1.0000",
+   "format": "hOCR",
+   "original": "littleorphananni01gray_chocr.html.gz",
+   "mtime": "1660511984",
+   "size": "1653645",
+   "md5": "ecb5a3fcc63a725d5995d7af033e88ee",
+   "crc32": "f2496490",
+   "sha1": "b69403874b8bb7570c450c5c55ec088f6b121fd7"
+  },
+  {
+   "name": "littleorphananni01gray_hocr_pageindex.json.gz",
+   "source": "derivative",
+   "hocr_pageindex_module_version": "1.0.0",
+   "hocr_pageindex_hocr_version": "1.1.15",
+   "format": "OCR Page Index",
+   "original": "littleorphananni01gray_hocr.html",
+   "mtime": "1660512050",
+   "size": "1104",
+   "md5": "9d202087183fac159479bbdaf7967adc",
+   "crc32": "bf8e07bd",
+   "sha1": "d0730c47830de3935b385d66069decd6da7b22a1"
+  },
+  {
+   "name": "littleorphananni01gray_hocr_searchtext.txt.gz",
+   "source": "derivative",
+   "hocr_fts_text_module_version": "1.1.0",
+   "hocr_fts_text_hocr_version": "1.1.15",
+   "word_conf_0_10": "851",
+   "word_conf_11_20": "361",
+   "word_conf_21_30": "480",
+   "word_conf_31_40": "547",
+   "word_conf_41_50": "616",
+   "word_conf_51_60": "638",
+   "word_conf_61_70": "760",
+   "word_conf_71_80": "818",
+   "word_conf_81_90": "1374",
+   "word_conf_91_100": "2142",
+   "format": "OCR Search Text",
+   "original": "littleorphananni01gray_hocr.html",
+   "mtime": "1660512136",
+   "size": "21852",
+   "md5": "7017fe97ad8493ade3499ff78531d952",
+   "crc32": "94aaaf9b",
+   "sha1": "49a1c6b4c235d6ad4ef213afc1f6a1b1d82263fa"
+  },
+  {
+   "name": "littleorphananni01gray_jp2.zip",
+   "source": "derivative",
+   "format": "Single Page Processed JP2 ZIP",
+   "original": "littleorphananni01gray_orig_jp2.tar",
+   "md5": "a7fad648cd80f4e06849a6605ab8f90d",
+   "mtime": "1263978861",
+   "size": "50671423",
+   "crc32": "d3753351",
+   "sha1": "3f2529d7bf40272425b81ef4191a3066cd85cf43",
+   "filecount": "102"
+  },
+  {
+   "name": "littleorphananni01gray_loans.json",
+   "source": "original",
+   "mtime": "1594029489",
+   "size": "13281",
+   "format": "JSON",
+   "md5": "b540ba5b95c27aefa72180174977020a",
+   "crc32": "f6cfd875",
+   "sha1": "d6db8f5fec7d9fdd0b9dbe92849f407c2b5bc446"
+  },
+  {
+   "name": "littleorphananni01gray_marc.xml",
+   "source": "original",
+   "format": "MARC",
+   "md5": "95cb6e9ab84f2c7f78922a44af61a78f",
+   "mtime": "1263572514",
+   "size": "2075",
+   "crc32": "aab7b2fc",
+   "sha1": "1f6bc6454deb251ce197636bdfee06d2ae051822"
+  },
+  {
+   "name": "littleorphananni01gray_meta.mrc",
+   "source": "original",
+   "format": "MARC Binary",
+   "md5": "392b6201861ba0673f297631b57f39d0",
+   "mtime": "1263572514",
+   "size": "623",
+   "crc32": "f041c875",
+   "sha1": "422b6ddb0bad8ffd130b759e6b530ddf0b0f6a4a"
+  },
+  {
+   "name": "littleorphananni01gray_meta.xml",
+   "source": "original",
+   "format": "Metadata",
+   "mtime": "1777059130",
+   "size": "2887",
+   "md5": "511c7184f23908e4468ce9b227f3fb6d",
+   "crc32": "04fb1f08",
+   "sha1": "94c8116098220596f2b346500798696ba1de5542"
+  },
+  {
+   "name": "littleorphananni01gray_metasource.xml",
+   "source": "original",
+   "format": "MARC Source",
+   "md5": "4cfe7cb3360e0ca62153ad1fc0fc3876",
+   "mtime": "1263572514",
+   "size": "852",
+   "crc32": "8c13a01c",
+   "sha1": "577af6eec158043c76b857228c6e3f9f65c24275"
+  },
+  {
+   "name": "littleorphananni01gray_orig_jp2.tar",
+   "source": "original",
+   "format": "Single Page Original JP2 Tar",
+   "md5": "f20c68c6afa103c5aeec01550caba422",
+   "mtime": "1263973941",
+   "size": "96532480",
+   "crc32": "556954ee",
+   "sha1": "2fb03f17a40094fe88762625a49a158d9a4bc94d",
+   "filecount": "102"
+  },
+  {
+   "name": "littleorphananni01gray_page_numbers.json",
+   "source": "derivative",
+   "hocr_pagenumber_module_version": "1.0.5",
+   "hocr_pagenumber_hocr_version": "1.1.54",
+   "hocr_pagenumber_confidence": "39",
+   "format": "Page Numbers JSON",
+   "original": "littleorphananni01gray_hocr.html",
+   "mtime": "1711133699",
+   "size": "16439",
+   "md5": "d1414a3c711acb79b82eb7b1978d01fb",
+   "crc32": "28165ef2",
+   "sha1": "f862aebf0d05974b2736eeb4820def538146dd06"
+  },
+  {
+   "name": "littleorphananni01gray_scandata.xml",
+   "source": "original",
+   "format": "Scandata",
+   "md5": "b5b75eda145597d7e2f5c8156267e2e1",
+   "mtime": "1660513344",
+   "size": "53228",
+   "crc32": "d44453f6",
+   "sha1": "0aeb8bc870e839d9d156ce757866e0e2edcccba8"
+  }
+ ],
+ "files_count": 24,
+ "item_last_updated": 1777059133,
+ "item_size": 216639266,
+ "loans": {
+  "loan": [
+   {
+    "userid": {
+     "value": "lxKJoIg9Fer5u4XB3tgEV25z+CgAieOX34KpoLVo",
+     "nonce": "BQtqggjpv+XAXxxpjiIZGL7oeB3/hFGN",
+     "key": "azE="
+    },
+    "listname": "loan",
+    "identifier": {
+     "value": "AZgFwBhzdtbEGtWbbMbFRW5UiUJnsWYjORgfYMfttk6TN+sgM5RlBA==",
+     "nonce": "JEgRJ15MSl86kQX9XxD6xSRakjXd1chh",
+     "key": "azE="
+    },
+    "updatedate": {
+     "value": "44WdalU+WVZYiVjzssuVhxy97XMKxtVmvlEFkCncjrUjmIIAOg==",
+     "nonce": "yfcuoQnF4lsHWMo6M0ag85+xBGSLLivh",
+     "key": "azE="
+    },
+    "created": {
+     "value": "jJPDwwjfNLJGxFkFWq8oXHJ8QfQyMC8cUbY2cF62v+dBAGAe/A==",
+     "nonce": "Gn0wliqj0cHQTQEm8w9Oa9sCdWZgMnf6",
+     "key": "azE="
+    },
+    "id": {
+     "value": "ZgXe/FVD4nJvky37myIo3nGbJ0MXQAfb/kNY6w==",
+     "nonce": "X+EmOAo4igirKft0xSy2kS3ZQrU9HxlC",
+     "key": "azE="
+    },
+    "type": "NORMAL_LOAN",
+    "until": {
+     "value": "MOPDIl9QpNLGneu00FoqILcg94V7y0iGyzYn4xQIhi+ck816bw==",
+     "nonce": "A+V6yDm4vvZYAP8+NovvMr5QYCSan8P+",
+     "key": "azE="
+    }
+   },
+   {
+    "userid": {
+     "value": "Q/Uh8fyHQ0Vq1NMIaZX9RO0i6VkfCMRRQ32Ou0g=",
+     "nonce": "pP6lHLs7/tWw4Wt86n8Nyo0Ns9So24mm",
+     "key": "azE="
+    },
+    "listname": "loan",
+    "identifier": {
+     "value": "DGvWdjpiQpLdhea354EqcYFKS4q9Yp8a4TGGXApjqWSFVNiCFSbmaw==",
+     "nonce": "HrdiOePZcT7fvdDgRZdETUTqxLgCJbF5",
+     "key": "azE="
+    },
+    "updatedate": {
+     "value": "fnYIb98zcW6bKb/y9bqE4AWJ9Gs3vicj/c0314FLUMWQIm4LPg==",
+     "nonce": "6VcrTYhfD1KoPT7AWawIgDQoyXFQwQH9",
+     "key": "azE="
+    },
+    "created": {
+     "value": "bXeMbdni/sPd9mfE38mF7Tl8VTKcwoFa9GWVhHIMb20CuehPzQ==",
+     "nonce": "sH/kgLH3D3HIu6G6CyhBX4UtORdPDFkb",
+     "key": "azE="
+    },
+    "id": {
+     "value": "AHWnFPm9BcotfgxTkdumS9wnDa60ys/o0FGclw==",
+     "nonce": "/Dbv6QJN/qvcG/A15uN7MF5fVObhGEou",
+     "key": "azE="
+    },
+    "type": "NORMAL_LOAN",
+    "ol_key": {
+     "value": "QGRoJyOy1urTTTJxYVabgO5gC0prHkt2Z2jwN5hCh5cz15vFmK8=",
+     "nonce": "P7+oSzHokFZteBP81KRPbG6fGgwIeHpd",
+     "key": "azE="
+    },
+    "until": {
+     "value": "W3Z68NNz+JsrtcKZoyr1fipHl2yih5GxBX/b1yid6gx6NEBFSw==",
+     "nonce": "1kEIHIZQH24PHEEHkNYC6zheEsxpfsYR",
+     "key": "azE="
+    }
+   }
+  ],
+  "loan_history": [
+   {
+    "identifier": {
+     "value": "zI9JrP6Y5NtzfthYgzZ9nAo3iQV5VRNj3VOB+Lc6Z3Eo9+5Tml6pDA==",
+     "nonce": "4iSMEkRf4DrORg7aWowFLCl42vL9dqTg",
+     "key": "azE="
+    },
+    "listname": "loan_history",
+    "mediatype": "texts",
+    "title": {
+     "value": "IiIgJdc1E784o/DpUd8dIu8OgWB6z8w9VZ17fUY5tYyU7FRDv/BWBNgbRqa3eWqf6Z5u+g==",
+     "nonce": "jP7XoMavVydMkyTk25lV1LcmWSa/6quk",
+     "key": "azE="
+    },
+    "updatedate": {
+     "value": "EJpCerJwSZ8T9/yXMJXX8IBRPBeeG5kd0oIRbXFys4nQvc+JSA==",
+     "nonce": "He3OfnSsvzHHPWoMNmEqN4K/2c+Z6+co",
+     "key": "azE="
+    },
+    "userid": {
+     "value": "07IUNVBIdPwMgVJ3eOVmUslP7Yy/2z7RZzLP",
+     "nonce": "+SEITqexEEOXejpHdLs/+80iutWdyZ3O",
+     "key": "azE="
+    }
+   },
+   {
+    "identifier": {
+     "value": "i1hN+hKfEpiavxpG9Y/f+HAo5r4x5SA2jbR+BmTocJTk4YAioZc9sg==",
+     "nonce": "HRNMBg10xFfswHDlAE9N8wsVTTdnNbjw",
+     "key": "azE="
+    },
+    "listname": "loan_history",
+    "mediatype": "texts",
+    "title": {
+     "value": "ct4e+TEzeAHA+dU3mDfpVPwyu+wQ0aY2ZWp679l4Ad2eoEo+U5O+S30T6HiTfSjtCaXssA==",
+     "nonce": "i4rWoiS9rf9GJl80u81VuVNpBcoy4Y58",
+     "key": "azE="
+    },
+    "updatedate": {
+     "value": "clQScEsAtZRK33OEk+RMg9KhN5vR8LHytLvVVzzrD+XZ1yIxzg==",
+     "nonce": "WOWjQsbwZr/HunZpYfTxIGZtpRohiv3j",
+     "key": "azE="
+    },
+    "userid": {
+     "value": "j3sgutWe4gwPEkxPpMW/x+wQQLit5B62ulk=",
+     "nonce": "fHL1eJk1Ui5tXInHC5YrKCf7hc9/6MRK",
+     "key": "azE="
+    }
+   },
+   {
+    "identifier": {
+     "value": "ih9beX+cahRBeM21SJaZ/jOeiL+ptpqbpRy2MC9ILIQiezmm6ygDNA==",
+     "nonce": "rZiZbTqOlFydBfXpHbiE2RNJAmZNskZg",
+     "key": "azE="
+    },
+    "listname": "loan_history",
+    "mediatype": "texts",
+    "title": {
+     "value": "/WKrNVQnKQlhKiF5jmel7qz6pcDwm7HsNtagat2NYvxfOJEd3gnCih+VZ9eadCAAQZBluw==",
+     "nonce": "mbeisV7TzjqSiL5EQX5v5AigQkQN1yLW",
+     "key": "azE="
+    },
+    "updatedate": {
+     "value": "8mH5c7AHK8p1dFjAcI5dc3Vle+jTc956vC/V2PAw6iAQ6rJIqw==",
+     "nonce": "AnaTjaYBnSZ7KbpM5wJiuwiQ0n9/DBBZ",
+     "key": "azE="
+    },
+    "userid": {
+     "value": "h5Xat0LuOJHj4Oj/H1zztkek3wMSNPHXmX//QJu4/g==",
+     "nonce": "6UI2kfIsjvDo0GgWySPbP9f50uw7Qfj4",
+     "key": "azE="
+    }
+   },
+   {
+    "identifier": {
+     "value": "dM+5Zpma52kaU8iX+pyikH1KkJf05YRLzdvbilBsmi8rRNr77MZPqw==",
+     "nonce": "30BPmX5WYRqTywGa4+Ggkr63ndDVQ6Na",
+     "key": "azE="
+    },
+    "listname": "loan_history",
+    "mediatype": "texts",
+    "title": {
+     "value": "OHejjrlk1aT8zmyeZWvVZ6DbHQM3X38uXapaySsqx4siwe7KL2XVMsimLbgeOxzPkP3RYQ==",
+     "nonce": "dpm19t0ZoqiGRAHGqUwbn0iPBUgt2B+E",
+     "key": "azE="
+    },
+    "updatedate": {
+     "value": "lIFQ4VoUxd51nP6zeAaD3dRBPNBn3V7oVIRIqPwhVC0I1Wg/DQ==",
+     "nonce": "n0ZdQGwwwJOe3YyShNgrrKC6JfLneBEd",
+     "key": "azE="
+    },
+    "userid": {
+     "value": "YanCGR0J/lY7QM6gsUziKRKHr1GjRMGP4OdbR2FcmQ==",
+     "nonce": "edNqhlf4PjR5cg//dY/KvNjwtSk0wgn1",
+     "key": "azE="
+    }
+   },
+   {
+    "identifier": {
+     "value": "7uHXtvoTEQi8Gm2DjpEwmSX8Dul1lHcjYi29zzzW6OykOOL2NW3kXw==",
+     "nonce": "RnBJ0YMt6pR+VEUDoIwnqsnEdAQQd/58",
+     "key": "azE="
+    },
+    "listname": "loan_history",
+    "mediatype": "texts",
+    "title": {
+     "value": "3mbJhb2KKMfE02lsNs2L1tNPXThiXXjvgIP/g7IDhVaD6ZEN4mOoft4wy4p8KgyHjUZ8iA==",
+     "nonce": "0+SK4uWHEUHdBu4yrwuTNaNDU91xRsLP",
+     "key": "azE="
+    },
+    "updatedate": {
+     "value": "l5cbr5zVaDRnjTm8kWQTuWakv1izNR5ONj3wIupxE0pmsycJwg==",
+     "nonce": "IaGhsItzRdnVnDIeN/kJhVR5/IlWP5aO",
+     "key": "azE="
+    },
+    "userid": {
+     "value": "dyyZL1sQbDPl5LYv4xhWo7OJFj+H7z0y",
+     "nonce": "KA/xMdyF3eW89j5/15bSfJAMOHl3EDbW",
+     "key": "azE="
+    }
+   },
+   {
+    "identifier": {
+     "value": "ScDzyoMms+A2CCQqzbfF27PcMy0rzG/ZVyCdQgLumZtN3Y3BBw39sA==",
+     "nonce": "JcTi+1HdNXXCyqBCytqG45Yi8ZAvFhvs",
+     "key": "azE="
+    },
+    "is_ol": "1",
+    "listname": "loan_history",
+    "mediatype": "texts",
+    "title": {
+     "value": "2K+DZhLCq53KgHxvS/31PNPxxJO5biR7zHlcReR2sFb825aVh7XtgbvXm680GmmR7l17iw==",
+     "nonce": "gEB45fph+LwlHkOTpYp+6lus4B/mwtac",
+     "key": "azE="
+    },
+    "updatedate": {
+     "value": "ermuLSoBp1IAXgwNLdahCAl51fIBHHme/tk3b2yU65uqG3S81Q==",
+     "nonce": "WS6s5noam0gk9AroqpZN/OC6oia4EqO7",
+     "key": "azE="
+    },
+    "userid": {
+     "value": "Ot5deySYIFbwehOZiiXQiZa9f+8TDWW9",
+     "nonce": "Xmg7qv4qnopA0nks4uMnegeVZLvG/EGX",
+     "key": "azE="
+    }
+   },
+   {
+    "identifier": {
+     "value": "nobRGAlrhgU14XTs6TeCjFjpvu3xRxJI/aw3t2YJbMQ9MF6v5W5bEw==",
+     "nonce": "4z6CBEe9JjxC+WWFkCm4f2T6+2CrXsOZ",
+     "key": "azE="
+    },
+    "is_ol": "1",
+    "listname": "loan_history",
+    "mediatype": "texts",
+    "title": {
+     "value": "5HZZGJ0wGUxmrS+rRvoxayOw4IaegDnR/fJQhB3U0A7zScD6zbx5jw6PCp/SHFx4LRgOsQ==",
+     "nonce": "rBhXcHI2NpKf5eirzsE+7WF1SFk8t4Yu",
+     "key": "azE="
+    },
+    "updatedate": {
+     "value": "fp+G7imhxmjSbCwQUzJ+xrCmddKqC1JkcfBkLQsIp+3haIk24w==",
+     "nonce": "JMfrPLYwao+IfrJ0dpk/Im4qr2ISMQHd",
+     "key": "azE="
+    },
+    "userid": {
+     "value": "d0LfqqlpsnBxUNxqj+qTne1/vnm0DDBLlkge5Csy/Q==",
+     "nonce": "yDZtTn1SW2Pj7RvLUWTJgHGy5M/+KZP7",
+     "key": "azE="
+    }
+   },
+   {
+    "userid": {
+     "value": "IF21r/sqRJJUq/dcnk24Nszp44FwZb+YhkE5DQm+er2EJ7Uqeg==",
+     "nonce": "m0yRwGIPjUf5XIC6aRj0EXJyKVI7eavn",
+     "key": "azE="
+    },
+    "identifier": {
+     "value": "xhOSTBlGMe8W0wRLpCd2mqnMHdCOaTsxWlEtC+jJRwC4AQoAZRJ5Bw==",
+     "nonce": "nxu1nIRZsokYJqAVgftcKw14NwobFXvN",
+     "key": "azE="
+    },
+    "listname": "loan_history",
+    "updatedate": {
+     "value": "YL/oe6xkxCZ79LdVNK53mr5v9qZw5rxMeOtBhlZPTJYRLdekLQ==",
+     "nonce": "/Wid/w7xnWL02XVpbLlANwRJ/DnZ1Rft",
+     "key": "azE="
+    }
+   },
+   {
+    "userid": {
+     "value": "vlJfV2BTw2raSVRg0MIaYScHyFpjoKNakqaY",
+     "nonce": "GGDyltHdNx5lAcH/w/v/Q8qtqIna1gK3",
+     "key": "azE="
+    },
+    "identifier": {
+     "value": "Qpd7ybqW0jxqMjVkJjQ+5RxenMPVNznx+6QDycwXEyck7YaeWFeZCA==",
+     "nonce": "pqq7esbh9ip2m+j2kvNuj2/QZIN7ZEhd",
+     "key": "azE="
+    },
+    "listname": "loan_history",
+    "updatedate": {
+     "value": "w8s1lHEDN0+1SumqygNafuIhwG04wnp/U9y4+F+RbPRRvGNcSg==",
+     "nonce": "xgY367rPahpRdO3vEzc51RoDAX88i9qE",
+     "key": "azE="
+    }
+   },
+   {
+    "userid": {
+     "value": "GRIyPRtuN/EIwm3vFFgZ18d4p4BiiJAu8twAFmer/iQf",
+     "nonce": "hsBYAvBjJh4K/DvEHDO5n02OJfzhw1pn",
+     "key": "azE="
+    },
+    "identifier": {
+     "value": "OY22M1BrQooRYPkcVr25ApWwnZrDzXfvfSSgLwsmgfzKnFPIw6tfrQ==",
+     "nonce": "xPp9Cx85tr0dya7eKnoMbsqlbSc5u1Jm",
+     "key": "azE="
+    },
+    "listname": "loan_history",
+    "updatedate": {
+     "value": "d/2V9BPVnswTYTNOoa9dUg4d1L6+OXUwX6hma85Vg29b5vwVsA==",
+     "nonce": "Y7B/xkZ+ikkU6E6B2tKNITAyAQtT7fa0",
+     "key": "azE="
+    }
+   },
+   {
+    "userid": {
+     "value": "BPOsmmziRGwn3g53JwURDZ4lv29k7hEyxeE=",
+     "nonce": "fGvcK6E5PCU8BHaSQQF5GaLi+7sAiPtk",
+     "key": "azE="
+    },
+    "identifier": {
+     "value": "beqwVj5TjOjb49az8Zr4GF0+06rsbs0Z2qWs7hn2VJnaaAznYA9ROQ==",
+     "nonce": "CTHyAdNirStjTRZ4i5tmnvF04aalUvfx",
+     "key": "azE="
+    },
+    "listname": "loan_history",
+    "updatedate": {
+     "value": "xxncL4MgVKowDdiqdU02lDl9/AjKezQpuKFLlozAoNSpBXzyHg==",
+     "nonce": "y9KxU1tYjPbdEDWTJn/8lC/Yxx0m/vCc",
+     "key": "azE="
+    }
+   },
+   {
+    "userid": {
+     "value": "6hFIAUb/I0x28g27CTz6X1d3fZViW77MdKWtBEo=",
+     "nonce": "CnHf9NilmdMv7kr411Vu1pOZwWYTvliS",
+     "key": "azE="
+    },
+    "identifier": {
+     "value": "T9aA3NIYTghxql+aYCnc2Ey/5PtHKUZUSu9ecsX9Z2pI28yE9YUSkw==",
+     "nonce": "XJE33NGLQ8PVAyrhnfRUc5CvTKIsE//o",
+     "key": "azE="
+    },
+    "listname": "loan_history",
+    "updatedate": {
+     "value": "F/JoilpzbGjmXX44AUEjSD9oJGb0uFdF021mCFpjsemUYaUxDw==",
+     "nonce": "tzaTxOY0+lF0ImkkgAQeD4hOd178Fs80",
+     "key": "azE="
+    }
+   },
+   {
+    "userid": {
+     "value": "4jLSK3QBuASegYLsUu2E69W81QColq6q9Eg=",
+     "nonce": "VHA/zDTPcg1XuuxgU24d3YXSUxi2nnzj",
+     "key": "azE="
+    },
+    "listname": "loan_history",
+    "identifier": {
+     "value": "ym5A8oXVHvEXG4sUYVAn8xddb8WRwY+rJ+/ku4s8fT7aGlk6VXtgVQ==",
+     "nonce": "A2aiKF+7YCUMsc3lAkX3oAGwZfifsGT9",
+     "key": "azE="
+    },
+    "updatedate": {
+     "value": "49yO1KByJFwfpzt6TtbXFrdLZNoIZ6hyUZZovhEfX+QbIcl0SQ==",
+     "nonce": "x3vko7/EN3nod41fGebH24c7F8ZAWpSg",
+     "key": "azE="
+    },
+    "type": "NORMAL_LOAN"
+   },
+   {
+    "userid": {
+     "value": "WyTV//Q6DQcvZEsUm3vsGntf0aPPe/nJphpasMXg",
+     "nonce": "UCrwvURYM/h03BKv7l0jIp3YJTq6+Qd3",
+     "key": "azE="
+    },
+    "listname": "loan_history",
+    "identifier": {
+     "value": "Gxh8/qp63OwMxpyeA6/ytAcVy4Pj1kKEI713zkteY7y43wp3Gv2bVw==",
+     "nonce": "680TSUxfKBW3urSbJgLgTACa4KVWahaQ",
+     "key": "azE="
+    },
+    "updatedate": {
+     "value": "H6gB0Vzra4LMDdMAnZwhhjlYVKIiFnMwosBACPbZ8y8ZFj0xIg==",
+     "nonce": "/EelGugeG9AVGURPmHw0UtWFvnsa6c95",
+     "key": "azE="
+    },
+    "type": "NORMAL_LOAN"
+   },
+   {
+    "userid": {
+     "value": "MmbBFvDWK2I86kRevBc/bcRhLnmLMR0mOao=",
+     "nonce": "8UjX7ARt4C5lX63HfG3IbMraPlCcDtZ6",
+     "key": "azE="
+    },
+    "listname": "loan_history",
+    "identifier": {
+     "value": "aw+r/0rO4YSytdiXVdDNI72M4ke7gv+gWX8f5hssHf0kiHBSDAOAfA==",
+     "nonce": "sIAFzDCb1qQWnLj0zoKdv7koDrfiHlLQ",
+     "key": "azE="
+    },
+    "updatedate": {
+     "value": "pEBk5yqJq/0dqfuIwPXbdc8dHevGHNibGweG6TNHf01JbXNfhg==",
+     "nonce": "r76xT7ZeRTjkMgsigN8k6JpQxyrmcOmJ",
+     "key": "azE="
+    },
+    "type": "NORMAL_LOAN"
+   },
+   {
+    "userid": {
+     "value": "6HtJlewyhmg/Rkj/yuPhjLCPxMO6DRAQ8rgAhQ==",
+     "nonce": "8s55d8T6sni5w4Sn1UeqT33RqcdeGBM4",
+     "key": "azE="
+    },
+    "listname": "loan_history",
+    "identifier": {
+     "value": "gyJrfcBpeCtt3B/KoXlYlUfCPCBL+DxR6HurhnD25YTPLUruSCWohg==",
+     "nonce": "FxWGdVHz5Gh8s4gKAs+BDEnJz4Gc5HQp",
+     "key": "azE="
+    },
+    "updatedate": {
+     "value": "NB0kuUdzDPjEvRGFopILxeQ7tC7Odw5WI4e0a5IiGsCy2wQYaQ==",
+     "nonce": "YsGs9EtgOT7vFUxywSj12uzkfQQ2uRi3",
+     "key": "azE="
+    },
+    "type": "NORMAL_LOAN"
+   },
+   {
+    "userid": {
+     "value": "31D9zP/Z0zLpxQ+dca10WUu/3FWMKslzIUd73olQJuCwIw==",
+     "nonce": "LajSVqFM8H4t3Qzlt+QaAbFQptZPvVeP",
+     "key": "azE="
+    },
+    "listname": "loan_history",
+    "identifier": {
+     "value": "GS2wvQBwx5MP4wwmmk92zOTQGLlxneyhh2/Xnc/8av9Zgev6ATYOvw==",
+     "nonce": "BXGkHD/vQ2bjt7BMm9U3NIhCca1pl++/",
+     "key": "azE="
+    },
+    "updatedate": {
+     "value": "P+1ADb3gYqROBer+bWwHGmwmhfhCt2GLtq5Tysbie8VrixKjNw==",
+     "nonce": "TWwGPG3Ia83plYv8J1Ahn04FObWPrSRO",
+     "key": "azE="
+    },
+    "type": "NORMAL_LOAN"
+   },
+   {
+    "userid": {
+     "value": "xllWMQvxrgTEBW0jk4qCODWT4kqpith4JPjNxBk=",
+     "nonce": "89HAGU7XrR2YkFQ0HFMx0M0eMCiGVCXg",
+     "key": "azE="
+    },
+    "listname": "loan_history",
+    "identifier": {
+     "value": "jUvtKrwS8h0CESyxQA6I5pVllOs6mK3YrwzIratUtKeFAs6R3ljaHg==",
+     "nonce": "DPKjUICxzljXZTXTQboJ0DE9qmKO13ju",
+     "key": "azE="
+    },
+    "updatedate": {
+     "value": "ezb6qoaKUtT2DXM0EbfSudZm4VSsdX53cOatiX7DjXyL8lLhlA==",
+     "nonce": "3fMw+VHywcT4qzvDurraiqP6K5z6rAxm",
+     "key": "azE="
+    },
+    "type": "NORMAL_LOAN"
+   },
+   {
+    "userid": {
+     "value": "OhPYYVqFqqc48+4EDKvZy70d0P0Ia3b9T5VPf5egE8U=",
+     "nonce": "KsJWL39Zrx5JE51px1lDAlvz6/RBMYvT",
+     "key": "azE="
+    },
+    "listname": "loan_history",
+    "identifier": {
+     "value": "ajXM2UQh+Avupu+Iu6PNBf+91xKpoM0RlEKJyBVM9/i49aRFGYvkgQ==",
+     "nonce": "Gz1Mrb5x0e0ESpb+aM1ifmeeVhRF/J5e",
+     "key": "azE="
+    },
+    "updatedate": {
+     "value": "aVfLZuHF6AtSgVFOFyOp/fj0x4FBL/aDdDoQcorh0cKE5wladA==",
+     "nonce": "WjvdPuA18Svpfni+NasbZFasWGrBUxa8",
+     "key": "azE="
+    },
+    "type": "NORMAL_LOAN"
+   },
+   {
+    "userid": {
+     "value": "qNXyOogHZ6nNd/f0Wn+2qwScnfH9gA1GPBp/",
+     "nonce": "Z0E2kyEkJCdIEGLCLQGx+iu1kcouYIHf",
+     "key": "azE="
+    },
+    "listname": "loan_history",
+    "identifier": {
+     "value": "jCPOJKA96sfDwg61CX/i3V+hgPHkHloKKs//FqBA7Ph/aJgnWIjcNw==",
+     "nonce": "sx/YNQB+lU7bGOkshSpWzZ7Cn7fT2OCG",
+     "key": "azE="
+    },
+    "updatedate": {
+     "value": "OIqnX4fhQxRoeEXeqfXiSf0W0s5a1cV/muZZm9z3wg7/j1aT6g==",
+     "nonce": "LdHN/Yb6JYgxtTvRaAoorGJm28d++CGB",
+     "key": "azE="
+    },
+    "type": "NORMAL_LOAN"
+   },
+   {
+    "userid": {
+     "value": "TlXfcwZDCbKgUqK6itmtJnAGx7N07XBLHLjZ+llaqZLtFPBc",
+     "nonce": "oj7Zw9/l6xNNYiipXYs6RMtYHO2EJsSj",
+     "key": "azE="
+    },
+    "listname": "loan_history",
+    "identifier": {
+     "value": "PQXBFhcaUnr8blyhF8Mx15ZKKodyb3X+KJIQDAL7pm2zciXarADeEw==",
+     "nonce": "V3I0W+alivPkPPqTOL5bT71c8rWsSrOL",
+     "key": "azE="
+    },
+    "updatedate": {
+     "value": "KeMKffAESdXGmI7yKNqABTwP8+y+olYlAoNdUTmPjyApZTzSOg==",
+     "nonce": "e/cfKlTceMKT0HRijf9h/bEMXWJY/Cro",
+     "key": "azE="
+    },
+    "type": "NORMAL_LOAN"
+   },
+   {
+    "userid": {
+     "value": "ltT0IwKpYypo52Fx+2pLqr1LV+DUQCQCOcAoFnrcFFE=",
+     "nonce": "QUskUFzBsMW2l5eMRXoQ7Pe+Cf3vmxkM",
+     "key": "azE="
+    },
+    "listname": "loan_history",
+    "identifier": {
+     "value": "HkZhHcB5aS+jePKBLZDwk7dOsLRNadUHKOzalDf7FbMrriFDwCqhNg==",
+     "nonce": "/QxFTHZOnTjx0JB6jLRxOFjnDEpMUFOh",
+     "key": "azE="
+    },
+    "updatedate": {
+     "value": "78L3g3YoqvdsCMPhOhH0N0RHCCxEZuHA8XI9EU5HFNVCLKikZA==",
+     "nonce": "1nuPMgC64F4bjQpaiCO81i/u+sZeqpYe",
+     "key": "azE="
+    },
+    "type": "NORMAL_LOAN"
+   },
+   {
+    "userid": {
+     "value": "gIuTcrYVeiOHXEsHKi7Y5TC4kvpjyGZOXa+Jqo4=",
+     "nonce": "3ffwxXLeZXlvmmiWvF6j7NQP7XBjUOiC",
+     "key": "azE="
+    },
+    "listname": "loan_history",
+    "identifier": {
+     "value": "txpSNbNR5FFyuQJT5VfAs2vWapjzndWWjAl8kA40GYbjCkWKc+jsJw==",
+     "nonce": "TVaa4PhYvuIilRDes/+eMAB3Sw/e7RLv",
+     "key": "azE="
+    },
+    "updatedate": {
+     "value": "ZXqQDx3XkpzSO6sIS6X9CkCYcUQa22PYmLDvTSuqRFNWmtfZ3g==",
+     "nonce": "BUQhBQmZ7FSfgsf74/IzV+F+blimxeyj",
+     "key": "azE="
+    },
+    "type": "NORMAL_LOAN"
+   },
+   {
+    "userid": {
+     "value": "EXFHzyvwHtZNEhX3fPnsf0t1rg8pPSpE9P7J4B6NXOo=",
+     "nonce": "A4JrSyeu+KWZantJ6sK4QZzFODWxRe9r",
+     "key": "azE="
+    },
+    "listname": "loan_history",
+    "identifier": {
+     "value": "ju0Cq1HTg6F9a6+HIuRhJ3yv28AZS5QICQl3Y+WfzHCHq3hF7SA0kQ==",
+     "nonce": "ys0VPqyuOMZUjZeJmuzC3bXObCSiNFiJ",
+     "key": "azE="
+    },
+    "updatedate": {
+     "value": "v/6VuCZVqKSLhtKV/aRRl5N8CkfjwTwa8K/drJ/1Jqru0uhzjQ==",
+     "nonce": "gveaCH3MwPb4SmxPXgx5JBQqOASZC5q3",
+     "key": "azE="
+    }
+   }
+  ],
+  "loan_waitlist": [],
+  "comment": ""
+ },
+ "metadata": {
+  "title": "Little Orphan Annie never say die!",
+  "volume": "ONE (1)",
+  "creator": "Gray, Harold, 1894-1968",
+  "publisher": "New York : Cupples and Leon",
+  "date": "1930",
+  "language": "eng",
+  "page-progression": "lr",
+  "boxid": "IA109210",
+  "sponsor": "Internet Archive",
+  "contributor": "Internet Archive",
+  "scanningcenter": "sanfrancisco",
+  "mediatype": "texts",
+  "updatedate": "2010-01-15 16:21:54",
+  "updater": "Craig.B",
+  "identifier": "littleorphananni01gray",
+  "uploader": "craig.b@archive.org",
+  "addeddate": "2010-01-15 16:21:57",
+  "publicdate": "2010-01-15 16:22:02",
+  "ppi": "400",
+  "camera": "Canon 5D",
+  "operator": "scanner-serena-angel@archive.org",
+  "scanner": "scribe7.sanfrancisco.archive.org",
+  "scandate": "20100120074615",
+  "imagecount": "100",
+  "foldoutcount": "0",
+  "identifier-access": "http://www.archive.org/details/littleorphananni01gray",
+  "identifier-ark": "ark:/13960/t5j96sf4s",
+  "bookplateleaf": "0002",
+  "curation": "[curator]paul.n@archive.org[/curator][date]20100208142955[/date][state]approved[/state][comment]109[/comment]",
+  "repub_state": "4",
+  "external-identifier": [
+   "urn:acs6:littleorphananni01gray:pdf:6fae6ec3-3a24-4439-89c5-ee76990cbf65",
+   "urn:acs6:littleorphananni01gray:epub:9ffd8d0c-b24d-456b-891a-e761977edee4",
+   "urn:oclc:record:1036685723",
+   "urn:lcp:littleorphananni01gray:lcpdf:70fd0d9b-7816-4bea-93be-710e943f1b60",
+   "urn:lcp:littleorphananni01gray:epub:5a4f9530-8e6b-49f7-bb96-1199c3ac8dfd"
+  ],
+  "donor": "alibris",
+  "backup_location": "ia903604_25",
+  "openlibrary_edition": "OL24212677M",
+  "openlibrary_work": "OL15145145W",
+  "filesxml": [
+   "Fri Dec 25 3:48:20 UTC 2020",
+   "Wed Apr 3 8:10:34 UTC 2024"
+  ],
+  "oclc-id": "3063350",
+  "description": "86 p. : 23 cm",
+  "ocr": "tesseract 5.2.0-1-gc42a",
+  "ocr_parameters": "-l eng",
+  "ocr_module_version": "0.0.17",
+  "ocr_detected_script": "Latin",
+  "ocr_detected_script_conf": "0.4438",
+  "ocr_detected_lang": "en",
+  "ocr_detected_lang_conf": "1.0000",
+  "page_number_confidence": "39",
+  "pdf_module_version": "0.0.19",
+  "page_number_module_version": "1.0.5",
+  "collection": [
+   "internetarchivebooks",
+   "americana"
+  ]
+ },
+ "page_numbers": {
+  "identifier": "littleorphananni01gray",
+  "format-version": "2",
+  "archive-hocr-tools-version": "1.1.54",
+  "confidence": 39,
+  "pages": [
+   {
+    "leafNum": 1,
+    "confidence": null,
+    "pageNumber": "",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 2,
+    "confidence": null,
+    "pageNumber": "",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 3,
+    "confidence": null,
+    "pageNumber": "",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 4,
+    "confidence": null,
+    "pageNumber": "",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 5,
+    "confidence": null,
+    "pageNumber": "",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 6,
+    "confidence": null,
+    "pageNumber": "",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 7,
+    "confidence": null,
+    "pageNumber": "",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 8,
+    "confidence": null,
+    "pageNumber": "",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 9,
+    "confidence": null,
+    "pageNumber": "",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 10,
+    "confidence": null,
+    "pageNumber": "",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 11,
+    "confidence": null,
+    "pageNumber": "",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 12,
+    "confidence": null,
+    "pageNumber": "",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 13,
+    "confidence": null,
+    "pageNumber": "",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 14,
+    "confidence": null,
+    "pageNumber": "",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 15,
+    "confidence": null,
+    "pageNumber": "",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 16,
+    "confidence": null,
+    "pageNumber": "",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 17,
+    "confidence": null,
+    "pageNumber": "",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 18,
+    "confidence": null,
+    "pageNumber": "",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 19,
+    "confidence": null,
+    "pageNumber": "",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 20,
+    "confidence": null,
+    "pageNumber": "",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 21,
+    "confidence": null,
+    "pageNumber": "",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 22,
+    "confidence": null,
+    "pageNumber": "",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 23,
+    "confidence": null,
+    "pageNumber": "",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 24,
+    "confidence": null,
+    "pageNumber": "",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 25,
+    "confidence": null,
+    "pageNumber": "",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 26,
+    "confidence": null,
+    "pageNumber": "",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 27,
+    "confidence": null,
+    "pageNumber": "",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 28,
+    "confidence": null,
+    "pageNumber": "",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 29,
+    "confidence": 74,
+    "pageNumber": "23",
+    "pageProb": 64,
+    "wordConf": 93
+   },
+   {
+    "leafNum": 30,
+    "confidence": null,
+    "pageNumber": "24",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 31,
+    "confidence": null,
+    "pageNumber": "25",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 32,
+    "confidence": null,
+    "pageNumber": "26",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 33,
+    "confidence": null,
+    "pageNumber": "27",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 34,
+    "confidence": null,
+    "pageNumber": "28",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 35,
+    "confidence": 77,
+    "pageNumber": "29",
+    "pageProb": 67,
+    "wordConf": 91
+   },
+   {
+    "leafNum": 36,
+    "confidence": null,
+    "pageNumber": "30",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 37,
+    "confidence": null,
+    "pageNumber": "31",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 38,
+    "confidence": 61,
+    "pageNumber": "32",
+    "pageProb": 51,
+    "wordConf": 92
+   },
+   {
+    "leafNum": 39,
+    "confidence": 74,
+    "pageNumber": "33",
+    "pageProb": 64,
+    "wordConf": 95
+   },
+   {
+    "leafNum": 40,
+    "confidence": null,
+    "pageNumber": "34",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 41,
+    "confidence": null,
+    "pageNumber": "35",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 42,
+    "confidence": null,
+    "pageNumber": "36",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 43,
+    "confidence": null,
+    "pageNumber": "37",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 44,
+    "confidence": null,
+    "pageNumber": "38",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 45,
+    "confidence": null,
+    "pageNumber": "39",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 46,
+    "confidence": null,
+    "pageNumber": "40",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 47,
+    "confidence": null,
+    "pageNumber": "41",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 48,
+    "confidence": null,
+    "pageNumber": "42",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 49,
+    "confidence": 74,
+    "pageNumber": "43",
+    "pageProb": 64,
+    "wordConf": 92
+   },
+   {
+    "leafNum": 50,
+    "confidence": null,
+    "pageNumber": "44",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 51,
+    "confidence": 75,
+    "pageNumber": "45",
+    "pageProb": 65,
+    "wordConf": 87
+   },
+   {
+    "leafNum": 52,
+    "confidence": null,
+    "pageNumber": "46",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 53,
+    "confidence": null,
+    "pageNumber": "47",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 54,
+    "confidence": null,
+    "pageNumber": "48",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 55,
+    "confidence": null,
+    "pageNumber": "49",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 56,
+    "confidence": null,
+    "pageNumber": "50",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 57,
+    "confidence": null,
+    "pageNumber": "51",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 58,
+    "confidence": null,
+    "pageNumber": "52",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 59,
+    "confidence": null,
+    "pageNumber": "53",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 60,
+    "confidence": null,
+    "pageNumber": "54",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 61,
+    "confidence": null,
+    "pageNumber": "55",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 62,
+    "confidence": null,
+    "pageNumber": "56",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 63,
+    "confidence": null,
+    "pageNumber": "57",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 64,
+    "confidence": null,
+    "pageNumber": "58",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 65,
+    "confidence": 78,
+    "pageNumber": "59",
+    "pageProb": 68,
+    "wordConf": 96
+   },
+   {
+    "leafNum": 66,
+    "confidence": null,
+    "pageNumber": "60",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 67,
+    "confidence": null,
+    "pageNumber": "61",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 68,
+    "confidence": null,
+    "pageNumber": "62",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 69,
+    "confidence": 79,
+    "pageNumber": "63",
+    "pageProb": 69,
+    "wordConf": 96
+   },
+   {
+    "leafNum": 70,
+    "confidence": null,
+    "pageNumber": "64",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 71,
+    "confidence": null,
+    "pageNumber": "65",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 72,
+    "confidence": null,
+    "pageNumber": "66",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 73,
+    "confidence": null,
+    "pageNumber": "67",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 74,
+    "confidence": null,
+    "pageNumber": "68",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 75,
+    "confidence": null,
+    "pageNumber": "69",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 76,
+    "confidence": null,
+    "pageNumber": "70",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 77,
+    "confidence": null,
+    "pageNumber": "71",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 78,
+    "confidence": null,
+    "pageNumber": "72",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 79,
+    "confidence": null,
+    "pageNumber": "73",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 80,
+    "confidence": null,
+    "pageNumber": "74",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 81,
+    "confidence": null,
+    "pageNumber": "75",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 82,
+    "confidence": null,
+    "pageNumber": "76",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 83,
+    "confidence": null,
+    "pageNumber": "77",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 84,
+    "confidence": null,
+    "pageNumber": "78",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 85,
+    "confidence": null,
+    "pageNumber": "79",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 86,
+    "confidence": null,
+    "pageNumber": "80",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 87,
+    "confidence": 75,
+    "pageNumber": "81",
+    "pageProb": 65,
+    "wordConf": 96
+   },
+   {
+    "leafNum": 88,
+    "confidence": null,
+    "pageNumber": "",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 89,
+    "confidence": null,
+    "pageNumber": "",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 90,
+    "confidence": null,
+    "pageNumber": "",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 91,
+    "confidence": null,
+    "pageNumber": "",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 92,
+    "confidence": null,
+    "pageNumber": "",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 93,
+    "confidence": null,
+    "pageNumber": "",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 94,
+    "confidence": null,
+    "pageNumber": "",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 95,
+    "confidence": null,
+    "pageNumber": "",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 96,
+    "confidence": null,
+    "pageNumber": "",
+    "pageProb": null,
+    "wordConf": null
+   }
+  ]
+ },
+ "server": "ia903203.us.archive.org",
+ "uniq": 391073742,
+ "workable_servers": [
+  "ia903203.us.archive.org",
+  "ia803203.us.archive.org"
+ ]
+}

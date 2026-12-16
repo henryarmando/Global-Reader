@@ -1,0 +1,171 @@
+import type { ReleaseContent } from "@global-reader/domain";
+import { strToU8, zipSync } from "fflate";
+import { afterEach, describe, expect, it } from "vitest";
+import { defaultConnectors, ListingNotFoundError, ReleaseNotFoundError } from "../../src/index";
+import { comicsAllowlist, comicsSearchUrl, createInternetArchiveComicsConnector } from "../../src/connectors/internet-archive/comics";
+import { fakeClock, timedFetch } from "../support/fake-clock";
+import { startTestServer, type TestServer } from "../support/test-server";
+import { describeConnectorContract } from "./contract";
+import { CBZ_SAMPLE, replayFetch, type ReplayFetch } from "./internet-archive/replay";
+
+// Saved real responses: allowlisted searches and every allowlisted item's /metadata record.
+describeConnectorContract("Internet Archive comics", {
+  connector: () => createInternetArchiveComicsConnector({ fetch: replayFetch(), clock: fakeClock() }),
+  query: "barney google",
+  expectedListingId: "barneygooglehisf0000debe_d8b9",
+  mediaType: "Comic",
+  releases: { listingId: "barneygooglehisf0000debe_d8b9", language: "en" },
+});
+
+const connector = (fetch: ReplayFetch = replayFetch()) =>
+  createInternetArchiveComicsConnector({ fetch, clock: fakeClock() });
+
+describe("Internet Archive comics Connector", () => {
+  it("asks archive.org only about the allowlisted items", async () => {
+    const fetch = replayFetch();
+    expect(await connector(fetch).search({ text: "superman" })).toEqual([]);
+    const query = new URL(fetch.requests[0]!).searchParams.get("q")!;
+    expect(query).toMatch(/^identifier:\(/);
+    for (const { id } of comicsAllowlist.items) expect(query).toContain(`"${id}"`);
+  });
+
+  it("never shows an item that isn't on the allowlist, even if archive.org answers with one", async () => {
+    // archive.org's open comics collection holds pirated uploads; one slipping into an answer is dropped.
+    const url = comicsSearchUrl("barney google")!;
+    const docs = [
+      { identifier: "barneygooglespar0000debe", title: "Barney Google & Spark Plug" },
+      { identifier: "hawkeye-thunderbolts-v1-2016", title: "Barney Google: Hawkeye & The Thunderbolts" },
+    ];
+    const fetch = replayFetch({ [url]: { body: JSON.stringify({ response: { docs } }), contentType: "application/json" } });
+    expect((await connector(fetch).search({ text: "barney google" })).map((l) => l.id)).toEqual(["barneygooglespar0000debe"]);
+  });
+
+  it("treats any id not on the allowlist as unknown without asking archive.org", async () => {
+    const fetch = replayFetch();
+    const c = connector(fetch);
+    await expect(c.getListingDetails(CBZ_SAMPLE)).rejects.toBeInstanceOf(ListingNotFoundError);
+    expect(await c.getReleases(CBZ_SAMPLE)).toEqual([]);
+    await expect(c.getReleaseContent(CBZ_SAMPLE)).rejects.toBeInstanceOf(ReleaseNotFoundError);
+    expect(fetch.requests).toEqual([]);
+  });
+
+  it("lists a book of strips as a Safe, completed Comic with its cartoonist and archive.org thumbnail", async () => {
+    const byId = async (text: string) => new Map((await connector().search({ text })).map((l) => [l.id, l]));
+    expect((await byId("buster brown")).get("BusterBrownhisd00Outc")).toEqual({
+      id: "BusterBrownhisd00Outc",
+      sourceId: "internet-archive-comics",
+      title: "Buster Brown, his dog Tige and their troubles",
+      alternateTitles: [],
+      mediaType: "Comic",
+      authors: ["Richard Felton Outcault"],
+      coverUrl: "https://archive.org/services/img/BusterBrownhisd00Outc",
+      contentRating: "Safe",
+      status: "Completed",
+    });
+    expect((await byId("barney google")).get("barneygooglespar0000debe")!.authors).toEqual(["Billy De Beck"]);
+  });
+
+  it("gives a Listing's publisher, year and Genres from the library's catalogue record", async () => {
+    const details = await connector().getListingDetails("barneygooglehisf0000debe_d8b9");
+    expect(details.description).toContain("Published by Cupples and Leon Co., New York, 1923.");
+    expect(details.genres).toEqual(["Comedy"]);
+    expect((await connector().getListingDetails("highlightsofhist01mans")).genres).toEqual(["Historical", "Children's"]);
+  });
+
+  it("offers each book as one Chapter, dated by its publication year", async () => {
+    const releases = await connector().getReleases("McGillLibrary-132334-5275");
+    expect(releases).toEqual([
+      {
+        id: "McGillLibrary-132334-5275",
+        sourceId: "internet-archive-comics",
+        listingId: "McGillLibrary-132334-5275",
+        chapter: { number: 1, title: "Bringing up father" },
+        language: "en",
+        publishedAt: "1930-01-01T00:00:00.000Z",
+      },
+    ]);
+    expect(await connector().getReleases("McGillLibrary-132334-5275", { languages: ["fr"] })).toEqual([]);
+  });
+
+  it("reads a library scan from the PDF archive.org makes of it", async () => {
+    expect(await connector().getReleaseContent("barneygooglehisf0000debe_d8b9")).toEqual({
+      kind: "text",
+      format: "pdf",
+      url: "https://archive.org/download/barneygooglehisf0000debe_d8b9/barneygooglehisf0000debe_d8b9.pdf",
+    });
+  });
+
+  it("reads an item from its uploaded CBZ when it has one", async () => {
+    const c = createInternetArchiveComicsConnector({ fetch: replayFetch(), clock: fakeClock(), allowlist: cbzAllowlist });
+    expect(await c.getReleaseContent(CBZ_SAMPLE)).toEqual({
+      kind: "archive",
+      format: "cbz",
+      url: `https://archive.org/download/${CBZ_SAMPLE}/Super-Mystery-Comics_v02n04.cbz`,
+    });
+  });
+
+  it("makes at most one request a second", async () => {
+    const clock = fakeClock();
+    const fetch = timedFetch(clock, replayFetch());
+    const c = createInternetArchiveComicsConnector({ fetch, clock });
+    await Promise.all([c.getListingDetails("skippyfromlife00cros"), c.search({ text: "buster brown" }), c.getReleases("BusterBrownhisd00Outc")]);
+    expect(fetch.started).toHaveLength(3);
+    for (let i = 1; i < fetch.started.length; i++) expect(fetch.started[i]! - fetch.started[i - 1]!).toBeGreaterThanOrEqual(1000);
+  });
+
+  it("is registered by default and can be switched off", () => {
+    const ids = (env: NodeJS.ProcessEnv) => defaultConnectors(env).map((c) => c.source.id);
+    expect(ids({})).toContain("internet-archive-comics");
+    expect(ids({ GLOBAL_READER_INTERNET_ARCHIVE_COMICS: "0" })).not.toContain("internet-archive-comics");
+  });
+});
+
+const cbzAllowlist = {
+  items: [{ id: CBZ_SAMPLE, title: "Super Mystery Comics v2 #4", year: 1941, publisher: "Ace Magazines", library: "test", reason: "test only" }],
+};
+
+// archive.org's file downloads redirect to storage nodes this environment can't reach, so the
+// files here are small generated ones served at the URLs the recorded metadata names.
+describe("Internet Archive comics through the server", () => {
+  let server: TestServer | undefined;
+  afterEach(async () => {
+    await server?.close();
+    server = undefined;
+  });
+
+  async function contentOf(c: ReturnType<typeof createInternetArchiveComicsConnector>, releaseId: string) {
+    server = await startTestServer({ connectors: [c] });
+    const token = await server.logIn();
+    const res = await server.fetch(`/api/sources/internet-archive-comics/releases/${releaseId}/content`, { token });
+    expect(res.status).toBe(200);
+    return (await res.json()) as ReleaseContent;
+  }
+
+  it("serves a library scan's PDF through the file safety gate", async () => {
+    const pdf = strToU8("%PDF-1.7\n%\xe2\xe3\xcf\xd3\n1 0 obj\n<<>>\nendobj\n%%EOF\n");
+    const fetch = replayFetch({
+      "https://archive.org/download/barneygooglehisf0000debe_d8b9/barneygooglehisf0000debe_d8b9.pdf": { body: pdf, contentType: "application/pdf" },
+    });
+    const content = await contentOf(connector(fetch), "barneygooglehisf0000debe_d8b9");
+    expect(content).toMatchObject({ kind: "text", format: "pdf" });
+    const file = await server!.fetch(content.kind === "text" ? content.url : "");
+    expect(file.status).toBe(200);
+    expect(file.headers.get("content-type")).toBe("application/pdf");
+  });
+
+  it("serves an item's CBZ as ordinary pages", async () => {
+    const png = (label: string) => new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, ...strToU8(`\0\0\0\rIHDR${label}`), ...new Array(32).fill(0)]);
+    const cbz = zipSync({ "p1.png": png("one"), "p2.png": png("two") });
+    const fetch = replayFetch({
+      [`https://archive.org/download/${CBZ_SAMPLE}/Super-Mystery-Comics_v02n04.cbz`]: { body: cbz, contentType: "application/x-cbz" },
+    });
+    const c = createInternetArchiveComicsConnector({ fetch, clock: fakeClock(), allowlist: cbzAllowlist });
+    const content = await contentOf(c, CBZ_SAMPLE);
+    expect(content.kind).toBe("image");
+    const pages = content.kind === "image" ? content.pages : [];
+    expect(pages).toHaveLength(2);
+    const page = await server!.fetch(pages[0]!.url);
+    expect(page.status).toBe(200);
+    expect(page.headers.get("content-type")).toBe("image/png");
+  });
+});

@@ -21,3 +21,7 @@ export {
   WikisourceUnavailableError,
   type WikisourceOptions,
 } from "./connectors/wikisource";
+export {
+  createInternetArchiveComicsConnector,
+  type InternetArchiveComicsOptions,
+} from "./connectors/internet-archive/comics";
