@@ -1,4 +1,5 @@
 import { existsSync } from "node:fs";
+import { join } from "node:path";
 import fastifyStatic from "@fastify/static";
 import { PassThrough } from "node:stream";
 import {
@@ -15,7 +16,8 @@ import { ConnectorRegistry } from "./connectors/registry";
 import { openDatabase } from "./database";
 import { DEFAULT_FILE_LIMITS, type FileLimits } from "./file-safety";
 import { FileUrls } from "./file-urls";
-import { releaseContentRoute, sourceFileRoutes } from "./source-files";
+import { download, releaseContentRoute, sourceFileRoutes } from "./source-files";
+import { ComicArchives, DEFAULT_COMIC_CACHE_BYTES } from "./comic-archives";
 import { InvalidPreferenceError, PreferenceStore } from "./preferences";
 import { searchAllSources, type SearchTiming } from "./search/aggregator";
 import { registerLibraryRoutes } from "./library";
@@ -35,6 +37,8 @@ export interface ServerOptions {
   logger?: boolean;
   /** Limits for the file safety gate; defaults to DEFAULT_FILE_LIMITS. */
   fileLimits?: Partial<FileLimits>;
+  /** Most bytes of unpacked comic book archive pages kept in the data directory; defaults to 1 GiB. */
+  comicCacheBytes?: number;
   /** How long Sources get to answer a search. */
   search?: SearchTiming;
   /** The time, for how long a Listing's Releases are kept; the system clock unless a test gives one. */
@@ -56,6 +60,12 @@ export async function createServer(options: ServerOptions): Promise<FastifyInsta
     if (chosen) preferences.update({ readingDirections: { [into]: chosen, ...others } });
   });
   const fileLimits = { ...DEFAULT_FILE_LIMITS, ...options.fileLimits };
+  const comics = new ComicArchives(
+    join(options.dataDir, "comic-archives"),
+    fileLimits,
+    (connector, url) => download(connector, url, "comic", fileLimits),
+    options.comicCacheBytes ?? DEFAULT_COMIC_CACHE_BYTES,
+  );
   const releaseCache = new ReleaseCache(options.clock, { ...DEFAULT_RELEASE_CACHE_TIMING, ...options.releaseCache });
 
   const app = Fastify({ logger: options.logger ?? false });
@@ -72,7 +82,7 @@ export async function createServer(options: ServerOptions): Promise<FastifyInsta
 
       // Covers, page images and text documents, through the file safety gate.
       // The signed URL is the permission (see file-urls.ts), so no device token here.
-      await api.register(sourceFileRoutes(registry, fileUrls, fileLimits));
+      await api.register(sourceFileRoutes(registry, fileUrls, fileLimits, comics));
 
       // Everything registered below needs a device token.
       await api.register(async (protectedApi) => {
@@ -114,7 +124,7 @@ export async function createServer(options: ServerOptions): Promise<FastifyInsta
           },
         );
 
-        await protectedApi.register(releaseContentRoute(registry, fileUrls));
+        await protectedApi.register(releaseContentRoute(registry, fileUrls, comics));
         protectedApi.get("/preferences", async () => preferences.get());
 
         protectedApi.patch<{ Body: unknown }>("/preferences", async (req, reply) => {

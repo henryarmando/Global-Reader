@@ -8,7 +8,6 @@ import type {
   MediaType,
   PublicationStatus,
   Release,
-  ReleaseContent,
   Source,
 } from "@global-reader/domain";
 import { isGenre } from "@global-reader/domain";
@@ -19,7 +18,9 @@ import {
   searchListing,
   type Connector,
   type SearchQuery,
+  type SourceReleaseContent,
 } from "../connector";
+import { strToU8, zipSync } from "fflate";
 import { crc32, deflateSync } from "node:zlib";
 import { drawEpub } from "./epub";
 import { drawDuskCrossingChapter } from "./dusk-crossing";
@@ -46,7 +47,7 @@ export interface StandInCatalogue {
     status: PublicationStatus;
   }[];
   releases: Omit<Release, "sourceId">[];
-  contents: Record<string, ReleaseContent>;
+  contents: Record<string, SourceReleaseContent>;
   /** Files named in `contents`, by URL: UTF-8 text, or base64 for binary files. */
   files?: Record<string, { text: string } | { base64: string }>;
 }
@@ -100,6 +101,8 @@ export function createStandInConnector(options: StandInOptions = {}): Connector 
       if (content.kind === "image") {
         const index = content.pages.findIndex((page) => page.url === url);
         if (index >= 0) return pagePng(index);
+      } else if (content.kind === "archive") {
+        if (content.url === url) return drawComicArchive();
       } else if (content.url === url) {
         const release = catalogue.releases.find((r) => r.id === releaseId);
         const listing = catalogue.listings.find((l) => l.id === release?.listingId);
@@ -184,6 +187,23 @@ function coverDataUrl(title: string, colour: string): string {
     `<text x="100" y="175" font-family="serif" font-size="96" fill="#fbf7ef" text-anchor="middle">${initial}</text>` +
     `</svg>`;
   return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+}
+
+/**
+ * A comic book archive (CBZ) as comic archivers lay one out: three pages in a
+ * folder, named so only natural order reads them right (page2 before page10),
+ * with the leftovers real archives carry (ComicInfo.xml, a macOS resource fork).
+ */
+function drawComicArchive(): Uint8Array {
+  return zipSync({
+    "Lamplight Gazette 001/page10.png": pagePng(2),
+    "Lamplight Gazette 001/page1.png": pagePng(0),
+    "Lamplight Gazette 001/page2.png": pagePng(1),
+    "ComicInfo.xml": strToU8(
+      `<?xml version="1.0"?><ComicInfo><Series>Lamplight Gazette</Series><Number>1</Number><PageCount>3</PageCount></ComicInfo>`,
+    ),
+    "__MACOSX/Lamplight Gazette 001/._page1.png": new Uint8Array([0, 5, 22, 7, 0, 2, 0, 0]),
+  });
 }
 
 /** A plain page as a real PNG, 300×450, a little darker for each later page. */

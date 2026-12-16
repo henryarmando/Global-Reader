@@ -11,6 +11,8 @@ export interface TestServerOptions {
   fileLimits?: Partial<FileLimits>;
   /** How long before a Source counts as "still searching"; defaults to the server's own. */
   stillSearchingAfterMs?: number;
+  /** Most bytes of unpacked comic book archive pages kept; defaults to the server's. */
+  comicCacheBytes?: number;
   /** The server's clock (how long it keeps a Listing's Releases); defaults to the system clock. */
   clock?: Clock;
 }
@@ -49,6 +51,7 @@ async function start(
     fileLimits: options.fileLimits,
     search: { stillSearchingAfterMs: options.stillSearchingAfterMs },
     clock: options.clock,
+    comicCacheBytes: options.comicCacheBytes,
   });
   const url = await app.listen({ host: "127.0.0.1", port: 0 });
 
