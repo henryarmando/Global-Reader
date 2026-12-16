@@ -5,8 +5,11 @@ import { createServer, createStandInConnector, type Clock, type Connector, type 
 
 export interface TestServerOptions {
   passphrase?: string;
-  /** Defaults to one stand-in Connector with its built-in Listings. */
-  connectors?: Connector[];
+  /**
+   * Defaults to one stand-in Connector with its built-in Listings. A function is called on
+   * every start with the data directory, for Connectors that keep files there.
+   */
+  connectors?: Connector[] | ((dataDir: string) => Connector[]);
   /** Limits for the file safety gate; defaults to the server's. */
   fileLimits?: Partial<FileLimits>;
   /** How long before a Source counts as "still searching"; defaults to the server's own. */
@@ -50,7 +53,10 @@ async function start(
   const app = await createServer({
     passphrase,
     dataDir,
-    connectors: options.connectors ?? [createStandInConnector()],
+    connectors:
+      typeof options.connectors === "function"
+        ? options.connectors(dataDir)
+        : (options.connectors ?? [createStandInConnector()]),
     fileLimits: options.fileLimits,
     search: { stillSearchingAfterMs: options.stillSearchingAfterMs },
     clock: options.clock,
