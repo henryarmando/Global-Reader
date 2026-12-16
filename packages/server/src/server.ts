@@ -24,6 +24,7 @@ import { registerLibraryRoutes } from "./library";
 import { registerTitleRoutes } from "./title-page";
 import { DEFAULT_RELEASE_CACHE_TIMING, ReleaseCache, type ReleaseCacheTiming } from "./release-cache";
 import { DEFAULT_DETAILS_CACHE_TIMING, DetailsCache, type DetailsCacheTiming } from "./details-cache";
+import { ReleaseContents } from "./release-contents";
 import type { Clock } from "./connectors/rate-limiter";
 import { KnownTitles } from "./known-titles";
 
@@ -42,7 +43,7 @@ export interface ServerOptions {
   comicCacheBytes?: number;
   /** How long Sources get to answer a search. */
   search?: SearchTiming;
-  /** The time, for how long a Listing's Releases and details are kept; the system clock unless a test gives one. */
+  /** The time, for how long a Listing's Releases and details, and a Release's content, are kept; the system clock unless a test gives one. */
   clock?: Clock;
   /** How long a Listing's Releases are kept; defaults to DEFAULT_RELEASE_CACHE_TIMING. */
   releaseCache?: Partial<ReleaseCacheTiming>;
@@ -69,6 +70,7 @@ export async function createServer(options: ServerOptions): Promise<FastifyInsta
     (connector, url) => download(connector, url, "comic", fileLimits),
     options.comicCacheBytes ?? DEFAULT_COMIC_CACHE_BYTES,
   );
+  const releaseContents = new ReleaseContents(options.clock);
   const releaseCache = new ReleaseCache(options.clock, { ...DEFAULT_RELEASE_CACHE_TIMING, ...options.releaseCache });
   const detailsCache = new DetailsCache(options.clock, { ...DEFAULT_DETAILS_CACHE_TIMING, ...options.detailsCache });
 
@@ -86,7 +88,7 @@ export async function createServer(options: ServerOptions): Promise<FastifyInsta
 
       // Covers, page images and text documents, through the file safety gate.
       // The signed URL is the permission (see file-urls.ts), so no device token here.
-      await api.register(sourceFileRoutes(registry, fileUrls, fileLimits, comics));
+      await api.register(sourceFileRoutes(registry, releaseContents, fileUrls, fileLimits, comics));
 
       // Everything registered below needs a device token.
       await api.register(async (protectedApi) => {
@@ -128,7 +130,7 @@ export async function createServer(options: ServerOptions): Promise<FastifyInsta
           },
         );
 
-        await protectedApi.register(releaseContentRoute(registry, fileUrls, comics));
+        await protectedApi.register(releaseContentRoute(registry, releaseContents, fileUrls, comics));
         protectedApi.get("/preferences", async () => preferences.get());
 
         protectedApi.patch<{ Body: unknown }>("/preferences", async (req, reply) => {

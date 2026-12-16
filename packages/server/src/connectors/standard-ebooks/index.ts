@@ -10,8 +10,11 @@
 //   - EPUB:    GET the book's "compatible epub" link, which answers with an
 //              interstitial page whose <meta http-equiv="refresh"> points at
 //              the same file with a short-lived ?download-token=. That token
-//              URL is the Release content; it is resolved on each request and
-//              must not be stored.
+//              URL (good for about 30 seconds) is the Release content. It is
+//              resolved each time content is asked for and never stored; the
+//              server shares one answer between an open's content and file
+//              requests for up to 30 seconds and asks again once the token has
+//              expired (see release-contents.ts).
 // Search results and book URLs also include placeholders: books Standard
 // Ebooks hasn't produced, such as ones not yet in the U.S. public domain
 // ("not-pd"). They have no cover, date or download, so they are not Listings.
@@ -163,6 +166,12 @@ export function createStandardEbooksConnector(options: StandardEbooksOptions = {
         throw new Error(`Standard Ebooks' download page for ${releaseId} gave no link to the EPUB file (${downloadUrl})`);
       }
       return { kind: "text", format: "epub", url: new URL(target, BASE).href };
+    },
+
+    // The EPUB comes through the same throttled, plainly named fetch as the pages.
+    fetchFile(url, signal) {
+      if (!url.startsWith(`${BASE}/ebooks/`)) throw new Error(`not a Standard Ebooks file URL: ${url}`);
+      return fetch(url, { headers: { "user-agent": USER_AGENT }, signal });
     },
   };
 }
