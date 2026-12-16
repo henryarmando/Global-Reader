@@ -160,37 +160,54 @@ class MangaDexConnector implements Connector {
     signal?: AbortSignal,
   ): Promise<Release[]> {
     if (!UUID.test(listingId)) throw new ListingNotFoundError(this.source.id, listingId);
-    const releases: Release[] = [];
-    for (let offset = 0; offset + FEED_PAGE <= COLLECTION_WINDOW; offset += FEED_PAGE) {
-      const params = new URLSearchParams();
-      for (const lang of languages ?? []) params.append("translatedLanguage[]", lang);
-      for (const group of this.#excludedGroups) params.append("excludedGroups[]", group);
-      params.append("includes[]", "scanlation_group");
-      params.append("order[volume]", "asc");
-      params.append("order[chapter]", "asc");
-      params.append("limit", String(FEED_PAGE));
-      params.append("offset", String(offset));
-      // The feed hides pornographic chapters unless asked; the Listing was already rating-filtered.
-      for (const rating of Object.keys(RATINGS)) params.append("contentRating[]", rating);
-      // No includeExternalUrl or includeEmptyPages filter: chapters read on an official platform
-      // (MANGA Plus, VIZ…) have no pages here and become External Releases; other empty ones are dropped.
-      params.append("includeUnavailable", "0");
+    // The first page gives the total; the rest are asked for together, each
+    // still waiting its turn under the 5-a-second limit.
+    const first = await this.#feedPage(listingId, languages, 0, signal);
+    const offsets: number[] = [];
+    for (let offset = FEED_PAGE; offset < first.total && offset + FEED_PAGE <= COLLECTION_WINDOW; offset += FEED_PAGE)
+      offsets.push(offset);
+    const rest = await Promise.all(offsets.map((offset) => this.#feedPage(listingId, languages, offset, signal)));
 
-      let page: { data: ChapterEntity[]; total: number };
-      try {
-        page = (await this.#getJson(`${API}/manga/${listingId}/feed?${params}`, signal)) as typeof page;
-      } catch (error) {
-        if (error instanceof MangaDexError && error.status === 404)
-          throw new ListingNotFoundError(this.source.id, listingId);
-        throw error;
-      }
+    const releases: Release[] = [];
+    for (const page of [first, ...rest]) {
       for (const chapter of page.data) {
         const release = toRelease(chapter, listingId, this.source.id);
         if (release && (!languages || languages.includes(release.language))) releases.push(release);
       }
-      if (offset + FEED_PAGE >= page.total) break;
     }
     return releases;
+  }
+
+  /** One page of a Listing's chapter feed, oldest Volume and Chapter first. */
+  async #feedPage(
+    listingId: string,
+    languages: string[] | undefined,
+    offset: number,
+    signal?: AbortSignal,
+  ): Promise<{ data: ChapterEntity[]; total: number }> {
+    const params = new URLSearchParams();
+    for (const lang of languages ?? []) params.append("translatedLanguage[]", lang);
+    for (const group of this.#excludedGroups) params.append("excludedGroups[]", group);
+    params.append("includes[]", "scanlation_group");
+    params.append("order[volume]", "asc");
+    params.append("order[chapter]", "asc");
+    params.append("limit", String(FEED_PAGE));
+    params.append("offset", String(offset));
+    // The feed hides pornographic chapters unless asked; the Listing was already rating-filtered.
+    for (const rating of Object.keys(RATINGS)) params.append("contentRating[]", rating);
+    // No includeExternalUrl or includeEmptyPages filter: chapters read on an official platform
+    // (MANGA Plus, VIZ…) have no pages here and become External Releases; other empty ones are dropped.
+    params.append("includeUnavailable", "0");
+    try {
+      return (await this.#getJson(`${API}/manga/${listingId}/feed?${params}`, signal)) as {
+        data: ChapterEntity[];
+        total: number;
+      };
+    } catch (error) {
+      if (error instanceof MangaDexError && error.status === 404)
+        throw new ListingNotFoundError(this.source.id, listingId);
+      throw error;
+    }
   }
 
   async getReleaseContent(releaseId: string, signal?: AbortSignal): Promise<ReleaseContent> {
