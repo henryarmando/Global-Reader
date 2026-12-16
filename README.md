@@ -64,16 +64,25 @@ On Windows, `scripts\windows\setup.cmd` does the install, build and passphrase f
 
 1. Get the repo onto your PC: `git clone`, or **Code → Download ZIP** on GitHub and unzip it (for example into `E:\Global Reader`).
 2. Double-click `scripts\windows\setup.cmd`. It checks for Node.js 22.13 or newer and offers to install the current LTS with winget. It then runs `npm ci` and `npm run build`, asks for a passphrase, and creates the shortcuts. If Windows warns about a file from the internet, choose **More info → Run anyway**.
-3. Double-click **Global Reader** on the desktop. It starts the server in the background if it isn't running and opens the app in its own Edge or Chrome window. Enter the passphrase once.
+3. Double-click **Global Reader** on the desktop. It starts the server in the background if it isn't running and opens the app in its own Edge or Chrome window. Enter the passphrase once. The shortcut runs the prebuilt server bundle (`packages\server\dist\main.mjs`, as `npm start` does), so nothing is compiled at start.
 
 - **Stop Global Reader** stops the server. Closing the window leaves it running.
+- If the shortcut says Global Reader isn't set up or built, run `setup.cmd` again (for example after getting new code by hand).
 - Your data, the encrypted passphrase and `server.log` live in `%LOCALAPPDATA%\GlobalReader`, outside the repo, so updating the repo keeps them.
 - To update, get the new code and run `setup.cmd` again. To change the passphrase, run `setup.cmd -ResetPassphrase`.
 - The shortcut leaves out the made-up stand-in Source (`GLOBAL_READER_STAND_IN=0`) and listens on 127.0.0.1 only.
 
 ### Automatic updates
 
-When `E:\Global Reader` (or wherever you put it) is a **git clone** rather than an unzipped download, the **Global Reader** shortcut updates itself. Each time it starts the server, it pulls the latest `main` from GitHub. If anything changed, it runs `npm ci` and `npm run build` before starting. It checks only while the server is stopped, so stop and restart to pick up a new version. A failed pull (offline, say) or a failed build never blocks you: it logs why to `%LOCALAPPDATA%\GlobalReader\update.log` and starts the version you had. To switch off automatic updates, create an empty file named `no-auto-update` in that folder.
+When `E:\Global Reader` (or wherever you put it) is a **git clone** rather than an unzipped download, the **Global Reader** shortcut updates itself without slowing a normal start:
+
+- After it has opened the app, it fetches the latest `main` from GitHub in the background (`git fetch`) and doesn't wait for it.
+- The next time it starts the server, it moves to what was fetched, if anything is newer. It runs `npm ci` only when `package-lock.json` changed and `npm run build` only when something that goes into the build changed (anything under `packages\` except tests, the root `package.json`, or a `tsconfig`); `scripts\windows\update-steps.mjs` decides, and `scripts/windows/update-steps.test.ts` pins its rules. An update that changed only docs, tests or these scripts starts as fast as a normal start.
+- It updates only while the server is stopped, so a running server is never swapped out underneath you; stop and restart to pick up a new version. It moves only forward: commits of your own in the clone are left alone.
+- A failed fetch (offline, say), install or build never blocks you: it logs why to `%LOCALAPPDATA%\GlobalReader\update.log` and starts the version you had, going back to it if needed.
+- To switch off automatic updates, create an empty file named `no-auto-update` in that folder.
+
+The scripts in `scripts\windows` are written for Windows PowerShell 5.1, so they must stay ASCII-only with CRLF line endings (`.gitattributes` keeps the endings); `scripts/windows/file-format.test.ts` checks both.
 
 To switch an unzipped copy to a git clone (your Library, Reading Positions and passphrase live in `%LOCALAPPDATA%\GlobalReader`, so nothing is lost):
 
