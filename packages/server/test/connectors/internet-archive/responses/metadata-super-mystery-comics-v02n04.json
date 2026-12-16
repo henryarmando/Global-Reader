@@ -1,0 +1,229 @@
+{
+ "alternate_locations": {
+  "servers": [
+   {
+    "server": "dn760105.eu.archive.org",
+    "dir": "/0/items/super-mystery-comics-v02n04"
+   },
+   {
+    "server": "dn790007.ca.archive.org",
+    "dir": "/0/items/super-mystery-comics-v02n04"
+   }
+  ],
+  "workable": [
+   {
+    "server": "dn760105.eu.archive.org",
+    "dir": "/0/items/super-mystery-comics-v02n04"
+   },
+   {
+    "server": "dn790007.ca.archive.org",
+    "dir": "/0/items/super-mystery-comics-v02n04"
+   }
+  ]
+ },
+ "created": 1797379321,
+ "d1": "ia601601.us.archive.org",
+ "d2": "ia801601.us.archive.org",
+ "dir": "/31/items/super-mystery-comics-v02n04",
+ "files": [
+  {
+   "name": "Super-Mystery-Comics_v02n04.cbz",
+   "source": "original",
+   "format": "Comic Book ZIP",
+   "mtime": "1349424269",
+   "size": "38439976",
+   "md5": "9e8fe853bef30e78d8092bff74af9f62",
+   "crc32": "04d47ec2",
+   "sha1": "da9012587a2d2d84468c47874638782bcef0b082",
+   "filecount": "68"
+  },
+  {
+   "name": "Super-Mystery-Comics_v02n04.cbz_meta.txt",
+   "source": "original",
+   "format": "Metadata",
+   "mtime": "1349424269",
+   "size": "541",
+   "md5": "62dba80509a8d297c3033e4c6d793fd6",
+   "crc32": "e65d8d30",
+   "sha1": "6b3798877fff37e037398172d5628113eab2c9aa"
+  },
+  {
+   "name": "Super-Mystery-Comics_v02n04.djvu",
+   "source": "derivative",
+   "format": "DjVu",
+   "original": "Super-Mystery-Comics_v02n04_djvu.xml",
+   "mtime": "1349425206",
+   "size": "3098875",
+   "md5": "ec1c00c0cdc550ed2c032290b6e73d7b",
+   "crc32": "e32ad303",
+   "sha1": "fbe24333e07106690beb54bce1970fb625fb45b4"
+  },
+  {
+   "name": "Super-Mystery-Comics_v02n04.gif",
+   "source": "derivative",
+   "format": "Animated GIF",
+   "original": "Super-Mystery-Comics_v02n04_jp2.zip",
+   "mtime": "1349424852",
+   "size": "281913",
+   "md5": "fced9af2abb2250bb53f7026ed2910c3",
+   "crc32": "020666e7",
+   "sha1": "3514dd340a4f994b676fe8b082b459f62cdf7d31"
+  },
+  {
+   "name": "Super-Mystery-Comics_v02n04.pdf",
+   "source": "derivative",
+   "format": "Text PDF",
+   "original": "Super-Mystery-Comics_v02n04_djvu.xml",
+   "mtime": "1349425293",
+   "size": "4147707",
+   "md5": "e533b87bf02b89d6df971edd40710aad",
+   "crc32": "aee8f184",
+   "sha1": "878eaf36304eaf65c8d3bdc14354da5148f51b0a"
+  },
+  {
+   "name": "Super-Mystery-Comics_v02n04_abbyy.gz",
+   "source": "derivative",
+   "format": "Abbyy GZ",
+   "original": "Super-Mystery-Comics_v02n04_jp2.zip",
+   "mtime": "1349425089",
+   "size": "255909",
+   "md5": "90baa27ca95965c52bf36402a806c92c",
+   "crc32": "4f95bb53",
+   "sha1": "649372541d2c81fe017331d508be38694f10a765"
+  },
+  {
+   "name": "Super-Mystery-Comics_v02n04_djvu.txt",
+   "source": "derivative",
+   "format": "DjVuTXT",
+   "original": "Super-Mystery-Comics_v02n04.djvu",
+   "mtime": "1349425346",
+   "size": "16282",
+   "md5": "ddf293442529e71a18e69afbd9675cbf",
+   "crc32": "be49f55a",
+   "sha1": "1f37be2fde047dc6951cf1b193a7166bbaaf6ee3"
+  },
+  {
+   "name": "Super-Mystery-Comics_v02n04_djvu.xml",
+   "source": "derivative",
+   "format": "Djvu XML",
+   "original": "Super-Mystery-Comics_v02n04_abbyy.gz",
+   "mtime": "1349425101",
+   "size": "185022",
+   "md5": "76b4ec1f09fce7fca743548290e6f852",
+   "crc32": "73011dd7",
+   "sha1": "31695a89265555f42030b63cef11b870a31be392"
+  },
+  {
+   "name": "Super-Mystery-Comics_v02n04_jp2.zip",
+   "source": "derivative",
+   "format": "Single Page Processed JP2 ZIP",
+   "original": "Super-Mystery-Comics_v02n04.cbz",
+   "mtime": "1349424836",
+   "size": "26299685",
+   "md5": "cb19101456dae4892e2d1a46fb5d029a",
+   "crc32": "67dc1bad",
+   "sha1": "7f81c0d788e84c3e2d9aad1251455b2be394f330",
+   "filecount": "68"
+  },
+  {
+   "name": "Super-Mystery-Comics_v02n04_scandata.xml",
+   "source": "derivative",
+   "format": "Scandata",
+   "original": "Super-Mystery-Comics_v02n04_djvu.xml",
+   "mtime": "1454619389",
+   "size": "20468",
+   "md5": "1682f5a872ea40178ce6bb2851f8d11c",
+   "crc32": "e3fd562b",
+   "sha1": "026a5abb7968cde1d56c027e83285f42f80b6824"
+  },
+  {
+   "name": "__ia_thumb.jpg",
+   "source": "original",
+   "mtime": "1766304017",
+   "size": "28874",
+   "md5": "ff1f24b424973bbb4650cfc502ac54bb",
+   "crc32": "b3b19ae5",
+   "sha1": "350644dc5ea18b0ee36813abe2d7eac53e634418",
+   "format": "Item Tile"
+  },
+  {
+   "name": "super-mystery-comics-v02n04_archive.torrent",
+   "source": "metadata",
+   "btih": "9cb00a205daad4936c9c495bc006081f1de0d2cb",
+   "mtime": "1766304018",
+   "size": "6251",
+   "md5": "8905da6db42ea578a882b60d4e716664",
+   "crc32": "fce9da8d",
+   "sha1": "90ecb48ded6e1df0b6f307d4d8f5bb7bba771da1",
+   "format": "Archive BitTorrent"
+  },
+  {
+   "name": "super-mystery-comics-v02n04_files.xml",
+   "source": "original",
+   "format": "Metadata",
+   "md5": "2f1571154c139931768f2c6b7b9f5915",
+   "summation": "md5"
+  },
+  {
+   "name": "super-mystery-comics-v02n04_meta.sqlite",
+   "source": "original",
+   "mtime": "1467487340",
+   "size": "6144",
+   "format": "Metadata",
+   "md5": "8603161ae74ce48377a256e3fdac35dc",
+   "crc32": "c921c980",
+   "sha1": "9f9b64534660635f82a761e240b88810e65cb558"
+  },
+  {
+   "name": "super-mystery-comics-v02n04_meta.xml",
+   "source": "original",
+   "format": "Metadata",
+   "mtime": "1766304016",
+   "size": "1079",
+   "md5": "bcc4fef51f3c493dda1f7f368f97ec5a",
+   "crc32": "f0c4c0de",
+   "sha1": "946b94295ec296f63180cbe1e7a09e729f4bd9c2"
+  }
+ ],
+ "files_count": 15,
+ "item_last_updated": 1766304018,
+ "item_size": 72788726,
+ "metadata": {
+  "identifier": "super-mystery-comics-v02n04",
+  "language": "eng",
+  "mediatype": "texts",
+  "title": "Super Mystery Comics Issue v02n04",
+  "collection": [
+   "super-mystery-comics",
+   "ace-comics",
+   "comics",
+   "folkscanomy"
+  ],
+  "publicdate": "2012-10-05 08:04:21",
+  "uploader": "comicbookguy@textfiles.com",
+  "addeddate": "2012-10-05 08:04:21",
+  "identifier-access": "http://archive.org/details/super-mystery-comics-v02n04",
+  "identifier-ark": "ark:/13960/t1zc95w4m",
+  "ocr": "ABBYY FineReader 8.0",
+  "repub_state": "4",
+  "subject": [
+   "comics",
+   "comicscope",
+   "terrone",
+   "bridge",
+   "loved",
+   "carney",
+   "liquor",
+   "vou",
+   "favorite",
+   "favorites"
+  ],
+  "backup_location": "ia903908_22"
+ },
+ "server": "ia801601.us.archive.org",
+ "uniq": 682266965,
+ "workable_servers": [
+  "ia801601.us.archive.org",
+  "ia601601.us.archive.org"
+ ]
+}

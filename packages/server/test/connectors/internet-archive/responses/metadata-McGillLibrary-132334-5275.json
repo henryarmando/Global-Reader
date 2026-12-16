@@ -1,0 +1,197 @@
+{
+ "created": 1797379406,
+ "d1": "ia600707.us.archive.org",
+ "d2": "ia800707.us.archive.org",
+ "dir": "/16/items/McGillLibrary-132334-5275",
+ "files": [
+  {
+   "name": "132334.gif",
+   "source": "derivative",
+   "format": "Animated GIF",
+   "original": "132334_jp2.zip",
+   "mtime": "1457021596",
+   "size": "320470",
+   "md5": "5eaef42c6c1952ea15bc9152d257ddd2",
+   "crc32": "389d30c1",
+   "sha1": "74480dbf86b19859b1a7de30e73cdecf07e43dd9"
+  },
+  {
+   "name": "132334.pdf",
+   "source": "original",
+   "mtime": "1457020925",
+   "size": "37369049",
+   "md5": "4dbab45555651248b0d78e29a51f8521",
+   "crc32": "5b88ae67",
+   "sha1": "2bf16a5282a21df24f80f2ee4f90886d23511ed5",
+   "format": "Text PDF"
+  },
+  {
+   "name": "132334_abbyy.gz",
+   "source": "derivative",
+   "format": "Abbyy GZ",
+   "original": "132334_jp2.zip",
+   "mtime": "1457022486",
+   "size": "328222",
+   "md5": "ed69176604674770cb6a7fb5c94b4971",
+   "crc32": "6323cead",
+   "sha1": "8ed57002b4ac117bd74d2558131a4338adaf7b5a"
+  },
+  {
+   "name": "132334_djvu.txt",
+   "source": "derivative",
+   "format": "DjVuTXT",
+   "original": "132334_djvu.xml",
+   "mtime": "1457022506",
+   "size": "19663",
+   "md5": "ac9fd02b5ea90ec7b8fe4fa866f9ec8e",
+   "crc32": "52f7747d",
+   "sha1": "5e81746cb60fe3a9e7d89af6543a620a7963b7d5"
+  },
+  {
+   "name": "132334_djvu.xml",
+   "source": "derivative",
+   "format": "Djvu XML",
+   "original": "132334_abbyy.gz",
+   "mtime": "1457022498",
+   "size": "240560",
+   "md5": "020f0911ef4e78ba390d475d33ee84f2",
+   "crc32": "16ebda83",
+   "sha1": "7ed4a8bd033c2172254866bf19a1291c5f8f2e4b"
+  },
+  {
+   "name": "132334_jp2.zip",
+   "source": "derivative",
+   "format": "Single Page Processed JP2 ZIP",
+   "original": "132334.pdf",
+   "mtime": "1457021539",
+   "size": "69703909",
+   "md5": "f345a503b614ba6afddeb5f2c7d76898",
+   "crc32": "5b47e80f",
+   "sha1": "4019478d6b7ed28e40371b06c0f0a848f9bf3fc8",
+   "filecount": "52"
+  },
+  {
+   "name": "132334_scandata.xml",
+   "source": "derivative",
+   "format": "Scandata",
+   "original": "132334_djvu.xml",
+   "mtime": "1457022505",
+   "size": "15775",
+   "md5": "ca978193820ab5ebb088ea1bf41be860",
+   "crc32": "a475359e",
+   "sha1": "dbf79608267750bf2c7d3ee538a96e5cae997ea8"
+  },
+  {
+   "name": "McGillLibrary-132334-5275_archive.torrent",
+   "source": "metadata",
+   "btih": "f76ba68c2fe368b3c09d95f99f12ef3c7a89b0f4",
+   "mtime": "1530865120",
+   "size": "7412",
+   "md5": "c068db200449830f45def74bd4553d29",
+   "crc32": "7dde975e",
+   "sha1": "83111b74383bc1ffb99a57822b64627eebf18ea1",
+   "format": "Archive BitTorrent"
+  },
+  {
+   "name": "McGillLibrary-132334-5275_dc.xml",
+   "source": "original",
+   "format": "Dublin Core",
+   "mtime": "1457020955",
+   "size": "731",
+   "md5": "a00da7603636f762e1d43eab386d1466",
+   "crc32": "0c1bb1d9",
+   "sha1": "76476304f1f595d3c5967a1f7663ef07375f6cd8"
+  },
+  {
+   "name": "McGillLibrary-132334-5275_files.xml",
+   "source": "original",
+   "format": "Metadata",
+   "md5": "585ae3a32cc1fd18bcb49e8fe3371c66",
+   "summation": "md5"
+  },
+  {
+   "name": "McGillLibrary-132334-5275_marc.xml",
+   "source": "original",
+   "mtime": "1457020937",
+   "size": "4821",
+   "md5": "8eaf0e187cdf7d3135f6686d97456445",
+   "crc32": "ecd30d61",
+   "sha1": "f572767e0a6c7b410bc988df6f9ac0cf92321f85",
+   "format": "MARC"
+  },
+  {
+   "name": "McGillLibrary-132334-5275_meta.sqlite",
+   "source": "original",
+   "mtime": "1467502999",
+   "size": "9216",
+   "format": "Metadata",
+   "md5": "e5d808de3e615467f589b72b02700a67",
+   "crc32": "1ac86b5a",
+   "sha1": "4f641d4fd1ca7acbedfbc711e79f6a1732953dc7"
+  },
+  {
+   "name": "McGillLibrary-132334-5275_meta.xml",
+   "source": "original",
+   "mtime": "1485009762",
+   "size": "1386",
+   "format": "Metadata",
+   "md5": "a3d7e2969319e314ba5089ba129d9000",
+   "crc32": "17f6576c",
+   "sha1": "d100510a88d13f2b05f250ea39abfa91854f6052"
+  },
+  {
+   "name": "__ia_thumb.jpg",
+   "source": "original",
+   "mtime": "1530865119",
+   "size": "12085",
+   "md5": "58cb193ceb16fa4ff4c01592b19a0ea9",
+   "crc32": "cc0c338e",
+   "sha1": "da9c8f89b5b8c26ddf12faa47a92e117702ccb0b",
+   "format": "Item Tile",
+   "rotation": "0"
+  }
+ ],
+ "files_count": 14,
+ "item_last_updated": 1706496997,
+ "item_size": 108033299,
+ "metadata": {
+  "identifier": "McGillLibrary-132334-5275",
+  "contributor": "McGill University Library",
+  "creator": "McManus, George, 1884-1954",
+  "date": "1930",
+  "description": "48 unnumbered pages : chiefly illustrations ; 26 cm",
+  "language": "English",
+  "mediatype": "texts",
+  "publisher": "New York : Cupples and Leon Co.",
+  "collection": [
+   "mcgilluniversity",
+   "mcgilluniversityrarebooks",
+   "toronto"
+  ],
+  "subject": [
+   "Fathers -- Humor.",
+   "American wit and humor, Pictorial.",
+   "Caricatures and cartoons -- United States.",
+   "McGill University Library Digitized Title",
+   "Fathers",
+   "American wit and humor, Pictorial",
+   "Caricatures and cartoons"
+  ],
+  "publicdate": "2016-03-03 16:02:05",
+  "uploader": "digitization.library@mcgill.ca",
+  "addeddate": "2016-03-03 16:02:05",
+  "title": "Bringing up father",
+  "identifier-access": "http://archive.org/details/McGillLibrary-132334-5275",
+  "identifier-ark": "ark:/13960/t7tn1hp9m",
+  "ppi": "600",
+  "ocr": "ABBYY FineReader 11.0",
+  "repub_state": "4",
+  "backup_location": "ia906101_10"
+ },
+ "server": "ia800707.us.archive.org",
+ "uniq": 149180132,
+ "workable_servers": [
+  "ia800707.us.archive.org",
+  "ia600707.us.archive.org"
+ ]
+}
