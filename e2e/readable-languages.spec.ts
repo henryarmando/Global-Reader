@@ -2,7 +2,8 @@
 // stand-in Manga "Coral Dragon", modelled on Ruri Dragon: in English only on
 // official platforms (Chapters 1-4 on MANGA Plus, 1-2 on VIZ); readable here in
 // Vietnamese (Chapters 1-4), French (1-2) and Spanish (only Chapter 5).
-// Reserved for this spec and for Chapters that exist only in other languages.
+// Reserved for this spec: nothing readable in my languages, and Chapters only in
+// other languages (Chapter 5, read in Vietnamese).
 import type { Page } from "@playwright/test";
 import { expect, test } from "./support/own-server";
 import { E2E_PASSPHRASE } from "./support/passphrase";
@@ -22,6 +23,21 @@ async function openCoralDragon(page: Page) {
 const nothingReadable = (page: Page) => page.getByRole("region", { name: "Nothing readable in my languages" });
 const chapterList = (page: Page) => page.getByRole("list", { name: "Chapter List" });
 
+const chapterRow = (page: Page, name: string) =>
+  chapterList(page)
+    .getByRole("listitem")
+    .filter({ has: page.getByRole("link", { name, exact: true }) });
+
+const otherLanguageRow = (page: Page, name: string) =>
+  chapterList(page).getByRole("listitem").filter({ hasText: new RegExp(`^${name}(?!\\d)`) });
+
+/** Coral Dragon read in English and Vietnamese: Chapters 1-4 readable, Chapter 5 only in Spanish. */
+async function readInVietnamese(page: Page) {
+  await openCoralDragon(page);
+  await nothingReadable(page).getByRole("button", { name: "Vietnamese (4)" }).click();
+  await expect(chapterRow(page, "Chapter 4")).toContainText("Rong Scans");
+}
+
 test("says no English Chapters are readable here, where they are readable, and where English is official", async ({ page }) => {
   await openCoralDragon(page);
   const message = nothingReadable(page);
@@ -33,7 +49,16 @@ test("says no English Chapters are readable here, where they are readable, and w
   ]);
   await expect(message).toContainText("Official in English on MANGA Plus / VIZ");
   await expect(page.getByRole("checkbox", { name: "Show official links" })).not.toBeChecked();
-  await expect(chapterList(page)).toHaveCount(0);
+  // Each Chapter is still listed, by the languages it is readable in, with nothing to read here.
+  await expect(chapterList(page).getByRole("listitem")).toHaveText([
+    /^Chapter 1\s*Only in French \/ Vietnamese/,
+    /^Chapter 2\s*Only in French \/ Vietnamese/,
+    /^Chapter 3\s*Only in Vietnamese/,
+    /^Chapter 4\s*Only in Vietnamese/,
+    /^Chapter 5\s*Only in Spanish/,
+  ]);
+  await expect(chapterList(page).getByRole("link")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Download unread" })).toHaveCount(0);
 });
 
 test("adds a language in one click, and the Chapter List fills in", async ({ page }) => {
@@ -44,6 +69,7 @@ test("adds a language in one click, and the Chapter List fills in", async ({ pag
   await expect(nothingReadable(page)).toHaveCount(0);
   const rows = chapterList(page).getByRole("link", { name: /^Chapter \d/ });
   await expect(rows).toHaveText(["Chapter 1", "Chapter 2", "Chapter 3", "Chapter 4"]);
+  await expect(otherLanguageRow(page, "Chapter 5")).toContainText("Only in Spanish");
   await expect(chapterList(page)).toContainText("Rong Scans");
 
   // My languages are synced: the next visit keeps Vietnamese.
@@ -56,4 +82,50 @@ test("counts Chapters only on an official platform while official links are show
   await page.getByRole("checkbox", { name: "Show official links" }).check();
   await expect(chapterList(page)).toContainText("MANGA Plus");
   await expect(nothingReadable(page)).toHaveCount(0);
+});
+
+test("a Chapter only in another language is its own row, and adding that language in one click makes it readable", async ({ page }) => {
+  await readInVietnamese(page);
+  const five = otherLanguageRow(page, "Chapter 5");
+  await expect(five).toContainText("Only in Spanish");
+  await expect(five).not.toContainText("No Source has this Chapter");
+  await expect(five.getByRole("link")).toHaveCount(0);
+  await expect(five.getByRole("button", { name: /Download/ })).toHaveCount(0);
+
+  await five.getByRole("button", { name: "Add Spanish" }).click();
+  await expect(page.getByRole("group", { name: "My languages" }).getByText("Spanish", { exact: true })).toBeVisible();
+  await expect(chapterRow(page, "Chapter 5").getByRole("link", { name: "Chapter 5", exact: true })).toHaveAttribute(
+    "href",
+    /\/read\/stand-in\/coral-5-es$/,
+  );
+  await expect(chapterRow(page, "Chapter 5")).toContainText("Coral Scans ES");
+});
+
+test("lays out an other-language row's Chapter name and label apart, as on other rows", async ({ page }) => {
+  await readInVietnamese(page);
+  const five = otherLanguageRow(page, "Chapter 5");
+  const name = (await five.getByText("Chapter 5", { exact: true }).boundingBox())!;
+  const label = (await five.getByText("Only in Spanish", { exact: true }).boundingBox())!;
+  expect(label.x).toBeGreaterThan(name.x + name.width);
+});
+
+test("Download unread downloads the Chapters readable in my languages, not one only in another language", async ({ page }) => {
+  await readInVietnamese(page);
+  await page.getByRole("button", { name: "Download unread" }).click();
+  for (const n of [1, 2, 3, 4]) {
+    await expect(chapterRow(page, `Chapter ${n}`).getByText("Downloaded", { exact: true })).toBeVisible();
+  }
+  await expect(otherLanguageRow(page, "Chapter 5")).not.toContainText("Downloaded");
+});
+
+test("the last Chapter readable in my languages has no next Chapter, though a later one is in another language", async ({ page }) => {
+  await readInVietnamese(page);
+  await chapterRow(page, "Chapter 4").getByRole("link", { name: "Chapter 4", exact: true }).click();
+  await expect(page.getByText("Page 1 of 2")).toBeVisible();
+  await page.getByRole("button", { name: "Next page" }).click();
+  await expect(page.getByText("Page 2 of 2")).toBeVisible();
+  await expect(page.getByText("This is the last Chapter so far.")).toBeVisible();
+  await expect(page.getByRole("link", { name: /Next Chapter/ })).toHaveCount(0);
+  // Nothing to carry on into: going on past the last page stays here.
+  await expect(page.getByRole("button", { name: "Next page" })).toBeDisabled();
 });

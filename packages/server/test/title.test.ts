@@ -71,8 +71,13 @@ interface Gap {
   number: number;
   volume?: number;
 }
+interface OtherLanguage {
+  kind: "other-language";
+  chapter: { number?: number; volume?: number; title?: string };
+  languages: string[];
+}
 interface ChapterListResponse {
-  chapters: (Row | Gap)[];
+  chapters: (Row | OtherLanguage | Gap)[];
   languages: string[];
   scanlationGroups: { id: string; name: string }[];
   sources: { id: string; name: string }[];
@@ -89,7 +94,11 @@ async function chapterList(query: string): Promise<ChapterListResponse> {
 /** Compact view: chapter number (or "gap n") and the chosen Release's group. */
 function summary(list: ChapterListResponse): string[] {
   return list.chapters.map((e) =>
-    e.kind === "gap" ? `gap ${e.number}` : `${e.chapter.number ?? e.chapter.title} ${e.chosen.scanlationGroup?.id ?? "-"}`,
+    e.kind === "gap"
+      ? `gap ${e.number}`
+      : e.kind === "other-language"
+        ? `${e.chapter.number ?? e.chapter.title} only in ${e.languages.join("+")}`
+        : `${e.chapter.number ?? e.chapter.title} ${e.chosen.scanlationGroup?.id ?? "-"}`,
   );
 }
 
@@ -216,7 +225,7 @@ describe("Chapter List", () => {
       connectors: [source("a", [manga("hl")], [rel(10, "x", 10), rel(2, "x", 2), rel(9.5, "x", 9), rel(1, "x", 1), rel(9, "x", 8)])],
     });
     const list = await chapterList("");
-    expect(list.chapters.map((e) => (e.kind === "chapter" ? e.chapter.number : `gap ${e.number}`))).toEqual([
+    expect(list.chapters.map((e) => (e.kind === "gap" ? `gap ${e.number}` : e.chapter.number))).toEqual([
       1, 2, "gap 3", "gap 4", "gap 5", "gap 6", "gap 7", "gap 8", 9, 9.5, 10,
     ]);
   });
@@ -303,7 +312,7 @@ describe("Chapter List", () => {
         ),
       ],
     });
-    expect(summary(await chapterList("language=es"))).toEqual(["3 lumbre"]);
+    expect(summary(await chapterList("language=es"))).toEqual(["1 only in en", "2 only in en", "3 lumbre"]);
     expect(summary(await chapterList("language=en&language=es"))).toEqual(["1 fast", "2 old", "3 lumbre"]);
 
     const old = await chapterList("scanlationGroup=old");
@@ -329,11 +338,11 @@ describe("Chapter List", () => {
     expect(summary(await chapterList(""))).toEqual(["1 x", "1.5 x", "gap 2", "gap 3", "4 x", "4.5 x"]);
   });
 
-  it("shows no Gap for a Chapter that some Source has, only in another language", async () => {
+  it("shows a Chapter that some Source has only in another language as its own row, not a Gap", async () => {
     server = await startTestServer({
       connectors: [source("a", [manga("hl")], [rel(1, "x", 1), rel(2, "lumbre", 2, { language: "es" }), rel(3, "x", 3), rel(5, "x", 5)])],
     });
-    expect(summary(await chapterList(""))).toEqual(["1 x", "3 x", "gap 4", "5 x"]);
+    expect(summary(await chapterList(""))).toEqual(["1 x", "2 only in es", "3 x", "gap 4", "5 x"]);
   });
 
   it("groups Chapters under their Volume when known", async () => {
@@ -449,7 +458,7 @@ describe("asking Sources for a Title's Releases", () => {
 
     expect(summary(await chapterList("language=en"))).toEqual(["1 x", "2 y"]);
     expect(summary(await chapterList("language=en&scanlationGroup=x"))).toEqual(["1 x"]);
-    expect(summary(await chapterList("language=es&sort=newest"))).toEqual(["2 x"]);
+    expect(summary(await chapterList("language=es&sort=newest"))).toEqual(["2 x", "1 only in en"]);
     expect(calls.count).toBe(1);
   });
 

@@ -1,14 +1,14 @@
 // The Chapter List rule: merge every Release of a Title into one ordered list
 // with one chosen Release per Chapter. See GLOSSARY.md (Chapter List, Gap).
 import { inLanguages, languageCode } from "./language";
-import { isExternal, sameRelease, type Chapter, type ChapterList, type ChapterListRow, type Gap, type Release, type ReleaseRef } from "./index";
+import { isExternal, sameRelease, type Chapter, type ChapterList, type ChapterListRow, type Gap, type OtherLanguageChapter, type Release, type ReleaseRef } from "./index";
 
 export interface ChapterListOptions {
   /** Only Releases in these languages (see inLanguages: "en" takes in "en-US"). Omitted means every language. */
   languages?: string[];
   /** The Title's preferred Scanlation Group: its Release is chosen whenever it has one. */
   preferredGroupId?: string;
-  /** Only Chapters this Scanlation Group has released, showing its Release. Gaps are kept. */
+  /** Only Chapters this Scanlation Group has released, showing its Release. Gaps are kept; Chapters only in other languages are not. */
   scanlationGroupId?: string;
   /** Oldest-first (story order) unless "newest". */
   sort?: "oldest" | "newest";
@@ -34,6 +34,8 @@ export interface ChapterListOptions {
  *   Filtering by a Scanlation Group shows that group's Release, external or not.
  * - A Chapter without a number sorts by release date after the numbered
  *   Chapter it follows; extras with the same title share a row.
+ * - A Chapter with no Release in `languages` but Releases in others is an
+ *   `other-language` row naming those languages, never read, downloaded or next.
  * - A whole-number Chapter between the lowest and highest known one that no
  *   Source has in any language is a Gap; missing decimal Chapters are not.
  * - `groupChanged` marks the row (in story order) where the chosen group changes
@@ -43,31 +45,35 @@ export function buildChapterList(releases: Release[], options: ChapterListOption
   const { languages, scanlationGroupId, preferredGroupId, sort = "oldest" } = options;
   const read = new Set(options.readChapters);
   const known = options.showExternal ? releases : releases.filter((r) => !isExternal(r));
-  const readable = known.filter((r) => !languages || inLanguages(languages, r.language));
+  const mine = (r: Release) => !languages || inLanguages(languages, r.language);
 
   const chapters = new Map<string, Release[]>();
-  for (const release of readable) {
+  for (const release of known) {
     const key = chapterKey(release);
     chapters.set(key, [...(chapters.get(key) ?? []), release]);
   }
 
-  const numbered: ChapterListRow[] = [];
-  const extras: ChapterListRow[] = [];
+  const numbered: Placed[] = [];
+  const extras: Placed[] = [];
   for (const candidates of chapters.values()) {
-    const row = toRow(candidates, { scanlationGroupId, preferredGroupId }, read.has(chapterKey(candidates[0]!)));
-    (row.chapter.number === undefined ? extras : numbered).push(row);
+    const readable = candidates.filter(mine);
+    const row = readable.length
+      ? toRow(readable, { scanlationGroupId, preferredGroupId }, read.has(chapterKey(candidates[0]!)))
+      : toOtherLanguage(candidates);
+    const placed = { row, at: Math.min(...(readable.length ? readable : candidates).map(time)) };
+    (row.chapter.number === undefined ? extras : numbered).push(placed);
   }
-  numbered.sort((a, b) => a.chapter.number! - b.chapter.number!);
 
   const rows = placeExtras(numbered, extras);
   let lastReadable: ChapterListRow | undefined;
   for (const row of rows) {
-    if (isExternal(row.chosen)) continue;
+    if (row.kind !== "chapter" || isExternal(row.chosen)) continue;
     if (lastReadable) row.groupChanged = groupOf(row) !== groupOf(lastReadable);
     lastReadable = row;
   }
 
-  const shown = scanlationGroupId ? rows.filter((r) => groupOf(r) === scanlationGroupId) : rows;
+  // Filtering by a Scanlation Group leaves out Chapters only in other languages, as it does other groups' Chapters.
+  const shown = scanlationGroupId ? rows.filter((r) => r.kind === "chapter" && groupOf(r) === scanlationGroupId) : rows;
   const list = withGaps(shown, gapsBetween(known));
   return sort === "newest" ? list.reverse() : list;
 }
@@ -181,17 +187,35 @@ function toRow(
   };
 }
 
-/** Puts each unnumbered Chapter after the last numbered Chapter released before it. */
-function placeExtras(numbered: ChapterListRow[], extras: ChapterListRow[]): ChapterListRow[] {
-  const firstSeen = (row: ChapterListRow) => Math.min(...[row.chosen, ...row.alternatives].map(time));
-  const placed = numbered.map((row) => ({ row, anchor: row.chapter.number!, extra: 0, at: firstSeen(row) }));
-  for (const row of extras) {
-    const at = firstSeen(row);
+/** A Chapter List row before it is placed, with when its first Release shown came out. */
+interface Placed {
+  row: ChapterListRow | OtherLanguageChapter;
+  at: number;
+}
+
+/** Orders numbered Chapters by number and puts each unnumbered one after the last numbered Chapter released before it. */
+function placeExtras(numbered: Placed[], extras: Placed[]): (ChapterListRow | OtherLanguageChapter)[] {
+  const placed = numbered.map(({ row, at }) => ({ row, anchor: row.chapter.number!, extra: 0, at }));
+  for (const { row, at } of extras) {
     const before = placed.filter((p) => !p.extra && p.at <= at).map((p) => p.anchor);
     placed.push({ row, anchor: before.length ? Math.max(...before) : -Infinity, extra: 1, at });
   }
   placed.sort((a, b) => a.anchor - b.anchor || a.extra - b.extra || a.at - b.at);
   return placed.map((p) => p.row);
+}
+
+/** A Chapter with Releases only in languages other than mine. */
+function toOtherLanguage(candidates: Release[]): OtherLanguageChapter {
+  const sorted = [...candidates].sort((a, b) => time(b) - time(a));
+  const newest = sorted[0]!;
+  return {
+    kind: "other-language",
+    chapter: {
+      ...newest.chapter,
+      volume: newest.chapter.volume ?? sorted.find((r) => r.chapter.volume !== undefined)?.chapter.volume,
+    },
+    languages: [...new Set(sorted.map((r) => languageCode(r.language)))].sort(),
+  };
 }
 
 /**
@@ -221,7 +245,7 @@ function gapsBetween(releases: Release[]): Gap[] {
 }
 
 /** Inserts each Gap before the first row with a higher Chapter number. */
-function withGaps(rows: ChapterListRow[], gaps: Gap[]): ChapterList {
+function withGaps(rows: (ChapterListRow | OtherLanguageChapter)[], gaps: Gap[]): ChapterList {
   const list: ChapterList = [];
   let next = 0;
   for (const row of rows) {
