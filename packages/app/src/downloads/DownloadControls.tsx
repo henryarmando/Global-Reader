@@ -6,6 +6,11 @@ import { shortChapterName } from "../chapter-display";
 import { downloadChapters, downloadKey, removeDownload, type DownloadRecord, type TitleSnapshot } from "./downloads";
 
 
+/** The rows of the Chapter List as shown that can be downloaded: never one only on an official platform. */
+function downloadable(snapshot: TitleSnapshot | undefined): ChapterListRow[] {
+  return (snapshot?.rows ?? []).filter((r) => !isExternal(r.chosen));
+}
+
 /** How a download of the Chapter `name` is going, with a progress bar while it runs. */
 export function DownloadState({ record, name }: { record: DownloadRecord; name: string }) {
   return (
@@ -92,29 +97,34 @@ export function ChapterDownload({
 
 /** Downloads a Volume's rows. */
 export function VolumeDownload({ volume, snapshot }: { volume: number; snapshot?: TitleSnapshot }) {
+  const inVolume = downloadable(snapshot).filter((r) => r.chapter.volume === volume);
+  // A Volume of Chapters only in other languages, only on official platforms, or Gaps has nothing to download.
+  if (snapshot && inVolume.length === 0) return null;
   return (
     <button
       type="button"
       className="quiet"
       disabled={!snapshot}
-      onClick={() => snapshot && void downloadChapters(snapshot, snapshot.rows.filter((r) => r.chapter.volume === volume))}
+      onClick={() => snapshot && void downloadChapters(snapshot, inVolume)}
     >
       Download Volume {volume}
     </button>
   );
 }
 
-/** Downloads every unread Chapter, or a range of Chapters. */
+/** Downloads every unread Chapter, or a range of Chapters; nothing to show when no Chapter can be downloaded. */
 export function TitleDownloads({ snapshot }: { snapshot?: TitleSnapshot }) {
-  const numbers = [...new Set((snapshot?.rows ?? []).flatMap((r) => (r.chapter.number === undefined ? [] : [r.chapter.number])))];
+  const rows = downloadable(snapshot);
+  const numbers = [...new Set(rows.flatMap((r) => (r.chapter.number === undefined ? [] : [r.chapter.number])))];
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
+  if (snapshot && rows.length === 0) return null;
   const first = from || String(numbers[0] ?? "");
   const last = to || String(numbers.at(-1) ?? "");
   function downloadRange() {
     if (!snapshot) return;
     const [low, high] = [Number(first), Number(last)].sort((a, b) => a - b);
-    const inRange = snapshot.rows.filter((r) => r.chapter.number !== undefined && r.chapter.number >= low! && r.chapter.number <= high!);
+    const inRange = rows.filter((r) => r.chapter.number !== undefined && r.chapter.number >= low! && r.chapter.number <= high!);
     void downloadChapters(snapshot, inRange);
   }
   return (
@@ -123,7 +133,7 @@ export function TitleDownloads({ snapshot }: { snapshot?: TitleSnapshot }) {
         type="button"
         className="quiet"
         disabled={!snapshot}
-        onClick={() => snapshot && void downloadChapters(snapshot, snapshot.rows.filter((r) => !r.read))}
+        onClick={() => snapshot && void downloadChapters(snapshot, rows.filter((r) => !r.read))}
       >
         Download unread
       </button>

@@ -24,6 +24,11 @@ export function languageName(code: string): string {
   }
 }
 
+/** Adds one language to my languages: what each "Add {language}" button does. */
+export function addingLanguage(languages: string[], onLanguagesChange: (languages: string[]) => void) {
+  return (language: string) => onLanguagesChange([...languages, language]);
+}
+
 export function LanguageFilter({
   available,
   chosen,

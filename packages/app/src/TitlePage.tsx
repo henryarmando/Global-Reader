@@ -32,13 +32,16 @@ import { downloadedTitles, OfflineChapterList, OfflineNotice } from "./downloads
 import {
   chapterName,
   Credit,
+  entryKey,
   ExternalLinkOut,
   ExternalMark,
+  gapLabel,
+  hasReadableChapter,
   OnlyInLanguages,
   ReleaseLink,
   UnavailableSources,
 } from "./chapter-display";
-import { LanguageFilter } from "./language-filter";
+import { addingLanguage, LanguageFilter } from "./language-filter";
 import { NothingReadable } from "./nothing-readable";
 import { LibraryToggle, positionLabel, StatusSelect } from "./library-controls";
 import { BookTitlePage, isTextMedia } from "./BookTitlePage";
@@ -335,7 +338,7 @@ function ChapterListSection({
     }
   }
 
-  const addLanguage = (language: string) => onLanguagesChange([...languages, language]);
+  const addLanguage = addingLanguage(languages, onLanguagesChange);
   const answer = list.kind === "ready" ? list.value : undefined;
   const sources = new Map((answer?.sources ?? []).map((s) => [s.id, s]));
   const downloads = useDownloads();
@@ -386,17 +389,22 @@ function ChapterListSection({
         </p>
       )}
       {answer && <UnavailableSources sources={answer.unavailableSources} what="Chapters" />}
-      {answer && !answer.chapters.some((c) => c.kind === "chapter") && (
-        <NothingReadable languages={languages} byLanguage={answer.chaptersByLanguage} onAddLanguage={addLanguage} />
+      {answer && !hasReadableChapter(answer.chapters) && (
+        <NothingReadable
+          languages={languages}
+          byLanguage={answer.chaptersByLanguage}
+          group={offered.groups.find((g) => g.id === groupId)?.name}
+          onAddLanguage={addLanguage}
+        />
       )}
-      {/* Nothing to download while no Chapter is readable in my languages. */}
-      {answer && answer.chapters.some((c) => c.kind === "chapter") && <TitleDownloads snapshot={snapshot} />}
+      {/* Shows nothing while no Chapter can be downloaded. */}
+      {answer && <TitleDownloads snapshot={snapshot} />}
       {answer && answer.chapters.length > 0 && (
         <ul className="chapter-list" aria-label="Chapter List">
           {answer.chapters.map((chapter, i) => {
             const volume = volumeOf(chapter);
             const previous = i > 0 ? volumeOf(answer.chapters[i - 1]!) : undefined;
-            const key = entryKey(chapter);
+            const key = entryKey(chapter, i);
             return [
               volume !== undefined && volume !== previous && (
                 <li key={`volume-${volume}-${i}`} role="presentation" className="volume">
@@ -433,18 +441,12 @@ function volumeOf(chapter: ChapterList[number]): number | undefined {
   return chapter.kind === "gap" ? chapter.volume : chapter.chapter.volume;
 }
 
-function entryKey(entry: ChapterList[number]): string {
-  if (entry.kind === "gap") return `gap-${entry.number}`;
-  if (entry.kind === "other-language") return `other-${entry.chapter.number ?? entry.chapter.title}`;
-  return `row-${entry.chosen.sourceId}-${entry.chosen.id}`;
-}
-
 function GapRow({ gap }: { gap: Gap }) {
   return (
     <li className="chapter-row gap">
       <div className="chapter-main">
         <span className="chapter-name">Chapter {gap.number}</span>
-        <span className="credit">No Source has this Chapter</span>
+        <span className="credit">{gapLabel(gap)}</span>
       </div>
     </li>
   );

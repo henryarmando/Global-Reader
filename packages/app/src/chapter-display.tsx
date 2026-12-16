@@ -2,7 +2,9 @@
 import {
   isExternal,
   type Chapter,
+  type ChapterList,
   type ChapterListRow,
+  type Gap,
   type ExternalLink,
   type OtherLanguageChapter,
   type Release,
@@ -142,6 +144,47 @@ export function UnavailableSources({ sources = [], what }: { sources?: Source[];
   );
 }
 
+/** Whether a Chapter List has any Chapter readable in my languages (a row of kind `chapter`). */
+export function hasReadableChapter(chapters: ChapterList): boolean {
+  return chapters.some((c) => c.kind === "chapter");
+}
+
+/** "No English or Vietnamese Chapters readable here": wherever a Title has nothing readable in my languages. */
+export function nothingReadableText(languages: readonly string[]): string {
+  const names = [...new Set(languages)].map(languageName).join(" or ");
+  return names ? `No ${names} Chapters readable here` : "No Chapters readable here";
+}
+
+/** What a Gap says: missing everywhere, or only on an official platform while official links are hidden. */
+export function gapLabel(gap: Gap): string {
+  return gap.officialOnly ? "Not readable here (official only)" : "No Source has this Chapter";
+}
+
+/** A React key for a Chapter List entry, unique within the list (`index` tells apart extras with the same name). */
+export function entryKey(entry: ChapterList[number], index: number): string {
+  if (entry.kind === "gap") return `gap-${entry.number}`;
+  if (entry.kind === "other-language") return `other-${entry.chapter.number ?? entry.chapter.title}-${index}`;
+  return `row-${entry.chosen.sourceId}-${entry.chosen.id}`;
+}
+
+/** Adds one language to my synced languages, in one click. */
+export function AddLanguageButton({
+  language,
+  onAddLanguage,
+  children,
+}: {
+  language: string;
+  onAddLanguage: (language: string) => void;
+  /** The button's text; "Add {language}" unless given. */
+  children?: ReactNode;
+}) {
+  return (
+    <button type="button" className="quiet" title={`Add ${languageName(language)} to my languages`} onClick={() => onAddLanguage(language)}>
+      {children ?? `Add ${languageName(language)}`}
+    </button>
+  );
+}
+
 /**
  * What a Chapter only in other languages shows after its name: those languages, and
  * a button to add each to my languages in one click (then the Chapter is readable).
@@ -160,15 +203,7 @@ export function OnlyInLanguages({
     <>
       <span className={className}>Only in {entry.languages.map(languageName).join(" / ")}</span>
       {entry.languages.map((language) => (
-        <button
-          key={language}
-          type="button"
-          className="quiet"
-          title={`Add ${languageName(language)} to my languages`}
-          onClick={() => onAddLanguage(language)}
-        >
-          Add {languageName(language)}
-        </button>
+        <AddLanguageButton key={language} language={language} onAddLanguage={onAddLanguage} />
       ))}
     </>
   );

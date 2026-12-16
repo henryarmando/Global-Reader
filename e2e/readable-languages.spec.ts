@@ -1,7 +1,8 @@
 // What the Chapter List says when nothing is readable in my languages, with the
 // stand-in Manga "Coral Dragon", modelled on Ruri Dragon: in English only on
 // official platforms (Chapters 1-4 on MANGA Plus, 1-2 on VIZ); readable here in
-// Vietnamese (Chapters 1-4), French (1-2) and Spanish (only Chapter 5).
+// Vietnamese (Chapters 1-4), French (1-2) and Spanish (only Chapter 5). Chapters 1-4
+// are Volume 1, Chapter 5 Volume 2.
 // Reserved for this spec: nothing readable in my languages, and Chapters only in
 // other languages (Chapter 5, read in Vietnamese).
 import type { Page } from "@playwright/test";
@@ -48,6 +49,9 @@ test("says no English Chapters are readable here, where they are readable, and w
     "Spanish (1)",
   ]);
   await expect(message).toContainText("Official in English on MANGA Plus / VIZ");
+  // The note names the platforms only: it is no link (ADR 0008), so it shows no link arrow either.
+  await expect(message).not.toContainText("↗");
+  await expect(message.getByRole("link")).toHaveCount(0);
   await expect(page.getByRole("checkbox", { name: "Show official links" })).not.toBeChecked();
   // Each Chapter is still listed, by the languages it is readable in, with nothing to read here.
   await expect(chapterList(page).getByRole("listitem")).toHaveText([
@@ -82,6 +86,26 @@ test("counts Chapters only on an official platform while official links are show
   await page.getByRole("checkbox", { name: "Show official links" }).check();
   await expect(chapterList(page)).toContainText("MANGA Plus");
   await expect(nothingReadable(page)).toHaveCount(0);
+  // Still nothing to download: every English Chapter is read on its platform.
+  await expect(page.getByRole("button", { name: "Download unread" })).toHaveCount(0);
+  await expect(page.getByRole("combobox", { name: "From Chapter" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /^Download Volume/ })).toHaveCount(0);
+});
+
+test("offers to download a Volume only when it has a Chapter readable in my languages", async ({ page }) => {
+  await readInVietnamese(page);
+  await expect(page.getByRole("button", { name: "Download Volume 1" })).toBeVisible();
+  // Volume 2 is only Chapter 5, only in Spanish.
+  await expect(page.getByRole("heading", { name: "Volume 2" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Download Volume 2" })).toHaveCount(0);
+});
+
+test("filtering by a Scanlation Group with no Chapters in my languages says so, not that nothing is readable", async ({ page }) => {
+  await readInVietnamese(page);
+  await page.getByRole("combobox", { name: "Scanlation Group" }).selectOption({ label: "Coral Scans ES" });
+  await expect(page.getByText("Coral Scans ES has no Chapters in English or Vietnamese.")).toBeVisible();
+  await expect(nothingReadable(page)).toHaveCount(0);
+  await expect(page.getByText(/Chapters readable here/)).toHaveCount(0);
 });
 
 test("a Chapter only in another language is its own row, and adding that language in one click makes it readable", async ({ page }) => {

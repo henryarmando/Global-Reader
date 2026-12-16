@@ -236,7 +236,8 @@ export async function registerTitleRoutes(
       // External Releases are hidden unless I ask for official links (ADR 0007).
       const showExternal = preferences.showOfficialLinks;
       const releases = showExternal ? all : all.filter((r) => !isExternal(r));
-      const chapters = buildChapterList(releases, {
+      // Given every Release, so a Gap only on an official platform can say so.
+      const chapters = buildChapterList(all, {
         showExternal,
         languages,
         preferredGroupId: preferredGroups.get(refs),

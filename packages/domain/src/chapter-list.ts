@@ -74,7 +74,7 @@ export function buildChapterList(releases: Release[], options: ChapterListOption
 
   // Filtering by a Scanlation Group leaves out Chapters only in other languages, as it does other groups' Chapters.
   const shown = scanlationGroupId ? rows.filter((r) => r.kind === "chapter" && groupOf(r) === scanlationGroupId) : rows;
-  const list = withGaps(shown, gapsBetween(known));
+  const list = withGaps(shown, gapsBetween(known, releases));
   return sort === "newest" ? list.reverse() : list;
 }
 
@@ -234,9 +234,11 @@ function toOtherLanguage(candidates: Release[]): OtherLanguageChapter {
 /**
  * Every missing whole-number Chapter between the lowest and highest known one.
  * Counts Releases in every language: a Chapter some Source has, even only in a
- * language I don't read, is not a Gap.
+ * language I don't read, is not a Gap. A Gap that `all` (hidden External
+ * Releases included) has on an official platform is marked `officialOnly`.
  */
-function gapsBetween(releases: Release[]): Gap[] {
+function gapsBetween(releases: Release[], all: Release[]): Gap[] {
+  const official = new Set(all.filter(isExternal).map((r) => r.chapter.number));
   const known = new Map<number, Chapter>();
   for (const { chapter } of releases) {
     if (chapter.number === undefined) continue;
@@ -251,7 +253,9 @@ function gapsBetween(releases: Release[]): Gap[] {
     // A Gap sits in a Volume only when the Chapters on both sides agree on it.
     const volume = before.volume === after.volume ? before.volume : undefined;
     for (let n = Math.floor(before.number!) + 1; n < after.number!; n++) {
-      gaps.push(volume === undefined ? { kind: "gap", number: n } : { kind: "gap", number: n, volume });
+      const gap: Gap = volume === undefined ? { kind: "gap", number: n } : { kind: "gap", number: n, volume };
+      if (official.has(n)) gap.officialOnly = true;
+      gaps.push(gap);
     }
   }
   return gaps;

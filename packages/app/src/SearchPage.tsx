@@ -9,7 +9,7 @@ import {
 } from "@global-reader/domain";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { getLibrary, getPreferences, search, setPreferences, UnauthorizedError } from "./api";
-import { languageName } from "./language-filter";
+import { nothingReadableText } from "./chapter-display";
 import { LibraryToggle } from "./library-controls";
 import { followLink, titleHref } from "./router";
 
@@ -212,7 +212,7 @@ function TitleCard({
           </p>
         )}
         {title.readableInMyLanguages === false && (
-          <p className="meta not-readable">{nothingReadable(languages)}</p>
+          <p className="meta not-readable">{nothingReadableText(languages)}</p>
         )}
         <p className="meta sources">
           {[...new Set(title.listings.map((l) => sourceNames.get(l.sourceId) ?? l.sourceId))].join(" · ")}
@@ -226,12 +226,6 @@ function TitleCard({
       </div>
     </li>
   );
-}
-
-/** The mark on a Title with nothing readable in my languages, worded as on its Chapter List. */
-function nothingReadable(languages: string[]): string {
-  const names = [...new Set(languages)].map(languageName).join(" or ");
-  return names ? `No ${names} Chapters readable here` : "No Chapters readable here";
 }
 
 function chapterLabel(latest: LatestChapter): string {

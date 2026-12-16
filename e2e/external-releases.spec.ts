@@ -35,7 +35,7 @@ async function showOfficialLinks(page: Page, on: boolean) {
   await (on ? toggle.check() : toggle.uncheck());
 }
 
-test("by default official links are hidden: Releases readable here are chosen and a Chapter only on an official platform is a Gap", async ({
+test("by default official links are hidden: Releases readable here are chosen and a Chapter only on an official platform is a Gap saying so", async ({
   page,
 }) => {
   await openSignalFire(page);
@@ -50,7 +50,8 @@ test("by default official links are hidden: Releases readable here are chosen an
     );
     await expect(row.getByRole("button", { name: `Download Chapter ${n}` })).toBeEnabled();
   }
-  await expect(rowNamed(page, "Chapter 3")).toContainText("No Source has this Chapter");
+  await expect(rowNamed(page, "Chapter 3")).toContainText("Not readable here (official only)");
+  await expect(rowNamed(page, "Chapter 3")).not.toContainText("No Source has this Chapter");
   await expect(chapterList(page)).not.toContainText("MANGA Plus");
   await expect(chapterList(page)).not.toContainText("New group");
   await expect(chapterRow(page, "Chapter 1").getByRole("button", { name: "Other Releases" })).toHaveCount(0);
@@ -96,7 +97,7 @@ test("with official links on, a Chapter only on an official platform links out, 
   await expect(page.getByRole("checkbox", { name: "Show official links" })).toBeChecked();
   await expect(rowNamed(page, "Chapter 3").getByRole("link", { name: "Only on MANGA Plus" })).toBeVisible();
   await showOfficialLinks(page, false);
-  await expect(rowNamed(page, "Chapter 3")).toContainText("No Source has this Chapter");
+  await expect(rowNamed(page, "Chapter 3")).toContainText("Not readable here (official only)");
 });
 
 async function readToEnd(page: Page, name: string) {
@@ -144,7 +145,7 @@ test("lays out the Chapter name and label apart on a Gap and on a row only on an
     const labelBox = (await label.boundingBox())!;
     expect(labelBox.x).toBeGreaterThan(nameBox.x + nameBox.width);
   };
-  await apart(three.getByText("No Source has this Chapter", { exact: true }));
+  await apart(three.getByText("Not readable here (official only)", { exact: true }));
   await showOfficialLinks(page, true);
   const link = three.getByRole("link", { name: "Only on MANGA Plus" });
   await expect(link).toBeVisible();

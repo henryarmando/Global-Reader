@@ -264,6 +264,11 @@ export interface Gap {
   number: ChapterNumber;
   /** The Volume the Gap falls in, when the Chapters on both sides agree on one. */
   volume?: Volume["number"];
+  /**
+   * True when the Chapter is only on an official platform while official links are hidden
+   * (ADR 0007): not readable here, but not missing everywhere either.
+   */
+  officialOnly?: true;
 }
 
 export interface ChapterListRow {

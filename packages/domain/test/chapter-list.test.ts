@@ -99,6 +99,14 @@ describe("External Releases are hidden unless asked for", () => {
     expect(describeList(buildChapterList(releases(), { languages: ["en"] }))).toEqual(["1 Scans", "gap 2", "3 Scans"]);
   });
 
+  it("marks a Gap that is only on an official platform as official only, unlike one no Source has", () => {
+    const list = buildChapterList([...releases(), release({ number: 5 }, SCANS, 12)], { languages: ["en"] });
+    expect(list.filter((e) => e.kind === "gap")).toEqual([
+      { kind: "gap", number: 2, officialOnly: true },
+      { kind: "gap", number: 4 },
+    ]);
+  });
+
   it("filtering by an external-only group shows no Chapters", () => {
     const list = buildChapterList(releases(), { languages: ["en"], scanlationGroupId: MANGA_PLUS.id });
     expect(rowsOf(list)).toEqual([]);
