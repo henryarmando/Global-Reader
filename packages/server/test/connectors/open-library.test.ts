@@ -221,6 +221,40 @@ describe("Open Library Connector", () => {
     expect(() => connector(fetch).fetchFile!("https://example.org/file.epub")).toThrow();
   });
 
+  it("opens a work a search just found asking Open Library only for its description, and archive.org nothing", async () => {
+    const fetch = replayFetch();
+    const c = connector(fetch);
+    await c.search({ text: "dracula" });
+    const searched = fetch.requests.length;
+    const details = await c.getListingDetails("OL85892W");
+    const releases = [...(await c.getReleases("OL85892W")), ...(await c.getReleases("OL46717222W"))];
+    expect(fetch.requests.slice(searched).map((r) => r.url)).toEqual(["https://openlibrary.org/works/OL85892W.json"]);
+    // The same as asking afresh.
+    expect(details).toEqual(await connector().getListingDetails("OL85892W"));
+    const fresh = connector();
+    expect(releases).toEqual([...(await fresh.getReleases("OL85892W")), ...(await fresh.getReleases("OL46717222W"))]);
+  });
+
+  it("asks again once what a search found is ten minutes old", async () => {
+    const fetch = replayFetch();
+    const clock = fakeClock();
+    const c = createOpenLibraryConnector({ fetch, clock, now: () => RECORDED_ON });
+    await c.search({ text: "dracula" });
+    await clock.sleep(10 * 60_000);
+    const searched = fetch.requests.length;
+    await c.getReleases("OL85892W");
+    expect(fetch.requests.slice(searched).map((r) => new URL(r.url).pathname)).toEqual(["/advancedsearch.php"]);
+  });
+
+  it("asks archive.org once for the scans of works whose Releases are asked for together, as a Title's Listings are", async () => {
+    const fetch = replayFetch();
+    const c = connector(fetch);
+    const [stoker, other] = await Promise.all([c.getReleases("OL85892W"), c.getReleases("OL46717222W")]);
+    expect(fetch.requests.map((r) => new URL(r.url).pathname)).toEqual(["/advancedsearch.php"]);
+    expect(stoker).toEqual(await connector().getReleases("OL85892W"));
+    expect(other).toEqual(await connector().getReleases("OL46717222W"));
+  });
+
   it("is registered by default and can be switched off", () => {
     const ids = (env: NodeJS.ProcessEnv) => defaultConnectors(env).map((c) => c.source.id);
     expect(ids({})).toContain("open-library");
