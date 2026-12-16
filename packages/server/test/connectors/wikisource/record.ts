@@ -36,7 +36,7 @@ const recordingFetch = async (url: string, init?: RequestInit): Promise<Response
 
 function kindOf(url: string): string {
   if (url.startsWith("https://ws-export.")) return "ws-export";
-  if (url.includes("list=search")) return "search";
+  if (url.includes("generator=search")) return "generator-search";
   return url.includes("titles=Index") ? "indexes" : "works";
 }
 
