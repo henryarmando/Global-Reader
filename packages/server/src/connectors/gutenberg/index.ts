@@ -189,6 +189,7 @@ function toListing(book: Book): Listing {
     coverUrl: gutenbergUrls.cover(book.id),
     contentRating: "Safe",
     status: "Completed",
+    languages: book.languages,
   };
 }
 

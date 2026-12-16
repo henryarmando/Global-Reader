@@ -236,6 +236,16 @@ button:disabled {
   font-weight: 700;
 }
 
+/* A search result with nothing readable in my languages. */
+.not-readable {
+  justify-self: start;
+  padding: 0.1rem 0.45rem;
+  border: 1px solid var(--rule);
+  border-radius: 0.3rem;
+  background: var(--paper-raised);
+  font-weight: 600;
+}
+
 a {
   color: var(--accent);
 }

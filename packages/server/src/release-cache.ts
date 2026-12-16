@@ -51,6 +51,16 @@ export class ReleaseCache {
     return this.#ask(connector, listingId, key);
   }
 
+  /**
+   * The Releases kept for a Listing, fresh or old but still usable, without asking
+   * its Source; undefined when none are kept. Search uses them to tell whether a
+   * Title has anything readable in my languages.
+   */
+  kept(sourceId: string, listingId: string): Release[] | undefined {
+    const kept = this.#kept.get(`${sourceId}\u0000${listingId}`);
+    return kept && this.clock.now() - kept.fetchedAt < this.timing.keepForMs ? kept.releases : undefined;
+  }
+
   #ask(connector: Connector, listingId: string, key: string): Promise<Release[]> {
     const asking = this.#asking.get(key);
     if (asking) return asking;

@@ -136,7 +136,7 @@ class MangaDexConnector implements Connector {
 
     const body = (await this.#getJson(`${API}/manga?${params}`, signal)) as { data: MangaEntity[] };
     return body.data
-      .map((manga) => searchListing(toDetails(manga)))
+      .map((manga) => searchListingOf(manga))
       .filter((l) => wanted.includes(l.mediaType))
       .filter((l) => !contentRatings || contentRatings.includes(l.contentRating));
   }
@@ -362,6 +362,8 @@ interface MangaEntity {
     status: string | null;
     contentRating: string;
     tags: { attributes: { name: Record<string, string>; group: string } }[];
+    /** Every language the manga has a chapter in, chapters on official platforms included. */
+    availableTranslatedLanguages?: (string | null)[];
   };
   relationships: Relationship[];
 }
@@ -380,6 +382,17 @@ interface ChapterEntity {
     readableAt?: string | null;
   };
   relationships: Relationship[];
+}
+
+/**
+ * A search answer's Listing. Its languages are MangaDex's list of every language with a
+ * chapter, official-platform ones too: enough to tell a Title has nothing in my languages.
+ */
+function searchListingOf(manga: MangaEntity): Listing {
+  const listing = searchListing(toDetails(manga));
+  const languages = manga.attributes.availableTranslatedLanguages;
+  if (!Array.isArray(languages)) return listing;
+  return { ...listing, languages: languages.filter((l): l is string => typeof l === "string" && l !== "") };
 }
 
 function toDetails(manga: MangaEntity): ListingDetails {

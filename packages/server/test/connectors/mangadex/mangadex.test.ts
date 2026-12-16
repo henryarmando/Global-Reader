@@ -23,7 +23,7 @@ function connect(options: ReplayOptions & { clock?: Clock; excludedGroups?: stri
 
 
 describe("MangaDex search", () => {
-  it("finds Listings with English titles, authors, cover, Media Type, Content Rating and status", async () => {
+  it("finds Listings with English titles, authors, cover, Media Type, Content Rating, status and the languages of their chapters", async () => {
     const { connector } = connect();
     const [magus] = await connector.search({ text: MAGUS_QUERY });
     expect(magus).toEqual({
@@ -36,6 +36,8 @@ describe("MangaDex search", () => {
       contentRating: "Safe",
       alternateTitles: expect.arrayContaining(["魔法使いの嫁", "Mahou Tsukai no Yome", "The Magician's Bride"]),
       status: "Ongoing",
+      // Every language with a chapter, official-platform ones too: search can only rule others out.
+      languages: ["es-la", "es", "pt-br", "en", "ru", "tr", "hu", "ja"],
     });
     expect(magus!.alternateTitles).not.toContain(magus!.title);
     expect(magus!.latestChapter).toBeUndefined();
