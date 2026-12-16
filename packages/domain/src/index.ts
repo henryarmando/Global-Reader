@@ -346,6 +346,11 @@ export interface Preferences {
   swiftReading: SwiftReadingSettings;
   /** How many Chapters after the one I'm reading are downloaded for offline reading; 0 is off. */
   autoDownloadNext: number;
+  /**
+   * Show External Releases (Chapters read only on an official platform) as links out.
+   * Off by default (ADR 0007): the Chapter List then shows only Releases readable here.
+   */
+  showOfficialLinks: boolean;
 }
 
 /** The most Chapters auto-download fetches ahead. */
@@ -362,6 +367,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   textReader: DEFAULT_TEXT_READER_SETTINGS,
   swiftReading: DEFAULT_SWIFT_READING_SETTINGS,
   autoDownloadNext: 0,
+  showOfficialLinks: false,
 };
 
 // ---- Image reader ----

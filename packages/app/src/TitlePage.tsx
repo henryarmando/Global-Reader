@@ -1,13 +1,14 @@
 // The Title page: a Title's details and its one Chapter List merged across all its Listings.
-import type {
-  ChapterListRow,
-  Gap,
-  LibraryItem,
-  ReadingPosition,
-  Release,
-  Source,
-  Title,
-  TitleDetails,
+import {
+  isExternal,
+  type ChapterListRow,
+  type Gap,
+  type LibraryItem,
+  type ReadingPosition,
+  type Release,
+  type Source,
+  type Title,
+  type TitleDetails,
 } from "@global-reader/domain";
 import { useCallback, useEffect, useState } from "react";
 import {
@@ -75,6 +76,9 @@ function OnlineTitlePage({
 }) {
   const [title, setTitle] = useState<Load<TitleDetails>>({ kind: "loading" });
   const [languages, setLanguages] = useState<string[] | null>(null);
+  /** The "Show official links" checkbox, and the setting the server has saved, which the Chapter List follows. */
+  const [showOfficialLinks, setShowOfficialLinks] = useState(false);
+  const [savedOfficialLinks, setSavedOfficialLinks] = useState(false);
   const [position, setPosition] = useState<ReadingPosition | null>(null);
   /** My Library item for this Title: null when it isn't in my Library, undefined until known. */
   const [item, setItem] = useState<LibraryItem | null | undefined>(undefined);
@@ -105,7 +109,12 @@ function OnlineTitlePage({
       (e) => fail(e, ""),
     );
     getPreferences().then(
-      (prefs) => live && setLanguages(prefs.languages),
+      (prefs) => {
+        if (!live) return;
+        setShowOfficialLinks(prefs.showOfficialLinks);
+        setSavedOfficialLinks(prefs.showOfficialLinks);
+        setLanguages(prefs.languages);
+      },
       (e) => {
         fail(e, "");
         if (live) setLanguages([]);
@@ -121,6 +130,16 @@ function OnlineTitlePage({
     try {
       await setPreferences({ languages: next });
     } catch (e) {
+      fail(e, "");
+    }
+  }
+
+  async function changeShowOfficialLinks(next: boolean) {
+    setShowOfficialLinks(next);
+    try {
+      setSavedOfficialLinks((await setPreferences({ showOfficialLinks: next })).showOfficialLinks);
+    } catch (e) {
+      setShowOfficialLinks(!next);
       fail(e, "");
     }
   }
@@ -182,6 +201,9 @@ function OnlineTitlePage({
               title={title.value}
               languages={languages}
               onLanguagesChange={changeLanguages}
+              showOfficialLinks={showOfficialLinks}
+              listedOfficialLinks={savedOfficialLinks}
+              onShowOfficialLinksChange={changeShowOfficialLinks}
               onFail={(e) => fail(e, "")}
             />
           )}
@@ -253,17 +275,29 @@ function ChapterListSection({
   title,
   languages,
   onLanguagesChange,
+  showOfficialLinks,
+  listedOfficialLinks,
+  onShowOfficialLinksChange,
   onFail,
 }: {
   titleId: Title["id"];
   title: TitleDetails;
   languages: string[];
   onLanguagesChange: (languages: string[]) => void;
+  /** External Releases (read only on an official platform) are listed only when this is on (ADR 0007). */
+  showOfficialLinks: boolean;
+  /** The saved setting: the Chapter List is asked for again when it changes. */
+  listedOfficialLinks: boolean;
+  onShowOfficialLinksChange: (show: boolean) => void;
   onFail: (e: unknown) => void;
 }) {
   const [sort, setSort] = useState<ChapterSort>("oldest");
   const [groupId, setGroupId] = useState("");
-  const { list, refreshFailed, offered, reload } = useChapterList(titleId, { languages, groupId, sort }, onFail);
+  const { list, refreshFailed, offered, reload } = useChapterList(
+    titleId,
+    { languages, groupId, sort, showOfficialLinks: listedOfficialLinks },
+    onFail,
+  );
 
   async function choose(release: Release) {
     if (!release.scanlationGroup) return;
@@ -303,6 +337,14 @@ function ChapterListSection({
             <option value="newest">Newest first</option>
           </select>
         </label>
+        <label>
+          <input
+            type="checkbox"
+            checked={showOfficialLinks}
+            onChange={(e) => onShowOfficialLinksChange(e.target.checked)}
+          />{" "}
+          Show official links
+        </label>
       </div>
 
       {list.kind === "loading" && <p className="status">Loading Chapters…</p>}
@@ -334,6 +376,8 @@ function ChapterListSection({
               ),
               chapter.kind === "gap" ? (
                 <GapRow key={key} gap={chapter} />
+              ) : isExternal(chapter.chosen) ? (
+                <OfficialOnlyRow key={key} row={chapter} sources={sources} />
               ) : (
                 <ChapterRow
                   key={key}
@@ -362,6 +406,26 @@ function GapRow({ gap }: { gap: Gap }) {
     <li className="chapter-row gap">
       <span className="chapter-name">Chapter {gap.number}</span>
       <span className="credit">No Source has this Chapter</span>
+    </li>
+  );
+}
+
+/**
+ * A Chapter read only on an official platform, shown only while official links
+ * are on: like a Gap, since it can't be read or downloaded here, with a link out.
+ */
+function OfficialOnlyRow({ row, sources }: { row: ChapterListRow; sources: Map<string, Source> }) {
+  const { external } = row.chosen;
+  return (
+    <li className="chapter-row gap official-only">
+      <span className="chapter-name">{chapterName(row)}</span>
+      {external && (
+        <ExternalLinkOut external={external} className="quiet">
+          Only on {external.platform}
+          <span aria-hidden="true"> ↗</span>
+        </ExternalLinkOut>
+      )}
+      <Credit release={row.chosen} sources={sources} />
     </li>
   );
 }
@@ -409,7 +473,7 @@ function ChapterRow({
                   <ExternalMark external={release.external} />
                 </ExternalLinkOut>
               )}
-              {release.scanlationGroup && (
+              {release.scanlationGroup && !release.external && (
                 <button
                   type="button"
                   className="quiet"

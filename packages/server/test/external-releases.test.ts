@@ -65,9 +65,40 @@ async function rows(path: string, token: string, query = ""): Promise<ChapterLis
   return chapters.filter((c): c is ChapterListRow => c.kind === "chapter");
 }
 
+async function showOfficialLinks(token: string, on: boolean) {
+  const res = await server!.fetch("/api/preferences", { method: "PATCH", token, json: { showOfficialLinks: on } });
+  expect(res.status).toBe(200);
+}
+
 describe("External Releases", () => {
-  it("list in the Chapter List with the official platform and its link, crediting the group", async () => {
+  it("are hidden by default on every device: showing official links is a synced preference, off until turned on", async () => {
+    const { token } = await start([]);
+    const pc = await server!.logIn();
+    expect(await (await server!.fetch("/api/preferences", { token })).json()).toMatchObject({ showOfficialLinks: false });
+    await showOfficialLinks(token, true);
+    expect(await (await server!.fetch("/api/preferences", { token: pc })).json()).toMatchObject({ showOfficialLinks: true });
+    const refused = await server!.fetch("/api/preferences", { method: "PATCH", token: pc, json: { showOfficialLinks: "yes" } });
+    expect(refused.status).toBe(400);
+  });
+
+  it("are hidden by default: a Chapter only on an official platform is a Gap, and the platform's group isn't offered", async () => {
+    const { token, path } = await start([
+      release("f1", 1, "Fans", 1),
+      release("x1", 1, "MangaPlus", 5, { external: MANGA_PLUS }),
+      release("x2", 2, "MangaPlus", 6, { external: MANGA_PLUS }),
+      release("f3", 3, "Fans", 7),
+    ]);
+    const res = await server!.fetch(`${path}/chapters`, { token });
+    const answer = (await res.json()) as { chapters: (ChapterListRow | Gap)[]; scanlationGroups: { id: string }[] };
+    expect(answer.chapters.map((c) => (c.kind === "gap" ? `gap ${c.number}` : c.chosen.id))).toEqual(["f1", "gap 2", "f3"]);
+    expect((answer.chapters[0] as ChapterListRow).alternatives).toEqual([]);
+    expect(answer.scanlationGroups.map((g) => g.id)).toEqual(["Fans"]);
+  });
+
+  it("list in the Chapter List with the official platform and its link, crediting the group, once official links are shown", async () => {
     const { token, path } = await start([release("x1", 1, "MangaPlus", 1, { external: MANGA_PLUS })]);
+    expect(await rows(path, token)).toEqual([]);
+    await showOfficialLinks(token, true);
     const [row] = await rows(path, token);
     expect(row!.chosen).toMatchObject({
       id: "x1",
@@ -77,11 +108,12 @@ describe("External Releases", () => {
     });
   });
 
-  it("give way to a Release readable here unless the preferred group's Release is the external one", async () => {
+  it("give way to a Release readable here, even when the preferred group's Release is the external one", async () => {
     const { token, path } = await start([
       release("x1", 1, "MangaPlus", 5, { external: MANGA_PLUS }),
       release("f1", 1, "Fans", 1),
     ]);
+    await showOfficialLinks(token, true);
     let [row] = await rows(path, token);
     expect(row!.chosen.id).toBe("f1");
     expect(row!.alternatives.map((r: Release) => r.id)).toEqual(["x1"]);
@@ -93,7 +125,7 @@ describe("External Releases", () => {
     });
     expect(res.status).toBeLessThan(300);
     [row] = await rows(path, token);
-    expect(row!.chosen.id).toBe("x1");
+    expect(row!.chosen.id).toBe("f1");
   });
 
   it("have no content here: the content route says where to read them instead", async () => {

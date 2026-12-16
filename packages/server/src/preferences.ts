@@ -36,6 +36,7 @@ const VALID: { [K in keyof Preferences]: (value: unknown) => value is Preference
   carryOnToNextChapter: (v): v is boolean => typeof v === "boolean",
   textReader: isTextReaderSettings,
   swiftReading: isSwiftReadingSettings,
+  showOfficialLinks: (v): v is boolean => typeof v === "boolean",
   autoDownloadNext: (v): v is number => Number.isInteger(v) && (v as number) >= 0 && (v as number) <= AUTO_DOWNLOAD_MAX,
 };
 
