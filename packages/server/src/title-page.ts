@@ -288,7 +288,11 @@ export async function registerTitleRoutes(
   }
 
   api.get<{ Params: { titleId: string } }>("/titles/:titleId/reading-position", async (req, reply) =>
-    answer(reply, async () => ({ position: positions.get(refsOf(req.params.titleId)) ?? null })),
+    answer(reply, async () => ({
+      position: positions.get(refsOf(req.params.titleId)) ?? null,
+      // So a reader opened cold turns pages the right way before the Title's details answer.
+      mediaType: deps.titles.mediaTypeOf(req.params.titleId),
+    })),
   );
 
   /** Saves where I am. The newest update wins when devices disagree; the answer is the position that stands. */

@@ -6,6 +6,7 @@ import type {
   ChapterListRow,
   ExternalLink,
   ImageChapterContent,
+  MediaType,
   ReadingPosition,
   Release,
   Source,
@@ -16,7 +17,17 @@ import type {
 } from "@global-reader/domain";
 import { nextChapter, pageToResume, rowOf, sameRelease } from "@global-reader/domain";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ExternalReleaseError, getChapterList, type ChapterListAnswer, getReadingPosition, getReleaseContent, getTitle, keptPosition, knownTitle, UnauthorizedError } from "./api";
+import {
+  ExternalReleaseError,
+  getChapterList,
+  type ChapterListAnswer,
+  getReadingStart,
+  getReleaseContent,
+  getTitle,
+  keptPosition,
+  knownTitle,
+  UnauthorizedError,
+} from "./api";
 import { autoDownloadAfter, openDownload, type OpenedDownload } from "./downloads/downloads";
 import { ImageReader } from "./ImageReader";
 import { PdfReader } from "./PdfReader";
@@ -27,6 +38,8 @@ import { chapterName, Credit, ExternalLinkOut, ExternalMark, NextChapter } from 
 interface Loaded {
   /** The Title's details: missing until they answer, as the pages don't wait for them. */
   title?: TitleDetails;
+  /** The Title's Media Type, known before its details answer (from my Reading Position's answer, or the download). */
+  mediaType?: MediaType;
   pages: ImageChapterContent["pages"];
   /** The Chapter List row this Release is in, when the Chapter List shows it. */
   row?: ChapterListRow;
@@ -123,9 +136,11 @@ async function open(titleId: Title["id"], release: ReleaseRef): Promise<Opening>
   list.catch(() => {});
   const first = Promise.all([
     download ? download.content : getReleaseContent(release.sourceId, release.id),
-    kept ? orKept(getReadingPosition(titleId), keptPositionIn(titleId, kept.row)) : getReadingPosition(titleId),
+    kept
+      ? orKept(getReadingStart(titleId), { position: keptPositionIn(titleId, kept.row), mediaType: kept.title.mediaType })
+      : getReadingStart(titleId),
   ]).then(
-    ([content, position]): Loaded | string => {
+    ([content, { position, mediaType }]): Loaded | string => {
       if (content.kind === "image" && content.pages.length === 0) {
         download?.close();
         return "This Chapter has no pages.";
@@ -136,6 +151,7 @@ async function open(titleId: Title["id"], release: ReleaseRef): Promise<Opening>
         : kept?.row.chapter;
       return {
         title: kept?.title ?? knownTitle(titleId),
+        mediaType,
         pages: content.kind === "image" ? content.pages : [],
         rows: [],
         chapter: known,
@@ -155,6 +171,12 @@ async function open(titleId: Title["id"], release: ReleaseRef): Promise<Opening>
   );
   return { first, title, list };
 }
+
+/**
+ * Shows `now` (what `placed` made of what was shown), keeping the Title's details if they
+ * answered meanwhile: nothing else changes what is shown while the Chapter List is asked for.
+ */
+const showPlaced = (now: Loaded) => (s: Loaded): Loaded => ({ ...now, title: s.title ?? now.title });
 
 /** What the Chapter List adds to a Release being read. */
 function placed(shown: Loaded, list: ChapterListAnswer, release: ReleaseRef): Loaded {
@@ -189,26 +211,34 @@ export function ReaderPage({
     setState((s) => (s.kind === "ready" ? { kind: "ready", value: change(s.value) } : s));
   }, []);
 
+  /** Sends me to unlock when the server no longer knows this device; true then. */
+  const locked = (e: unknown): boolean => {
+    if (!(e instanceof UnauthorizedError)) return false;
+    onLocked();
+    return true;
+  };
+
   /** Asks for the Chapter List again to find the next Chapter; true while it stays unsure. */
   const findNext = useCallback(async (): Promise<boolean> => {
     let list: ChapterListAnswer;
     try {
       list = await getChapterList(titleId, { sort: "oldest" });
     } catch (e) {
-      if (e instanceof UnauthorizedError) onLocked();
+      locked(e);
       return true;
     }
     const shown = loaded.current;
     if (!shown) return true;
-    update((s) => placed(s, list, release));
-    return placed(shown, list, release).nextUnsure;
+    const now = placed(shown, list, release);
+    update(showPlaced(now));
+    return now.nextUnsure;
   }, []);
 
   useEffect(() => {
     let live = true;
     let opened: OpenedDownload | undefined;
     const failed = (e: unknown) => {
-      if (e instanceof UnauthorizedError) onLocked();
+      locked(e);
       if (live && e instanceof ExternalReleaseError) setState({ kind: "external", external: e.external });
       else if (live) setState({ kind: "failed", message: "This Chapter couldn't be loaded." });
     };
@@ -230,14 +260,12 @@ export function ReaderPage({
         if (live && ready) update((s) => ({ ...s, title }));
         return title;
       });
-      details.catch((e: unknown) => {
-        if (e instanceof UnauthorizedError) onLocked();
-      });
+      details.catch(locked);
       void Promise.all([shown, list]).then(
         async ([ready, list]) => {
           if (!live || !ready) return;
           const now = placed(ready, list, release);
-          update((s) => placed(s, list, release));
+          update(showPlaced(now));
           // A Source failing one request (as MangaDex does now and then deep into a long
           // feed) mustn't make this look like the last Chapter: ask again a few times.
           if (now.nextUnsure) {
@@ -254,7 +282,7 @@ export function ReaderPage({
           }
         },
         async (e: unknown) => {
-          if (e instanceof UnauthorizedError) return onLocked();
+          if (locked(e)) return;
           if (!live || !(await shown)) return;
           // Without a Chapter List the next Chapter isn't known yet: offer to ask again.
           update((s) => ({ ...s, findingNext: false, nextUnsure: true }));
@@ -295,7 +323,7 @@ export function ReaderPage({
           release={release}
           content={state.value.text}
           position={state.value.position}
-          chapter={{ ...state.value, mediaType: state.value.title?.mediaType, findNext }}
+          chapter={{ ...state.value, mediaType: state.value.title?.mediaType ?? state.value.mediaType, findNext }}
           chapterName={state.value.row ? chapterName(state.value.row) : "Chapter"}
           onLocked={onLocked}
         />
@@ -324,7 +352,7 @@ export function ReaderPage({
         <ImageReader
           titleId={titleId}
           release={release}
-          chapter={{ ...state.value, mediaType: state.value.title?.mediaType, findNext }}
+          chapter={{ ...state.value, mediaType: state.value.title?.mediaType ?? state.value.mediaType, findNext }}
           onLocked={onLocked}
         />
       )}

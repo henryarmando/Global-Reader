@@ -240,7 +240,15 @@ export function getReleaseContent(sourceId: Release["sourceId"], releaseId: Rele
 
 /** Where I am in a Title, synced across my devices; null before I read it. */
 export async function getReadingPosition(titleId: Title["id"]): Promise<ReadingPosition | null> {
-  return (await call<{ position: ReadingPosition | null }>(`${titlePath(titleId)}/reading-position`)).position;
+  return (await getReadingStart(titleId)).position;
+}
+
+/**
+ * Where I am in a Title, with its Media Type, which the server knows without asking a
+ * Source: what the reader needs to turn pages the right way before the details answer.
+ */
+export function getReadingStart(titleId: Title["id"]): Promise<{ position: ReadingPosition | null; mediaType?: MediaType }> {
+  return call(`${titlePath(titleId)}/reading-position`);
 }
 
 /** Saves where I am now. Answers with the position that stands: a newer one from another device wins. */

@@ -236,6 +236,8 @@ test("shows the Chapter's pages while the Title's details and Chapter List are s
   expect(held.asked.some((path) => path.endsWith("/chapters"))).toBe(true);
   await expect(page.getByRole("link", { name: "Next Chapter" })).toHaveCount(0);
   await expect(page.getByText("This is the last Chapter so far.")).toHaveCount(0);
+  // A Manga reads right to left from the first page shown, not only once its details answer.
+  await expect(page.getByLabel("Page order")).toHaveValue("rtl");
 
   held.release();
   await expect(page.getByRole("link", { name: "← Paper Lanterns" })).toBeVisible();
