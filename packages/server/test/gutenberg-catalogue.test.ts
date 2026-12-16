@@ -2,6 +2,8 @@
 // without holding up the rest of the server: a restart doesn't download it again, and
 // other Sources answer while it loads.
 import type { SearchProgress } from "@global-reader/domain";
+import { writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createGutenbergConnector, createStandInConnector, type Clock } from "../src/index";
@@ -87,6 +89,22 @@ describe("the Project Gutenberg catalogue", () => {
 
     server = await server.restart();
     token = await server.logIn();
+    expect((await searchTitles(server, token, "frankenstein")).some((t) => t.listings.some((l) => l.id === "84"))).toBe(true);
+    expect(fetch.requests.filter(isCatalogue)).toHaveLength(1);
+  });
+
+  it("still answers, from memory, when the data directory can't be written to", async () => {
+    const fetch = replayFetch();
+    server = await startTestServer({
+      connectors: (dataDir) => {
+        // Where the catalogue would be kept is taken by a file, so nothing can be saved there.
+        writeFileSync(join(dataDir, "gutenberg"), "not a directory");
+        return [createGutenbergConnector({ fetch, clock: handClock(), dataDir })];
+      },
+    });
+    const token = await server.logIn();
+    expect((await searchTitles(server, token, "frankenstein")).some((t) => t.listings.some((l) => l.id === "84"))).toBe(true);
+    // Kept in memory: asking again doesn't download it again.
     expect((await searchTitles(server, token, "frankenstein")).some((t) => t.listings.some((l) => l.id === "84"))).toBe(true);
     expect(fetch.requests.filter(isCatalogue)).toHaveLength(1);
   });
