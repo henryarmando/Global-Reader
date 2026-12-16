@@ -102,6 +102,7 @@ class MangaDexConnector implements Connector {
   readonly #api: RateLimiter;
   readonly #atHomeLimit: RateLimiter;
   readonly #atHome = new Map<string, { fetchedAt: number; value: AtHome }>();
+  readonly #askingAtHome = new Map<string, Promise<AtHome>>();
   /** Which chapter an @Home image hash belongs to, to refresh a failed node. */
   readonly #chapterOfHash = new Map<string, string>();
 
@@ -241,13 +242,14 @@ class MangaDexConnector implements Connector {
       return readImage(res, url);
     }
     // A MangaDex@Home node: report every fetch, and on failure ask for a fresh node once.
+    const chapterId = parsed.hash ? this.#chapterOfHash.get(parsed.hash) : undefined;
+    // The node this page was fetched from, so pages failing together share one fresh node.
+    const node = chapterId ? this.#atHome.get(chapterId)?.value : undefined;
     try {
       return await this.#fetchFromNode(url, signal);
     } catch (error) {
-      const chapterId = parsed.hash ? this.#chapterOfHash.get(parsed.hash) : undefined;
       if (!chapterId || !parsed.quality || !parsed.file || signal?.aborted) throw error;
-      this.#atHome.delete(chapterId);
-      const atHome = await this.#getAtHome(chapterId, signal);
+      const atHome = await this.#refreshAtHome(chapterId, node, signal);
       const retryUrl = pageUrl(atHome, parsed.quality, parsed.file);
       if (parseImageUrl(retryUrl)?.host === UPLOADS_HOST) return this.fetchImage(retryUrl, signal);
       return this.#fetchFromNode(retryUrl, signal);
@@ -284,14 +286,32 @@ class MangaDexConnector implements Connector {
     }).catch(() => {});
   }
 
+  /** The chapter's @Home node: kept for a while, and asked for once however many pages wait on it. */
   async #getAtHome(chapterId: string, signal?: AbortSignal): Promise<AtHome> {
     const cached = this.#atHome.get(chapterId);
     if (cached && this.#clock.now() - cached.fetchedAt < AT_HOME_TTL_MS) return cached.value;
-    await this.#atHomeLimit.acquire();
-    const value = (await this.#getJson(`${API}/at-home/server/${chapterId}`, signal)) as AtHome;
-    this.#atHome.set(chapterId, { fetchedAt: this.#clock.now(), value });
-    this.#chapterOfHash.set(value.chapter.hash, chapterId);
-    return value;
+    const asking = this.#askingAtHome.get(chapterId);
+    if (asking) return asking;
+    signal?.throwIfAborted();
+    // Shared by every waiting page, so no one page's leaving cancels it.
+    const ask = (async () => {
+      await this.#atHomeLimit.acquire();
+      const value = (await this.#getJson(`${API}/at-home/server/${chapterId}`)) as AtHome;
+      this.#atHome.set(chapterId, { fetchedAt: this.#clock.now(), value });
+      this.#chapterOfHash.set(value.chapter.hash, chapterId);
+      return value;
+    })().finally(() => this.#askingAtHome.delete(chapterId));
+    this.#askingAtHome.set(chapterId, ask);
+    return ask;
+  }
+
+  /**
+   * A fresh @Home node after one failed: if another page already got one since
+   * `failed` was in use, that one; else asked for (once, see #getAtHome).
+   */
+  #refreshAtHome(chapterId: string, failed: AtHome | undefined, signal?: AbortSignal): Promise<AtHome> {
+    if (this.#atHome.get(chapterId)?.value === failed) this.#atHome.delete(chapterId);
+    return this.#getAtHome(chapterId, signal);
   }
 
   async #getJson(url: string, signal?: AbortSignal): Promise<unknown> {

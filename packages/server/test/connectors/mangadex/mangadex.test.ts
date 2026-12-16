@@ -283,6 +283,31 @@ describe("MangaDex Release content through MangaDex@Home", () => {
     expect(requests.filter((r) => r.url.includes("/at-home/server/"))).toHaveLength(1);
   });
 
+  it("asks for a Chapter's node once when its pages are asked for together", async () => {
+    const { connector, requests } = connect();
+    await Promise.all([connector.getReleaseContent(FIRST_EN_CHAPTER), connector.getReleaseContent(FIRST_EN_CHAPTER)]);
+    expect(requests.filter((r) => r.url.includes("/at-home/server/"))).toHaveLength(1);
+  });
+
+  it("asks for a fresh node once when several pages fail on the same node together", async () => {
+    const tried = new Set<string>();
+    const { connector, requests } = connect({
+      override: (r) => {
+        if (!r.url.startsWith(NODE)) return undefined;
+        // Each page fails on its first try; the saved first page stands in for every page after that.
+        if (!tried.has(r.url)) {
+          tried.add(r.url);
+          return new Response("Bad Gateway", { status: 502 });
+        }
+        return r.url === FIRST_PAGE ? undefined : new Response(new Uint8Array([0xff, 0xd8, 0xff]), { headers: { "content-type": "image/jpeg" } });
+      },
+    });
+    const content = await connector.getReleaseContent(FIRST_EN_CHAPTER);
+    if (content.kind !== "image") throw new Error("expected image pages");
+    await Promise.all(content.pages.slice(0, 3).map((page) => connector.fetchImage!(page.url)));
+    expect(requests.filter((r) => r.url.includes("/at-home/server/"))).toHaveLength(2);
+  });
+
   it("refuses to fetch images from anywhere but MangaDex's image hosts", async () => {
     const { connector, requests } = connect();
     for (const url of [
