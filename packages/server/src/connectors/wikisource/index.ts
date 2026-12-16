@@ -104,7 +104,7 @@ export function createWikisourceConnector(options: WikisourceOptions = {}): Conn
   const editions = (options.languages ?? ["en"]).flatMap((lang) => EDITIONS[lang] ?? []);
 
   const answers = new Map<string, { at: number; value: Promise<unknown> }>();
-  const epubs = new Map<string, { at: number; bytes: Uint8Array }>();
+  const epubs = new Map<string, { at: number; bytes: Uint8Array<ArrayBuffer> }>();
 
   /** One request through the rate limiter; a 429 pauses the limiter and is retried while the wait is short. */
   const request = async (url: string, signal?: AbortSignal): Promise<Response> => {
@@ -186,7 +186,7 @@ export function createWikisourceConnector(options: WikisourceOptions = {}): Conn
   };
 
   /** ws-export's EPUB of a work, kept for a while; undefined when ws-export has no such page. */
-  const epub = async (url: string, signal?: AbortSignal): Promise<Uint8Array | undefined> => {
+  const epub = async (url: string, signal?: AbortSignal): Promise<Uint8Array<ArrayBuffer> | undefined> => {
     const kept = epubs.get(url);
     if (kept && clock.now() - kept.at < CACHE_MS) return kept.bytes;
     const response = await request(url, signal);
