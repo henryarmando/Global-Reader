@@ -42,6 +42,8 @@ Server settings (environment variables):
 | `HOST`, `PORT` | `127.0.0.1`, `8787` | Where to listen. |
 | `GLOBAL_READER_STAND_IN` | on | Set to `0` to drop the made-up stand-in Source. |
 | `GLOBAL_READER_MANGADEX` | on | Set to `0` to drop MangaDex. |
+| `GLOBAL_READER_WIKISOURCE` | on | Set to `0` to drop Wikisource. |
+| `GLOBAL_READER_CONTACT` | (none) | Optional: a way to contact you (an email address or a web page), added to the User-Agent Global Reader sends Wikisource, as Wikimedia's User-Agent policy asks ([docs/sources/wikisource.md](docs/sources/wikisource.md)). Without it the User-Agent names only the app. |
 | `GLOBAL_READER_MANGADEX_EXCLUDED_GROUPS` | (none) | Comma-separated MangaDex Scanlation Group ids whose Releases are hidden. MangaDex's usage rules require honouring Scanlation Groups' removal requests ([docs/sources/mangadex.md](docs/sources/mangadex.md)); this is how. |
 
 
@@ -102,6 +104,7 @@ Each browser test starts a server of its own (`e2e/support/own-server.ts`: the b
 | --- | --- |
 | Standard Ebooks (`standard-ebooks`) | Its open search page and book pages, not its catalogue feed, which is for Patrons Circle members only (ADR 0004). Findings and rules: [docs/sources/standard-ebooks.md](docs/sources/standard-ebooks.md). Saved responses: `packages/server/test/connectors/standard-ebooks/`. |
 | Project Gutenberg (`gutenberg`) | Its weekly machine-readable catalogue (`pg_catalog.csv.gz`), downloaded once a week and searched locally, because Gutenberg's robots.txt asks automated tools not to use its search; when a Listing is opened, that book's RDF record for its summary and cover. Books come as the EPUB 3 with images from `/cache/epub/`. One request every 2 s, with a generic User-Agent. Saved responses: `packages/server/test/connectors/gutenberg/` (re-record with its `record.ts`). |
+| Wikisource (`wikisource`) | English Wikisource's MediaWiki API for search and work details, and ws-export (Wikisource's own export tool) for each work's EPUB 3, as one whole-book Text Chapter. Lists only complete works: never chapters (subpages), and only works whose scans are fully transcluded and proofread or, without scans, whose badge or category says proofread or validated. No covers. One request a second; answers kept 10 minutes; a 429 is waited out for its Retry-After when that is short, else Wikisource shows as unavailable. Generic User-Agent, plus `GLOBAL_READER_CONTACT` if you set it. Findings and rules: [docs/sources/wikisource.md](docs/sources/wikisource.md). Saved responses: `packages/server/test/connectors/wikisource/responses/` (re-record with its `record.ts`). |
 | MangaDex (`mangadex`) | Its official public API, following the usage rules checked and written down in [docs/sources/mangadex.md](docs/sources/mangadex.md): crediting MangaDex and each Scanlation Group, 5 requests per second and 40 @Home lookups per minute, pages from MangaDex@Home with the required reports. Saved responses: `packages/server/test/connectors/mangadex/saved/`. |
 
 ## Search, Titles and reading: rules beyond the spec
