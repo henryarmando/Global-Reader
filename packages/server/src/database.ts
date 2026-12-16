@@ -1,6 +1,8 @@
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
+import { randomBytes } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
+import { matchKeys, sameTitle, type ListingNames, type MatchKeys } from "./search/titles";
 
 /** Schema changes, applied in order. Append new ones; never edit an applied one. */
 const MIGRATIONS: (string | ((db: DatabaseSync) => void))[] = [
@@ -56,6 +58,7 @@ const MIGRATIONS: (string | ((db: DatabaseSync) => void))[] = [
   knowLibraryTitles,
   // A preferred group I picked by hand stays until I pick another; one from reading does not override it.
   `ALTER TABLE preferred_groups ADD COLUMN picked INTEGER NOT NULL DEFAULT 0`,
+  splitWronglyJoinedTitles,
 ];
 
 /** Opens (creating if needed) the server's SQLite database in `dataDir`. */
@@ -93,6 +96,53 @@ function knowLibraryTitles(db: DatabaseSync): void {
       if (sourceId && listingId) {
         addListing.run(sourceId, listingId, row.title_id, JSON.stringify({ title, alternateTitles: [], authors, mediaType }));
       }
+    }
+  }
+}
+
+/**
+ * Titles were once joined from Listings that are separate works (a series and its one-shot,
+ * see search/titles.ts). Each stored Title is split into groups whose Listings all match.
+ * The Title's id (and so its Library item) stays with the group that is not a one-shot,
+ * else the largest, else the first; the others become new Titles. A Library item whose
+ * Title lost its first Listing takes its name from the Listing that now leads, and drops a
+ * cover that may be the other work's until the Title page is next opened.
+ */
+function splitWronglyJoinedTitles(db: DatabaseSync): void {
+  const titles = db.prepare("SELECT id FROM titles WHERE joined_into IS NULL ORDER BY seq").all() as { id: string }[];
+  const listingsOf = db.prepare(
+    "SELECT rowid, source_id, listing_id, names FROM title_listings WHERE title_id = ? ORDER BY rowid",
+  );
+  const addTitle = db.prepare("INSERT INTO titles (id) VALUES (?)");
+  const move = db.prepare("UPDATE title_listings SET title_id = ? WHERE rowid = ?");
+  const libraryItem = db.prepare("SELECT title FROM library WHERE title_id = ?");
+  const setSnapshot = db.prepare("UPDATE library SET title = ? WHERE title_id = ?");
+
+  for (const { id } of titles) {
+    const rows = listingsOf.all(id) as { rowid: number; names: string }[];
+    const groups: { rows: typeof rows; keys: MatchKeys[] }[] = [];
+    for (const row of rows) {
+      const keys = matchKeys(JSON.parse(row.names) as ListingNames);
+      const group = groups.find((g) => g.keys.every((k) => sameTitle(k, keys)));
+      if (group) group.rows.push(row), group.keys.push(keys);
+      else groups.push({ rows: [row], keys: [keys] });
+    }
+    if (groups.length < 2) continue;
+
+    const rank = (g: (typeof groups)[number]) => (g.keys[0]!.oneShot ? 0 : 1) * 1e6 + g.rows.length;
+    const keeper = groups.reduce((best, g) => (rank(g) > rank(best) ? g : best));
+    for (const group of groups) {
+      if (group === keeper) continue;
+      const newId = randomBytes(9).toString("base64url");
+      addTitle.run(newId);
+      for (const row of group.rows) move.run(newId, row.rowid);
+    }
+
+    const item = libraryItem.get(id) as { title: string } | undefined;
+    if (item && keeper.rows[0] !== rows[0]) {
+      const lead = JSON.parse(keeper.rows[0]!.names) as ListingNames;
+      const { coverUrl: _stale, ...kept } = JSON.parse(item.title) as Record<string, unknown>;
+      setSnapshot.run(JSON.stringify({ ...kept, title: lead.title, authors: lead.authors, mediaType: lead.mediaType }), id);
     }
   }
 }

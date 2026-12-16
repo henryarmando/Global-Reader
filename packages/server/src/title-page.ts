@@ -7,6 +7,7 @@ import { ListingNotFoundError, type Connector } from "./connectors/connector";
 import type { ConnectorRegistry } from "./connectors/registry";
 import type { FileUrls } from "./file-urls";
 import type { PreferenceStore } from "./preferences";
+import { Library, librarySnapshot } from "./library";
 import { isAtEnd, parseUpdate, ReadChapters, ReadingPositions } from "./reading-position";
 import type { KnownTitles, ListingRef } from "./known-titles";
 import { ReleaseCache } from "./release-cache";
@@ -184,6 +185,7 @@ export async function registerTitleRoutes(
   const preferredGroups = new PreferredGroups(deps.db);
   const positions = new ReadingPositions(deps.db);
   const readChapters = new ReadChapters(deps.db);
+  const library = new Library(deps.db);
 
   /**
    * The id each given Title id names now (ADR 0005): itself, or the Title it joined; null for an
@@ -195,7 +197,15 @@ export async function registerTitleRoutes(
   });
 
   api.get<{ Params: { titleId: string } }>("/titles/:titleId", async (req, reply) =>
-    answer(reply, async () => mergeTitleDetails(await sources.details(refsOf(req.params.titleId), deps.fileUrls))),
+    answer(reply, async () => {
+      const details = mergeTitleDetails(await sources.details(refsOf(req.params.titleId), deps.fileUrls));
+      // A Library item shows the Title as its page does, even if the Title changed since it was added;
+      // not from a partial answer, which may lack the cover or the leading Listing.
+      if (details.unavailableSources.length === 0) {
+        library.refresh(deps.titles.resolve(req.params.titleId)!, librarySnapshot(details));
+      }
+      return details;
+    }),
   );
 
   api.get<{

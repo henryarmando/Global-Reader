@@ -4,6 +4,9 @@
 //   - a normalized title or alternate title of one matches one of the other's,
 //   - they share an author (compared regardless of name order; see sameAuthor), and
 //   - they have the same Media Type.
+// A one-shot or pilot marked as such in its title ("Ruri Dragon (Oneshot)") is a
+// separate work from the series it shares a name with, so it only matches
+// another one-shot.
 // Anything less stays separate: wrongly merging two works is worse than
 // showing one work twice. Listings without any author therefore never merge.
 // Grouping is not transitive: a Listing joins a Title only when it matches
@@ -18,19 +21,25 @@ export interface MatchKeys {
   mediaType: Listing["mediaType"];
   names: Set<string>;
   authors: AuthorName[];
+  /** The Listing's own title marks it as a one-shot or pilot. */
+  oneShot: boolean;
 }
+
+/** "(Oneshot)", "[One-shot]", "- One Shot", "(Pilot)": how Sources mark a one-shot beside its series. */
+const ONE_SHOT = /(^|[\s([\-–—:])(one[\s-]?shot|pilot)\s*[)\]]?\s*$/i;
 
 export function matchKeys(listing: ListingNames): MatchKeys {
   return {
     mediaType: listing.mediaType,
     names: new Set([listing.title, ...(listing.alternateTitles ?? [])].map(normalizeName).filter(Boolean)),
     authors: listing.authors.map(authorName).filter((a) => a.words.length > 0),
+    oneShot: ONE_SHOT.test(listing.title.trim()),
   };
 }
 
 /** Whether two Listings pass all three checks. */
 export function sameTitle(a: MatchKeys, b: MatchKeys): boolean {
-  if (a.mediaType !== b.mediaType) return false;
+  if (a.mediaType !== b.mediaType || a.oneShot !== b.oneShot) return false;
   if (![...a.names].some((n) => b.names.has(n))) return false;
   return a.authors.some((x) => b.authors.some((y) => sameAuthor(x, y)));
 }
