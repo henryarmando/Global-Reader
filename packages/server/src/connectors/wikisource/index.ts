@@ -86,10 +86,10 @@ interface Renamed {
   to: string;
 }
 
-/** The pages an answer about works gave, and the page title it used for each title asked for. */
+/** Pages about works, and the page title an answer used for a title asked for when it differs (normalized or redirected). */
 interface WorksAnswer {
   pages: WikiPage[];
-  renamed: (title: string) => string;
+  renames: Map<string, string>;
 }
 
 /** A complete work, ready to be a Listing. */
@@ -157,13 +157,13 @@ export function createWikisourceConnector(options: WikisourceOptions = {}): Conn
     };
     return {
       pages: answer.query?.pages ?? [],
-      renamed: (title) => renamed(renamed(title, answer.query?.normalized), answer.query?.redirects),
+      renames: new Map(titles.map((title) => [title, renamed(renamed(title, answer.query?.normalized), answer.query?.redirects)])),
     };
   };
 
   /**
    * The complete works among these pages of one edition, in the order of `titles`.
-   * `renamed` gives the page title the answer used for an asked title.
+   * `renames` gives the page title the answer used for an asked title, when it differs.
    */
   const completeWorks = async (
     edition: Edition,
@@ -189,7 +189,7 @@ export function createWikisourceConnector(options: WikisourceOptions = {}): Conn
     const byTitle = new Map(pages.map((p) => [p.title, p]));
     const works: Work[] = [];
     for (const asked of titles) {
-      const page = byTitle.get(answer.renamed(asked));
+      const page = byTitle.get(answer.renames.get(asked) ?? asked);
       if (!page || works.some((w) => w.details.id === listingId(edition, page.title))) continue;
       const indexes = indexesOf.get(page.title)!.map((name) => indexCategories.get(`Index:${name}`));
       if (!isComplete(edition, page, indexes)) continue;
@@ -215,11 +215,8 @@ export function createWikisourceConnector(options: WikisourceOptions = {}): Conn
     const withContent = roots.filter((page) => page.revisions?.[0]?.slots?.main?.content !== undefined);
     const withoutContent = ranked.filter((page) => !withContent.includes(page)).map((page) => page.title);
     const asked = withoutContent.length > 0 ? await worksAnswer(edition, withoutContent, signal) : undefined;
-    const askedTitles = new Set(withoutContent);
-    return completeWorks(edition, ranked.map((page) => page.title), {
-      pages: [...withContent, ...(asked?.pages ?? [])],
-      renamed: (title) => (askedTitles.has(title) && asked ? asked.renamed(title) : title),
-    }, signal);
+    const found = { pages: [...withContent, ...(asked?.pages ?? [])], renames: asked?.renames ?? new Map<string, string>() };
+    return completeWorks(edition, ranked.map((page) => page.title), found, signal);
   };
 
   const findWork = async (id: string, signal?: AbortSignal): Promise<Work | undefined> => {
