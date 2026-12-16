@@ -20,6 +20,7 @@ import { chapterName, ReleaseLink, shortChapterName, UnavailableSources } from "
 import { ChapterDownload, TitleDownloads } from "./downloads/DownloadControls";
 import { useDownloads, type DownloadRecord, type TitleSnapshot } from "./downloads/downloads";
 import { LanguageFilter, languageName } from "./language-filter";
+import { NothingReadable } from "./nothing-readable";
 import { positionLabel } from "./library-controls";
 import { followLink, readerHref } from "./router";
 import { EDITIONS_SHOWN, orderEditions } from "./editions";
@@ -343,7 +344,13 @@ function Contents({
         </div>
       </details>
 
-      {answer.chapters.length === 0 && <p className="status">No Chapters in these languages.</p>}
+      {!answer.chapters.some((c) => c.kind === "chapter") && (
+        <NothingReadable
+          languages={languages}
+          byLanguage={answer.chaptersByLanguage}
+          onAddLanguage={(language) => onLanguagesChange([...languages, language])}
+        />
+      )}
       {answer.chapters.length > 0 && (
         <ul className="chapter-list contents-list" aria-label="Chapter List">
           {answer.chapters.map((entry, i) => {

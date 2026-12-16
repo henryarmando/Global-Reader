@@ -27,6 +27,7 @@ import { useDownloads, type DownloadRecord, type TitleSnapshot } from "./downloa
 import { downloadedTitles, OfflineChapterList, OfflineNotice } from "./downloads/OfflineViews";
 import { chapterName, Credit, ExternalLinkOut, ExternalMark, ReleaseLink, UnavailableSources } from "./chapter-display";
 import { LanguageFilter } from "./language-filter";
+import { NothingReadable } from "./nothing-readable";
 import { LibraryToggle, positionLabel, StatusSelect } from "./library-controls";
 import { BookTitlePage, isTextMedia } from "./BookTitlePage";
 import { followLink, readerHref } from "./router";
@@ -359,7 +360,13 @@ function ChapterListSection({
         </p>
       )}
       {answer && <UnavailableSources sources={answer.unavailableSources} what="Chapters" />}
-      {answer && answer.chapters.length === 0 && <p className="status">No Chapters in these languages.</p>}
+      {answer && !answer.chapters.some((c) => c.kind === "chapter") && (
+        <NothingReadable
+          languages={languages}
+          byLanguage={answer.chaptersByLanguage}
+          onAddLanguage={(language) => onLanguagesChange([...languages, language])}
+        />
+      )}
       {answer && answer.chapters.length > 0 && <TitleDownloads snapshot={snapshot} />}
       {answer && answer.chapters.length > 0 && (
         <ul className="chapter-list" aria-label="Chapter List">
