@@ -75,15 +75,19 @@ A fan team that translates and publishes **Releases**.
 _Avoid_: Scanning group, scanner, translator
 
 **Chapter List**:
-The ordered list of a **Title**'s **Chapters**, merged across all its **Listings**, with one chosen **Release** per **Chapter**. A **Release** readable here is always chosen over an **External Release**, whatever the **Preferred Group**; **External Releases** are left out entirely unless official links are shown (ADR 0007).
+The ordered list of a **Title**'s **Chapters**, merged across all its **Listings**, with one chosen **Release** per **Chapter** readable in my languages, an **Other-language Row** for each **Chapter** readable only in other languages (ADR 0009), and a **Gap** for each **Chapter** no **Source** has. A **Release** readable here is always chosen over an **External Release**, whatever the **Preferred Group**; **External Releases** are left out entirely unless official links are shown (ADR 0007).
 _Avoid_: Chapter feed, episode list
+
+**Other-language Row**:
+A row of the **Chapter List** for a **Chapter** with no **Release** in my languages but **Releases** in others: it names those languages and adds one to mine in one click ("Chapter 5 · Only in Spanish · Add Spanish"). It is never read, downloaded or offered as the next **Chapter** (ADR 0009).
+_Avoid_: Foreign chapter, missing translation
 
 **Preferred Group**:
 The **Scanlation Group** whose **Release** the **Chapter List** chooses for a **Chapter** whenever it has one. It follows the last **Release** you read until you pick a group yourself.
 _Avoid_: Favourite group, default group
 
 **Gap**:
-A **Chapter** in the **Chapter List** that no **Source** has a **Release** for, in any language. A **Chapter** with **Releases** only in languages other than mine is not a **Gap**: it is an other-language row naming those languages, one click from mine (ADR 0009).
+A **Chapter** in the **Chapter List** that no **Source** has a **Release** for, in any language. A **Chapter** with **Releases** only in languages other than mine is not a **Gap**: it is an **Other-language Row** naming those languages, one click from mine (ADR 0009).
 _Avoid_: Missing chapter, hole
 
 ## Reading

@@ -2,9 +2,10 @@
 // page and the reader for a fixed set of Titles, cold and warm, against live Sources.
 // Run by hand only (`npm run benchmark`); never part of `npm test` or CI. See the README.
 //
-//   npm run benchmark                      build the app, run, write docs/benchmarks/<date>-<commit>.md
+//   npm run benchmark                      build the app and the server bundle, run, write
+//                                          docs/benchmarks/<date>-<commit>.md
 //   npm run benchmark -- --out file.md     write the table somewhere else
-//   npm run benchmark -- --no-build        reuse packages/app/dist as it is
+//   npm run benchmark -- --no-build        reuse packages/app/dist and packages/server/dist as they are
 //   npm run benchmark -- --only Dracula    measure some Titles only (repeatable)
 //   npm run benchmark -- --note "..."      add a line to the table's notes (repeatable)
 //   npm run benchmark -- --server tsx      start the server from source through tsx (as the

@@ -1,6 +1,6 @@
 # Say where a Title is readable when nothing is in my languages
 
-Amends ADR 0007. On a licensed MangaDex series such as Ruri Dragon, English is only on official platforms (MANGA Plus, VIZ) while Vietnamese, French and others are readable here. With official links hidden, the Chapter List was simply empty ("No Chapters in these languages."): I couldn't tell whether the Title had nothing at all, or something in a language I could add, or an official English edition.
+Amends ADR 0007. On a licensed MangaDex Title such as Ruri Dragon, English is only on official platforms (MANGA Plus, VIZ) while Vietnamese, French and others are readable here. With official links hidden, the Chapter List was simply empty ("No Chapters in these languages."): I couldn't tell whether the Title had nothing at all, or something in a language I could add, or an official English edition.
 
 So, when the Chapter List has no Chapter readable in my languages:
 

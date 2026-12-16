@@ -16,7 +16,8 @@ and ws-export puts that credit and the source link inside each EPUB.
 | Their scans | One batched `action=query&titles=Index:A.djvu\|…&prop=categories` for the Index pages the works transclude (`<pages index="…">`) |
 | Content | `GET https://ws-export.wmcloud.org/?lang={lang}&page={title}&format=epub-3`: an EPUB 3 of the whole work |
 
-So a search costs two API requests: the generator search and the Index pages. The API cuts a long answer short
+So a search costs two API requests, the generator search and the Index pages, and a third (the works query)
+when the API cut the answer short. The API cuts a long answer short
 (leaving some pages without their revisions); a root page the search answer has no wikitext for is asked for with
 the works query, so the completeness rule below always sees its scans.
 
