@@ -25,7 +25,7 @@ import { readableFirst } from "./search/readable";
 import { registerLibraryRoutes } from "./library";
 import { registerTitleRoutes } from "./title-page";
 import { DEFAULT_RELEASE_CACHE_TIMING, ReleaseCache, type ReleaseCacheTiming } from "./release-cache";
-import { DEFAULT_DETAILS_CACHE_TIMING, DetailsCache, type DetailsCacheTiming } from "./details-cache";
+import { DetailsCache } from "./details-cache";
 import { ReleaseContents } from "./release-contents";
 import type { Clock } from "./connectors/rate-limiter";
 import { KnownTitles } from "./known-titles";
@@ -49,8 +49,6 @@ export interface ServerOptions {
   clock?: Clock;
   /** How long a Listing's Releases are kept; defaults to DEFAULT_RELEASE_CACHE_TIMING. */
   releaseCache?: Partial<ReleaseCacheTiming>;
-  /** How long a Listing's details are kept; defaults to DEFAULT_DETAILS_CACHE_TIMING. */
-  detailsCache?: Partial<DetailsCacheTiming>;
 }
 
 export async function createServer(options: ServerOptions): Promise<FastifyInstance> {
@@ -74,7 +72,7 @@ export async function createServer(options: ServerOptions): Promise<FastifyInsta
   );
   const releaseContents = new ReleaseContents(options.clock);
   const releaseCache = new ReleaseCache(options.clock, { ...DEFAULT_RELEASE_CACHE_TIMING, ...options.releaseCache });
-  const detailsCache = new DetailsCache(options.clock, { ...DEFAULT_DETAILS_CACHE_TIMING, ...options.detailsCache });
+  const detailsCache = new DetailsCache(options.clock);
 
   const app = Fastify({ logger: options.logger ?? false });
   app.addHook("onClose", async () => db.close());
@@ -169,7 +167,7 @@ export async function createServer(options: ServerOptions): Promise<FastifyInsta
         });
 
         await registerTitleRoutes(protectedApi, { registry, db, preferences, fileUrls, titles, releaseCache, detailsCache });
-        await registerLibraryRoutes(protectedApi, { registry, db, fileUrls, titles, detailsCache });
+        await registerLibraryRoutes(protectedApi, { registry, db, fileUrls, titles, releaseCache, detailsCache });
       });
 
       api.setNotFoundHandler((_req, reply) => reply.code(404).send({ error: "Not found" }));

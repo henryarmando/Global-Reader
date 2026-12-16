@@ -6,13 +6,14 @@
 // that fails from kept content is asked for again (see `again`).
 import type { Connector, SourceReleaseContent } from "./connectors/connector";
 import { systemClock, type Clock } from "./connectors/rate-limiter";
+import { sourceKey } from "./kept-answers";
 
 /** Long enough for one open (content, then its files); short enough not to outlive a download token by much. */
-export const RELEASE_CONTENT_KEEP_MS = 30_000;
+const KEEP_MS = 30_000;
 const MAX_KEPT = 100;
 
 /** A Release's content, and whether this call asked the Source for it (rather than using a kept answer). */
-export interface Resolved {
+export interface KeptReleaseContent {
   content: SourceReleaseContent;
   fresh: boolean;
 }
@@ -20,19 +21,16 @@ export interface Resolved {
 export class ReleaseContents {
   readonly #kept = new Map<string, { at: number; content: Promise<SourceReleaseContent> }>();
 
-  constructor(
-    private readonly clock: Clock = systemClock,
-    private readonly keepForMs = RELEASE_CONTENT_KEEP_MS,
-  ) {}
+  constructor(private readonly clock: Clock = systemClock) {}
 
   /**
    * The Release's content: a kept answer while it is recent, else asked for
    * (once, however many callers wait). Failures are the caller's and are not kept.
    */
-  async get(connector: Connector, releaseId: string): Promise<Resolved> {
-    const key = `${connector.source.id}\u0000${releaseId}`;
+  async get(connector: Connector, releaseId: string): Promise<KeptReleaseContent> {
+    const key = sourceKey(connector.source.id, releaseId);
     const now = this.clock.now();
-    for (const [k, entry] of this.#kept) if (now - entry.at >= this.keepForMs) this.#kept.delete(k);
+    for (const [k, entry] of this.#kept) if (now - entry.at >= KEEP_MS) this.#kept.delete(k);
     const kept = this.#kept.get(key);
     if (kept) return { content: await kept.content, fresh: false };
     const content = connector.getReleaseContent(releaseId);
@@ -51,8 +49,8 @@ export class ReleaseContents {
    * download token may have expired). Drops the kept answer unless someone
    * already replaced it.
    */
-  async again(connector: Connector, releaseId: string, stale: SourceReleaseContent): Promise<Resolved> {
-    const key = `${connector.source.id}\u0000${releaseId}`;
+  async again(connector: Connector, releaseId: string, stale: SourceReleaseContent): Promise<KeptReleaseContent> {
+    const key = sourceKey(connector.source.id, releaseId);
     const kept = this.#kept.get(key);
     if (kept && (await kept.content.catch(() => undefined)) === stale && this.#kept.get(key) === kept) {
       this.#kept.delete(key);

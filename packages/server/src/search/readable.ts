@@ -12,6 +12,7 @@
 // (Sources' answers follow each other as they arrive) or past a better match by
 // name, so the order search streams in stays the order relevance gives.
 import { inLanguages, readableIn, type Listing, type Release, type Title } from "@global-reader/domain";
+import { sourceKey } from "../kept-answers";
 import { normalizeName } from "../text/normalize";
 
 export interface ReadableContext {
@@ -68,5 +69,5 @@ function exactMatch(title: Title, wanted: string): boolean {
 }
 
 function refOf(listing: Listing): string {
-  return `${listing.sourceId}\u0000${listing.id}`;
+  return sourceKey(listing.sourceId, listing.id);
 }
