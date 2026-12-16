@@ -504,3 +504,88 @@ describe("asking Sources for a Title's Releases", () => {
     expect(calls.count).toBe(1);
   });
 });
+
+describe("asking Sources for a Title's details", () => {
+  /** Source "a" with listing "hl", counting its details requests; `fail` makes the next ones throw. */
+  function counted(listing: Listing = manga("hl")) {
+    const a = source("a", [listing]);
+    const calls = { count: 0, fail: false };
+    const connector = {
+      ...a,
+      getListingDetails: (id: string, signal?: AbortSignal) => {
+        calls.count++;
+        // Answers a little later, as a Source over the network does.
+        const answer = new Promise((resolve) => setTimeout(resolve, 20));
+        return answer.then(() => (calls.fail ? Promise.reject(new Error("MangaDex took too long")) : a.getListingDetails(id, signal)));
+      },
+    };
+    return { connector, calls };
+  }
+
+  /** A clock the test moves by hand. */
+  function handClock() {
+    let now = Date.UTC(2025, 0, 1);
+    return { now: () => now, sleep: async () => {}, pass: (ms: number) => (now += ms) };
+  }
+
+  async function titlePage(): Promise<{ status: number; body: Record<string, unknown> }> {
+    const res = await server!.fetch(await titlePath(), { token: await server!.logIn() });
+    return { status: res.status, body: (await res.json()) as Record<string, unknown> };
+  }
+
+  it("asks a Source once when I open a Title page again and add the Title to my Library", async () => {
+    const { connector, calls } = counted();
+    server = await startTestServer({ connectors: [connector] });
+
+    expect((await titlePage()).body).toMatchObject({ title: "Hollow Lantern" });
+    expect((await titlePage()).body).toMatchObject({ title: "Hollow Lantern" });
+    const token = await server.logIn();
+    const added = await server.fetch((await titlePath()).replace("/api/titles/", "/api/library/"), { method: "PUT", token, json: {} });
+    expect(added.status).toBe(200);
+    expect(calls.count).toBe(1);
+  });
+
+  it("asks a Source once for requests that arrive together", async () => {
+    const { connector, calls } = counted();
+    server = await startTestServer({ connectors: [connector] });
+    const path = await titlePath();
+    const token = await server.logIn();
+    const answers = await Promise.all([1, 2, 3].map(() => server!.fetch(path, { token })));
+    expect(answers.map((a) => a.status)).toEqual([200, 200, 200]);
+    expect(calls.count).toBe(1);
+  });
+
+  it("asks again after a while, and my Library shows the Title as its page does then", async () => {
+    const listing = manga("hl");
+    const { connector, calls } = counted(listing);
+    const clock = handClock();
+    server = await startTestServer({ connectors: [connector], clock });
+    const token = await server.logIn();
+    const libraryPath = (await titlePath()).replace("/api/titles/", "/api/library/");
+    await server.fetch(libraryPath, { method: "PUT", token, json: {} });
+
+    listing.authors = ["Mira Oka", "Jun Sato"];
+    clock.pass(60_000);
+    expect((await titlePage()).body).toMatchObject({ authors: ["Mira Oka"] });
+    clock.pass(60 * 60_000);
+    expect((await titlePage()).body).toMatchObject({ authors: ["Mira Oka", "Jun Sato"] });
+    expect(calls.count).toBe(2);
+
+    const item = (await (await server.fetch(libraryPath, { token })).json()) as { item: { title: { authors: string[] } } };
+    expect(item.item.title.authors).toEqual(["Mira Oka", "Jun Sato"]);
+  });
+
+  it("keeps the details it has when asking again fails", async () => {
+    const { connector, calls } = counted(manga("hl", { description: "A lantern that remembers." }));
+    const clock = handClock();
+    server = await startTestServer({ connectors: [connector], clock });
+    await titlePage();
+
+    calls.fail = true;
+    clock.pass(60 * 60_000);
+    const page = await titlePage();
+    expect(page.status).toBe(200);
+    expect(page.body).toMatchObject({ title: "Hollow Lantern", description: "A lantern that remembers.", unavailableSources: [] });
+    expect(calls.count).toBe(2);
+  });
+});

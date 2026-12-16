@@ -39,6 +39,7 @@ export function BookTitlePage({
   languages,
   onLanguagesChange,
   position,
+  firstChapterList,
   library,
   onFail,
 }: {
@@ -47,12 +48,14 @@ export function BookTitlePage({
   languages: string[];
   onLanguagesChange: (languages: string[]) => void;
   position: ReadingPosition | null;
+  /** The Chapter List as first shown, already asked for. */
+  firstChapterList?: Promise<ChapterListAnswer>;
   /** The Library controls: Add to Library and the Reading Status. */
   library: ReactNode;
   onFail: (e: unknown) => void;
 }) {
   const [groupId, setGroupId] = useState("");
-  const loaded = useChapterList(titleId, { languages, groupId, sort: "oldest" }, onFail);
+  const loaded = useChapterList(titleId, { languages, groupId, sort: "oldest", first: firstChapterList }, onFail);
   const { list } = loaded;
   const answer = list.kind === "ready" ? list.value : undefined;
   const entries = answer?.chapters ?? [];
