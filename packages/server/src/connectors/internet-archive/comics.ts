@@ -13,10 +13,10 @@ import {
   type SearchQuery,
   type SourceReleaseContent,
 } from "../connector";
-import type { Clock } from "../rate-limiter";
+import { systemClock, type Clock } from "../rate-limiter";
 import { searchWords } from "../../text/normalize";
 import allowlistData from "./comics-allowlist.json" with { type: "json" };
-import { archiveUrls, createArchiveClient, values, type ArchiveFile } from "./client";
+import { archiveUrls, createArchiveClient, values, type ArchiveFile, type ArchiveItem } from "./client";
 
 export interface ComicsAllowlist {
   items: {
@@ -60,11 +60,26 @@ export function createInternetArchiveComicsConnector(options: InternetArchiveCom
   const allowed = new Map(allowlist.items.map((item) => [item.id, item]));
   const client = createArchiveClient(options);
   const words = new Map(allowlist.items.map((item) => [item.id, searchableWords(item)]));
+  const clock = options.clock ?? systemClock;
+  // An item's metadata answers details, Chapters, content and its files alike, which the Title
+  // page and reader ask for together: one lookup, shared and kept a while, so none of them waits
+  // for the next archive.org request slot. A failed lookup is not kept. The lookup is not tied to
+  // one asker's signal, so a page closed early never fails the others sharing it.
+  const items = new Map<string, { at: number; item: Promise<ArchiveItem | undefined> }>();
+  const itemOf = (id: string) => {
+    const kept = items.get(id);
+    if (kept && clock.now() - kept.at < ITEM_KEEP_MS) return kept.item;
+    const item = client.item(id);
+    items.set(id, { at: clock.now(), item });
+    item.catch(() => items.delete(id));
+    return item;
+  };
 
   /** The item's metadata, only for an allowlisted id; anything else is "not found" without asking archive.org. */
   const findItem = async (id: string, signal?: AbortSignal) => {
     const entry = allowed.get(id);
-    const item = entry && (await client.item(id, signal));
+    signal?.throwIfAborted();
+    const item = entry && (await itemOf(id));
     return entry && item ? { entry, item } : undefined;
   };
 
@@ -146,6 +161,9 @@ export function createInternetArchiveComicsConnector(options: InternetArchiveCom
     fetchFile: (url, signal) => client.fetchFile(url, signal),
   };
 }
+
+/** How long an item's metadata is kept: long enough for a Title page and a read, short enough to see a fix. */
+const ITEM_KEEP_MS = 10 * 60_000;
 
 const CBZ = "Comic Book ZIP";
 const PDF_FORMATS = ["Text PDF", "Image Container PDF"];

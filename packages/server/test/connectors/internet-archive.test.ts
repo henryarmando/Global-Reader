@@ -106,6 +106,29 @@ describe("Internet Archive comics Connector", () => {
     for (let i = 1; i < fetch.started.length; i++) expect(fetch.started[i]! - fetch.started[i - 1]!).toBeGreaterThanOrEqual(1000);
   });
 
+  it("asks archive.org about an item once when its details, Chapters and content are wanted together", async () => {
+    // The Title page asks for details and the Chapter List at once, then the reader for content
+    // and the file: one item's metadata answers them all, so none waits a second for the next slot.
+    const fetch = replayFetch();
+    const c = connector(fetch);
+    await Promise.all([c.getListingDetails("BusterBrownhisd00Outc"), c.getReleases("BusterBrownhisd00Outc")]);
+    await c.getReleaseContent("BusterBrownhisd00Outc");
+    expect(fetch.requests).toEqual(["https://archive.org/metadata/BusterBrownhisd00Outc"]);
+  });
+
+  it("asks archive.org about an item again once what it said is 10 minutes old", async () => {
+    const clock = fakeClock();
+    const fetch = replayFetch();
+    const c = createInternetArchiveComicsConnector({ fetch, clock });
+    await c.getListingDetails("BusterBrownhisd00Outc");
+    await clock.sleep(9 * 60_000);
+    await c.getReleases("BusterBrownhisd00Outc");
+    expect(fetch.requests).toHaveLength(1);
+    await clock.sleep(60_000);
+    await c.getReleases("BusterBrownhisd00Outc");
+    expect(fetch.requests).toHaveLength(2);
+  });
+
   it("is registered by default and can be switched off", () => {
     const ids = (env: NodeJS.ProcessEnv) => defaultConnectors(env).map((c) => c.source.id);
     expect(ids({})).toContain("internet-archive-comics");
