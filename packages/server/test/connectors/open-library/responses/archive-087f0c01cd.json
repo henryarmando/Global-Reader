@@ -1,0 +1,35 @@
+{
+ "responseHeader": {
+  "status": 0,
+  "QTime": 29,
+  "params": {
+   "query": "openlibrary_work:&quot;OL85892W&quot; AND mediatype:texts AND -access-restricted-item:true AND -collection:(inlibrary OR printdisabled OR lendinglibrary OR gutenberg)",
+   "qin": "openlibrary_work:(&quot;OL85892W&quot;) AND mediatype:texts AND -access-restricted-item:true AND -collection:(inlibrary OR printdisabled OR lendinglibrary OR gutenberg)",
+   "fields": "identifier,openlibrary_work,title,date,language,possible-copyright-status",
+   "wt": "json",
+   "rows": 200,
+   "start": 0
+  }
+ },
+ "response": {
+  "numFound": 2,
+  "start": 0,
+  "docs": [
+   {
+    "date": "1897-01-01T00:00:00Z",
+    "identifier": "draculabr00stokuoft",
+    "language": "eng",
+    "openlibrary_work": "OL85892W",
+    "possible-copyright-status": "NOT_IN_COPYRIGHT",
+    "title": "Dracula"
+   },
+   {
+    "date": "1897-01-01T00:00:00Z",
+    "identifier": "dracula00stok",
+    "language": "eng",
+    "openlibrary_work": "OL85892W",
+    "title": "Dracula"
+   }
+  ]
+ }
+}

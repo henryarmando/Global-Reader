@@ -1,0 +1,27 @@
+{
+ "responseHeader": {
+  "status": 0,
+  "QTime": 79,
+  "params": {
+   "query": "openlibrary_work:&quot;OL46717222W&quot; AND mediatype:texts AND -access-restricted-item:true AND -collection:(inlibrary OR printdisabled OR lendinglibrary OR gutenberg)",
+   "qin": "openlibrary_work:(&quot;OL46717222W&quot;) AND mediatype:texts AND -access-restricted-item:true AND -collection:(inlibrary OR printdisabled OR lendinglibrary OR gutenberg)",
+   "fields": "identifier,openlibrary_work,title,date,language,possible-copyright-status",
+   "wt": "json",
+   "rows": 200,
+   "start": 0
+  }
+ },
+ "response": {
+  "numFound": 1,
+  "start": 0,
+  "docs": [
+   {
+    "date": "1897-01-01T00:00:00Z",
+    "identifier": "dracula0000bram_u0d5",
+    "language": "eng",
+    "openlibrary_work": "OL46717222W",
+    "title": "Dracula"
+   }
+  ]
+ }
+}

@@ -1,0 +1,30 @@
+{
+ "type": {
+  "key": "/type/work"
+ },
+ "title": "Dracula",
+ "authors": [
+  {
+   "type": {
+    "key": "/type/author_role"
+   },
+   "author": {
+    "key": "/authors/OL9896954A"
+   }
+  }
+ ],
+ "key": "/works/OL46717222W",
+ "covers": [
+  15325390
+ ],
+ "latest_revision": 1,
+ "revision": 1,
+ "created": {
+  "type": "/type/datetime",
+  "value": "2026-12-05T12:05:23.435588"
+ },
+ "last_modified": {
+  "type": "/type/datetime",
+  "value": "2026-12-05T12:05:23.435588"
+ }
+}
