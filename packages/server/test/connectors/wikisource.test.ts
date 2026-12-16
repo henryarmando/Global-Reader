@@ -12,7 +12,9 @@ import { describeConnectorContract } from "./contract";
 import { replayFetch, tooManyRequests } from "./wikisource/replay";
 
 // Saved real responses: a search for "yellow wallpaper" on English Wikisource, the works and Index pages it
-// found, and ws-export's EPUB of "The Yellow Wall Paper" (Charlotte Perkins Gilman, 1901).
+// found, and ws-export's EPUB of "The Yellow Wall Paper" (Charlotte Perkins Gilman, 1901). The generator
+// search answer was composed from the saved list search and works answers of the same day (en.wikisource.org
+// rate limited this recorder), in the API's generator=search shape; see docs/sources/wikisource.md.
 describeConnectorContract("Wikisource", {
   connector: () => createWikisourceConnector({ fetch: replayFetch(), clock: fakeClock() }),
   query: "yellow wallpaper",
@@ -89,16 +91,44 @@ describe("Wikisource Connector", () => {
     await expect(connector().getReleaseContent("en:The Yellow Wall Paper/Part 1")).rejects.toBeInstanceOf(ReleaseNotFoundError);
   });
 
+  it("searches with two requests: the hits with their content and categories, then their Index pages", async () => {
+    const fetch = replayFetch();
+    const listings = await createWikisourceConnector({ fetch, clock: fakeClock() }).search({ text: "yellow wallpaper" });
+    expect(listings.map((l) => l.id)).toContain("en:The Yellow Wall Paper");
+    expect(fetch.requests).toHaveLength(2);
+  });
+
+  it("asks for the works a search answer left without their wikitext, so it still lists only complete works", async () => {
+    // The API cuts a long answer short, leaving pages without their revisions; here none of the hits has its wikitext.
+    const replay = replayFetch();
+    const fetch = async (input: string | URL | Request, init?: RequestInit) => {
+      const response = await replay(input, init);
+      if (!String(input).includes("generator=search")) return response;
+      const answer = (await response.json()) as { query: { pages: { revisions?: unknown }[] } };
+      for (const page of answer.query.pages) delete page.revisions;
+      return Response.json(answer);
+    };
+    const ids = (await createWikisourceConnector({ fetch, clock: fakeClock() }).search({ text: "yellow wallpaper" })).map(
+      (l) => l.id,
+    );
+    expect(ids).toEqual(["en:The Yellow Wall Paper", "en:Quality Inns Intl., Inc. v. McDonald's Corp."]);
+    expect(replay.requests.map((r) => new URL(r.url).searchParams.get("generator") ?? new URL(r.url).searchParams.get("prop"))).toEqual([
+      "search",
+      "revisions|categories|pageprops|info",
+      "categories",
+    ]);
+  });
+
   it("starts at most one request a second, and answers again from what it kept", async () => {
     const clock = fakeClock();
     const fetch = timedFetch(clock, replayFetch());
     const c = createWikisourceConnector({ fetch, clock });
     await Promise.all([c.search({ text: "yellow wallpaper" }), c.getReleaseContent("en:The Yellow Wall Paper")]);
-    expect(fetch.started).toHaveLength(4);
+    expect(fetch.started).toHaveLength(3);
     for (let i = 1; i < fetch.started.length; i++) expect(fetch.started[i]! - fetch.started[i - 1]!).toBeGreaterThanOrEqual(1000);
     await c.search({ text: "yellow wallpaper" });
     await c.getReleaseContent("en:The Yellow Wall Paper");
-    expect(fetch.started).toHaveLength(4);
+    expect(fetch.started).toHaveLength(3);
   });
 
   it("waits out a short Retry-After and asks again", async () => {

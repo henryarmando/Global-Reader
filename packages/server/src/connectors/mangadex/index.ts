@@ -102,6 +102,7 @@ class MangaDexConnector implements Connector {
   readonly #api: RateLimiter;
   readonly #atHomeLimit: RateLimiter;
   readonly #atHome = new Map<string, { fetchedAt: number; value: AtHome }>();
+  readonly #askingAtHome = new Map<string, Promise<AtHome>>();
   /** Which chapter an @Home image hash belongs to, to refresh a failed node. */
   readonly #chapterOfHash = new Map<string, string>();
 
@@ -135,7 +136,7 @@ class MangaDexConnector implements Connector {
 
     const body = (await this.#getJson(`${API}/manga?${params}`, signal)) as { data: MangaEntity[] };
     return body.data
-      .map((manga) => searchListing(toDetails(manga)))
+      .map((manga) => searchListingOf(manga))
       .filter((l) => wanted.includes(l.mediaType))
       .filter((l) => !contentRatings || contentRatings.includes(l.contentRating));
   }
@@ -160,37 +161,54 @@ class MangaDexConnector implements Connector {
     signal?: AbortSignal,
   ): Promise<Release[]> {
     if (!UUID.test(listingId)) throw new ListingNotFoundError(this.source.id, listingId);
-    const releases: Release[] = [];
-    for (let offset = 0; offset + FEED_PAGE <= COLLECTION_WINDOW; offset += FEED_PAGE) {
-      const params = new URLSearchParams();
-      for (const lang of languages ?? []) params.append("translatedLanguage[]", lang);
-      for (const group of this.#excludedGroups) params.append("excludedGroups[]", group);
-      params.append("includes[]", "scanlation_group");
-      params.append("order[volume]", "asc");
-      params.append("order[chapter]", "asc");
-      params.append("limit", String(FEED_PAGE));
-      params.append("offset", String(offset));
-      // The feed hides pornographic chapters unless asked; the Listing was already rating-filtered.
-      for (const rating of Object.keys(RATINGS)) params.append("contentRating[]", rating);
-      // No includeExternalUrl or includeEmptyPages filter: chapters read on an official platform
-      // (MANGA Plus, VIZ…) have no pages here and become External Releases; other empty ones are dropped.
-      params.append("includeUnavailable", "0");
+    // The first page gives the total; the rest are asked for together, each
+    // still waiting its turn under the 5-a-second limit.
+    const first = await this.#feedPage(listingId, languages, 0, signal);
+    const offsets: number[] = [];
+    for (let offset = FEED_PAGE; offset < first.total && offset + FEED_PAGE <= COLLECTION_WINDOW; offset += FEED_PAGE)
+      offsets.push(offset);
+    const rest = await Promise.all(offsets.map((offset) => this.#feedPage(listingId, languages, offset, signal)));
 
-      let page: { data: ChapterEntity[]; total: number };
-      try {
-        page = (await this.#getJson(`${API}/manga/${listingId}/feed?${params}`, signal)) as typeof page;
-      } catch (error) {
-        if (error instanceof MangaDexError && error.status === 404)
-          throw new ListingNotFoundError(this.source.id, listingId);
-        throw error;
-      }
+    const releases: Release[] = [];
+    for (const page of [first, ...rest]) {
       for (const chapter of page.data) {
         const release = toRelease(chapter, listingId, this.source.id);
         if (release && (!languages || languages.includes(release.language))) releases.push(release);
       }
-      if (offset + FEED_PAGE >= page.total) break;
     }
     return releases;
+  }
+
+  /** One page of a Listing's chapter feed, oldest Volume and Chapter first. */
+  async #feedPage(
+    listingId: string,
+    languages: string[] | undefined,
+    offset: number,
+    signal?: AbortSignal,
+  ): Promise<{ data: ChapterEntity[]; total: number }> {
+    const params = new URLSearchParams();
+    for (const lang of languages ?? []) params.append("translatedLanguage[]", lang);
+    for (const group of this.#excludedGroups) params.append("excludedGroups[]", group);
+    params.append("includes[]", "scanlation_group");
+    params.append("order[volume]", "asc");
+    params.append("order[chapter]", "asc");
+    params.append("limit", String(FEED_PAGE));
+    params.append("offset", String(offset));
+    // The feed hides pornographic chapters unless asked; the Listing was already rating-filtered.
+    for (const rating of Object.keys(RATINGS)) params.append("contentRating[]", rating);
+    // No includeExternalUrl or includeEmptyPages filter: chapters read on an official platform
+    // (MANGA Plus, VIZ…) have no pages here and become External Releases; other empty ones are dropped.
+    params.append("includeUnavailable", "0");
+    try {
+      return (await this.#getJson(`${API}/manga/${listingId}/feed?${params}`, signal)) as {
+        data: ChapterEntity[];
+        total: number;
+      };
+    } catch (error) {
+      if (error instanceof MangaDexError && error.status === 404)
+        throw new ListingNotFoundError(this.source.id, listingId);
+      throw error;
+    }
   }
 
   async getReleaseContent(releaseId: string, signal?: AbortSignal): Promise<ReleaseContent> {
@@ -224,13 +242,14 @@ class MangaDexConnector implements Connector {
       return readImage(res, url);
     }
     // A MangaDex@Home node: report every fetch, and on failure ask for a fresh node once.
+    const chapterId = parsed.hash ? this.#chapterOfHash.get(parsed.hash) : undefined;
+    // The node this page was fetched from, so pages failing together share one fresh node.
+    const node = chapterId ? this.#atHome.get(chapterId)?.value : undefined;
     try {
       return await this.#fetchFromNode(url, signal);
     } catch (error) {
-      const chapterId = parsed.hash ? this.#chapterOfHash.get(parsed.hash) : undefined;
       if (!chapterId || !parsed.quality || !parsed.file || signal?.aborted) throw error;
-      this.#atHome.delete(chapterId);
-      const atHome = await this.#getAtHome(chapterId, signal);
+      const atHome = await this.#refreshAtHome(chapterId, node, signal);
       const retryUrl = pageUrl(atHome, parsed.quality, parsed.file);
       if (parseImageUrl(retryUrl)?.host === UPLOADS_HOST) return this.fetchImage(retryUrl, signal);
       return this.#fetchFromNode(retryUrl, signal);
@@ -267,14 +286,32 @@ class MangaDexConnector implements Connector {
     }).catch(() => {});
   }
 
+  /** The chapter's @Home node: kept for a while, and asked for once however many pages wait on it. */
   async #getAtHome(chapterId: string, signal?: AbortSignal): Promise<AtHome> {
     const cached = this.#atHome.get(chapterId);
     if (cached && this.#clock.now() - cached.fetchedAt < AT_HOME_TTL_MS) return cached.value;
-    await this.#atHomeLimit.acquire();
-    const value = (await this.#getJson(`${API}/at-home/server/${chapterId}`, signal)) as AtHome;
-    this.#atHome.set(chapterId, { fetchedAt: this.#clock.now(), value });
-    this.#chapterOfHash.set(value.chapter.hash, chapterId);
-    return value;
+    const asking = this.#askingAtHome.get(chapterId);
+    if (asking) return asking;
+    signal?.throwIfAborted();
+    // Shared by every waiting page, so no one page's leaving cancels it.
+    const ask = (async () => {
+      await this.#atHomeLimit.acquire();
+      const value = (await this.#getJson(`${API}/at-home/server/${chapterId}`)) as AtHome;
+      this.#atHome.set(chapterId, { fetchedAt: this.#clock.now(), value });
+      this.#chapterOfHash.set(value.chapter.hash, chapterId);
+      return value;
+    })().finally(() => this.#askingAtHome.delete(chapterId));
+    this.#askingAtHome.set(chapterId, ask);
+    return ask;
+  }
+
+  /**
+   * A fresh @Home node after one failed: if another page already got one since
+   * `failed` was in use, that one; else asked for (once, see #getAtHome).
+   */
+  #refreshAtHome(chapterId: string, failed: AtHome | undefined, signal?: AbortSignal): Promise<AtHome> {
+    if (this.#atHome.get(chapterId)?.value === failed) this.#atHome.delete(chapterId);
+    return this.#getAtHome(chapterId, signal);
   }
 
   async #getJson(url: string, signal?: AbortSignal): Promise<unknown> {
@@ -325,6 +362,8 @@ interface MangaEntity {
     status: string | null;
     contentRating: string;
     tags: { attributes: { name: Record<string, string>; group: string } }[];
+    /** Every language the manga has a chapter in, chapters on official platforms included. */
+    availableTranslatedLanguages?: (string | null)[];
   };
   relationships: Relationship[];
 }
@@ -343,6 +382,17 @@ interface ChapterEntity {
     readableAt?: string | null;
   };
   relationships: Relationship[];
+}
+
+/**
+ * A search answer's Listing. Its languages are MangaDex's list of every language with a
+ * chapter, official-platform ones too: enough to tell a Title has nothing in my languages.
+ */
+function searchListingOf(manga: MangaEntity): Listing {
+  const listing = searchListing(toDetails(manga));
+  const languages = manga.attributes.availableTranslatedLanguages;
+  if (!Array.isArray(languages)) return listing;
+  return { ...listing, languages: languages.filter((l): l is string => typeof l === "string" && l !== "") };
 }
 
 function toDetails(manga: MangaEntity): ListingDetails {

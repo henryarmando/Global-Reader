@@ -265,6 +265,42 @@
       "description": "A made-up licensed Manga: some Chapters are also, or only, on an official platform.",
       "genres": ["Action"],
       "status": "Ongoing"
+    },
+    {
+      "id": "coral-dragon",
+      "title": "Coral Dragon",
+      "alternateTitles": [],
+      "mediaType": "Manga",
+      "authors": ["Hina Sasaki"],
+      "coverColour": "#2a6f8c",
+      "contentRating": "Safe",
+      "description": "A made-up licensed Manga modelled on Ruri Dragon: English only on official platforms, readable here in other languages.",
+      "genres": ["Comedy"],
+      "status": "Ongoing"
+    },
+    {
+      "id": "pagoda-nights",
+      "title": "Pagoda Nights",
+      "alternateTitles": [],
+      "mediaType": "Manga",
+      "authors": ["Linh Tran"],
+      "coverColour": "#5b3f8c",
+      "contentRating": "Safe",
+      "description": "A made-up Manga readable here only in Vietnamese and French.",
+      "genres": ["Drama"],
+      "status": "Ongoing"
+    },
+    {
+      "id": "pagoda-days",
+      "title": "Pagoda Days",
+      "alternateTitles": [],
+      "mediaType": "Manga",
+      "authors": ["Linh Tran"],
+      "coverColour": "#c98a2b",
+      "contentRating": "Safe",
+      "description": "A made-up Manga readable here in English.",
+      "genres": ["Drama"],
+      "status": "Ongoing"
     }
   ],
   "releases": [
@@ -338,9 +374,28 @@
     { "id": "signal-2-en", "listingId": "signal-fire", "chapter": { "number": 2 }, "language": "en", "scanlationGroup": { "id": "g-ember", "name": "Ember Scans" }, "publishedAt": "2024-06-05T00:00:00Z" },
     { "id": "signal-2-official", "listingId": "signal-fire", "chapter": { "number": 2 }, "language": "en", "scanlationGroup": { "id": "g-official", "name": "Official" }, "publishedAt": "2024-06-09T00:00:00Z", "external": { "platform": "MANGA Plus", "url": "https://example.org/manga-plus/signal-fire/2" } },
     { "id": "signal-3-official", "listingId": "signal-fire", "chapter": { "number": 3 }, "language": "en", "scanlationGroup": { "id": "g-official", "name": "Official" }, "publishedAt": "2024-06-16T00:00:00Z", "external": { "platform": "MANGA Plus", "url": "https://example.org/manga-plus/signal-fire/3" } },
-    { "id": "signal-4-en", "listingId": "signal-fire", "chapter": { "number": 4 }, "language": "en", "scanlationGroup": { "id": "g-ember", "name": "Ember Scans" }, "publishedAt": "2024-06-20T00:00:00Z" }
+    { "id": "signal-4-en", "listingId": "signal-fire", "chapter": { "number": 4 }, "language": "en", "scanlationGroup": { "id": "g-ember", "name": "Ember Scans" }, "publishedAt": "2024-06-20T00:00:00Z" },
+    { "id": "coral-1-mangaplus", "listingId": "coral-dragon", "chapter": { "number": 1, "volume": 1 }, "language": "en", "scanlationGroup": { "id": "g-coral-mangaplus", "name": "MANGA Plus" }, "publishedAt": "2024-07-07T00:00:00Z", "external": { "platform": "MANGA Plus", "url": "https://example.org/manga-plus/coral-dragon/1" } },
+    { "id": "coral-2-mangaplus", "listingId": "coral-dragon", "chapter": { "number": 2, "volume": 1 }, "language": "en", "scanlationGroup": { "id": "g-coral-mangaplus", "name": "MANGA Plus" }, "publishedAt": "2024-07-14T00:00:00Z", "external": { "platform": "MANGA Plus", "url": "https://example.org/manga-plus/coral-dragon/2" } },
+    { "id": "coral-3-mangaplus", "listingId": "coral-dragon", "chapter": { "number": 3, "volume": 1 }, "language": "en", "scanlationGroup": { "id": "g-coral-mangaplus", "name": "MANGA Plus" }, "publishedAt": "2024-07-21T00:00:00Z", "external": { "platform": "MANGA Plus", "url": "https://example.org/manga-plus/coral-dragon/3" } },
+    { "id": "coral-4-mangaplus", "listingId": "coral-dragon", "chapter": { "number": 4, "volume": 1 }, "language": "en", "scanlationGroup": { "id": "g-coral-mangaplus", "name": "MANGA Plus" }, "publishedAt": "2024-07-28T00:00:00Z", "external": { "platform": "MANGA Plus", "url": "https://example.org/manga-plus/coral-dragon/4" } },
+    { "id": "coral-1-viz", "listingId": "coral-dragon", "chapter": { "number": 1, "volume": 1 }, "language": "en", "scanlationGroup": { "id": "g-coral-viz", "name": "VIZ Media" }, "publishedAt": "2024-07-08T00:00:00Z", "external": { "platform": "VIZ", "url": "https://example.org/viz/coral-dragon/1" } },
+    { "id": "coral-2-viz", "listingId": "coral-dragon", "chapter": { "number": 2, "volume": 1 }, "language": "en", "scanlationGroup": { "id": "g-coral-viz", "name": "VIZ Media" }, "publishedAt": "2024-07-15T00:00:00Z", "external": { "platform": "VIZ", "url": "https://example.org/viz/coral-dragon/2" } },
+    { "id": "coral-1-vi", "listingId": "coral-dragon", "chapter": { "number": 1, "volume": 1 }, "language": "vi", "scanlationGroup": { "id": "g-coral-rong", "name": "Rong Scans" }, "publishedAt": "2024-07-09T00:00:00Z" },
+    { "id": "coral-2-vi", "listingId": "coral-dragon", "chapter": { "number": 2, "volume": 1 }, "language": "vi", "scanlationGroup": { "id": "g-coral-rong", "name": "Rong Scans" }, "publishedAt": "2024-07-16T00:00:00Z" },
+    { "id": "coral-3-vi", "listingId": "coral-dragon", "chapter": { "number": 3, "volume": 1 }, "language": "vi", "scanlationGroup": { "id": "g-coral-rong", "name": "Rong Scans" }, "publishedAt": "2024-07-23T00:00:00Z" },
+    { "id": "coral-4-vi", "listingId": "coral-dragon", "chapter": { "number": 4, "volume": 1 }, "language": "vi", "scanlationGroup": { "id": "g-coral-rong", "name": "Rong Scans" }, "publishedAt": "2024-07-30T00:00:00Z" },
+    { "id": "coral-1-fr", "listingId": "coral-dragon", "chapter": { "number": 1, "volume": 1 }, "language": "fr", "scanlationGroup": { "id": "g-coral-corail", "name": "Corail Scans" }, "publishedAt": "2024-07-10T00:00:00Z" },
+    { "id": "coral-2-fr", "listingId": "coral-dragon", "chapter": { "number": 2, "volume": 1 }, "language": "fr", "scanlationGroup": { "id": "g-coral-corail", "name": "Corail Scans" }, "publishedAt": "2024-07-17T00:00:00Z" },
+    { "id": "coral-5-es", "listingId": "coral-dragon", "chapter": { "number": 5, "volume": 2 }, "language": "es", "scanlationGroup": { "id": "g-coral-coral", "name": "Coral Scans ES" }, "publishedAt": "2024-08-01T00:00:00Z" },
+    { "id": "pagoda-nights-1-vi", "listingId": "pagoda-nights", "chapter": { "number": 1 }, "language": "vi", "scanlationGroup": { "id": "g-pagoda-den", "name": "Den Scans" }, "publishedAt": "2024-08-02T00:00:00Z" },
+    { "id": "pagoda-nights-1-fr", "listingId": "pagoda-nights", "chapter": { "number": 1 }, "language": "fr", "scanlationGroup": { "id": "g-pagoda-nuit", "name": "Nuit Scans" }, "publishedAt": "2024-08-03T00:00:00Z" },
+    { "id": "pagoda-days-1-en", "listingId": "pagoda-days", "chapter": { "number": 1 }, "language": "en", "scanlationGroup": { "id": "g-pagoda-sun", "name": "Sun Scans" }, "publishedAt": "2024-08-04T00:00:00Z" }
   ],
   "contents": {
+    "pagoda-nights-1-vi": { "kind": "image", "pages": [{ "url": "stand-in:pagoda-nights-1-vi/1" }] },
+    "pagoda-nights-1-fr": { "kind": "image", "pages": [{ "url": "stand-in:pagoda-nights-1-fr/1" }] },
+    "pagoda-days-1-en": { "kind": "image", "pages": [{ "url": "stand-in:pagoda-days-1-en/1" }] },
     "lamplight-1-en": { "kind": "archive", "format": "cbz", "url": "stand-in:lamplight-1-en.cbz" },
     "magus-1-en": { "kind": "image", "pages": [{ "url": "stand-in:magus-1-en/1" }, { "url": "stand-in:magus-1-en/2" }] },
     "magus-2-en": { "kind": "image", "pages": [{ "url": "stand-in:magus-2-en/1" }] },
@@ -368,7 +423,7 @@
     "ferry-5-en": {"kind": "image", "pages": [{"url": "stand-in:ferry-5-en/1"}]},
     "letters-1-en": {"kind": "text", "format": "epub", "url": "stand-in:letters-1-en.epub"},
     "letters-2-en": {"kind": "text", "format": "epub", "url": "stand-in:letters-2-en.epub"},
-    "letters-3-en": { "kind": "text", "format": "pdf", "url": "stand-in:letters-3-en.pdf" },
+    "letters-3-en": { "kind": "text", "format": "pdf", "url": "stand-in:letters-3-en.japanese.pdf" },
     "dusk-1-en": { "kind": "text", "format": "text", "url": "stand-in:dusk-1-en.txt" },
     "dusk-2-en": { "kind": "text", "format": "text", "url": "stand-in:dusk-2-en.txt" },
     "pilot-1-en": { "kind": "text", "format": "pdf", "url": "stand-in:pilot-1-en.pdf" },
@@ -384,6 +439,13 @@
     "courier-2": { "kind": "image", "pages": [{ "url": "stand-in:courier-2/1" }, { "url": "stand-in:courier-2/2" }] },
     "signal-1-en": { "kind": "image", "pages": [{ "url": "stand-in:signal-1-en/1" }, { "url": "stand-in:signal-1-en/2" }] },
     "signal-2-en": { "kind": "image", "pages": [{ "url": "stand-in:signal-2-en/1" }, { "url": "stand-in:signal-2-en/2" }] },
-    "signal-4-en": { "kind": "image", "pages": [{ "url": "stand-in:signal-4-en/1" }, { "url": "stand-in:signal-4-en/2" }] }
+    "signal-4-en": { "kind": "image", "pages": [{ "url": "stand-in:signal-4-en/1" }, { "url": "stand-in:signal-4-en/2" }] },
+    "coral-1-vi": { "kind": "image", "pages": [{ "url": "stand-in:coral-1-vi/1" }, { "url": "stand-in:coral-1-vi/2" }] },
+    "coral-2-vi": { "kind": "image", "pages": [{ "url": "stand-in:coral-2-vi/1" }, { "url": "stand-in:coral-2-vi/2" }] },
+    "coral-3-vi": { "kind": "image", "pages": [{ "url": "stand-in:coral-3-vi/1" }, { "url": "stand-in:coral-3-vi/2" }] },
+    "coral-4-vi": { "kind": "image", "pages": [{ "url": "stand-in:coral-4-vi/1" }, { "url": "stand-in:coral-4-vi/2" }] },
+    "coral-1-fr": { "kind": "image", "pages": [{ "url": "stand-in:coral-1-fr/1" }, { "url": "stand-in:coral-1-fr/2" }] },
+    "coral-2-fr": { "kind": "image", "pages": [{ "url": "stand-in:coral-2-fr/1" }, { "url": "stand-in:coral-2-fr/2" }] },
+    "coral-5-es": { "kind": "image", "pages": [{ "url": "stand-in:coral-5-es/1" }, { "url": "stand-in:coral-5-es/2" }] }
   }
 }

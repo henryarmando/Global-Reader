@@ -1,6 +1,6 @@
 {
-  "https://en.wikisource.org/w/api.php?action=query&format=json&formatversion=2&maxlag=5&list=search&srsearch=yellow+wallpaper&srnamespace=0&srlimit=50&srprop=": {
-    "file": "search-yellow-wallpaper.json",
+  "https://en.wikisource.org/w/api.php?action=query&format=json&formatversion=2&maxlag=5&generator=search&gsrsearch=yellow+wallpaper&gsrnamespace=0&gsrlimit=50&prop=revisions%7Ccategories%7Cpageprops%7Cinfo&rvprop=content%7Ctimestamp&rvslots=main&cllimit=max": {
+    "file": "generator-search-yellow-wallpaper.json",
     "status": 200,
     "contentType": "application/json; charset=utf-8"
   },

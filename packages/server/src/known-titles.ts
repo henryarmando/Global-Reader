@@ -4,7 +4,7 @@
 // group and downloads all name the same Title.
 import { randomBytes } from "node:crypto";
 import type { DatabaseSync } from "node:sqlite";
-import type { Listing, Title } from "@global-reader/domain";
+import type { Listing, MediaType, Title } from "@global-reader/domain";
 import { matchKeys, sameTitle, titleOf, type ListingNames, type MatchKeys } from "./search/titles";
 
 /** One Listing of a Title, by its Source and its id on that Source. */
@@ -68,6 +68,19 @@ export class KnownTitles {
       .prepare("SELECT source_id, listing_id FROM title_listings WHERE title_id = ? ORDER BY rowid")
       .all(id) as { source_id: string; listing_id: string }[];
     return rows.map((r) => ({ sourceId: r.source_id, listingId: r.listing_id }));
+  }
+
+  /**
+   * A Title's Media Type, as its Listings were stored, without asking any Source; undefined
+   * for an id never given out. Listings combine only when their Media Types agree.
+   */
+  mediaTypeOf(titleId: string): MediaType | undefined {
+    const id = this.resolve(titleId);
+    if (!id) return undefined;
+    const row = this.db.prepare("SELECT names FROM title_listings WHERE title_id = ? ORDER BY rowid LIMIT 1").get(id) as
+      | { names: string }
+      | undefined;
+    return row ? (JSON.parse(row.names) as ListingNames).mediaType : undefined;
   }
 
   private group(listings: Listing[]): Group[] {

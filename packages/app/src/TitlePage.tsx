@@ -2,8 +2,10 @@
 import {
   isExternal,
   type ChapterListRow,
+  type ChapterList,
   type Gap,
   type LibraryItem,
+  type OtherLanguageChapter,
   type ReadingPosition,
   type Release,
   type Source,
@@ -12,6 +14,8 @@ import {
 } from "@global-reader/domain";
 import { useCallback, useEffect, useState } from "react";
 import {
+  getChapterList,
+  type ChapterListAnswer,
   getLibraryItem,
   getPreferences,
   getReadingPosition,
@@ -25,8 +29,20 @@ import {
 import { ChapterDownload, TitleDownloads, VolumeDownload } from "./downloads/DownloadControls";
 import { useDownloads, type DownloadRecord, type TitleSnapshot } from "./downloads/downloads";
 import { downloadedTitles, OfflineChapterList, OfflineNotice } from "./downloads/OfflineViews";
-import { chapterName, Credit, ExternalLinkOut, ExternalMark, ReleaseLink, UnavailableSources } from "./chapter-display";
-import { LanguageFilter } from "./language-filter";
+import {
+  chapterName,
+  Credit,
+  entryKey,
+  ExternalLinkOut,
+  ExternalMark,
+  gapLabel,
+  hasReadableChapter,
+  OnlyInLanguages,
+  ReleaseLink,
+  UnavailableSources,
+} from "./chapter-display";
+import { addingLanguage, LanguageFilter } from "./language-filter";
+import { NothingReadable } from "./nothing-readable";
 import { LibraryToggle, positionLabel, StatusSelect } from "./library-controls";
 import { BookTitlePage, isTextMedia } from "./BookTitlePage";
 import { followLink, readerHref } from "./router";
@@ -82,6 +98,9 @@ function OnlineTitlePage({
   const [position, setPosition] = useState<ReadingPosition | null>(null);
   /** My Library item for this Title: null when it isn't in my Library, undefined until known. */
   const [item, setItem] = useState<LibraryItem | null | undefined>(undefined);
+  /** The Chapter List, asked for alongside the details rather than after them. */
+  const [firstChapters, setFirstChapters] = useState<{ titleId: Title["id"]; answer: Promise<ChapterListAnswer> }>();
+  const firstChapterList = firstChapters?.titleId === titleId ? firstChapters.answer : undefined;
 
   const fail = useCallback(
     (e: unknown, message: string) => {
@@ -93,6 +112,11 @@ function OnlineTitlePage({
 
   useEffect(() => {
     let live = true;
+    // With no languages given, the server answers in my languages: the same Chapter List the page shows first.
+    const chapters = getChapterList(titleId, { sort: "oldest" });
+    // Its failure is reported where it is shown; a page that never shows it has nothing to report.
+    chapters.catch(() => {});
+    setFirstChapters({ titleId, answer: chapters });
     getTitle(titleId).then(
       (value) => live && setTitle({ kind: "ready", value }),
       (e) => {
@@ -181,6 +205,7 @@ function OnlineTitlePage({
             languages={languages}
             onLanguagesChange={changeLanguages}
             position={position}
+            firstChapterList={firstChapterList}
             library={library}
             onFail={(e) => fail(e, "")}
           />
@@ -204,6 +229,7 @@ function OnlineTitlePage({
               showOfficialLinks={showOfficialLinks}
               listedOfficialLinks={savedOfficialLinks}
               onShowOfficialLinksChange={changeShowOfficialLinks}
+              firstChapterList={firstChapterList}
               onFail={(e) => fail(e, "")}
             />
           )}
@@ -278,6 +304,7 @@ function ChapterListSection({
   showOfficialLinks,
   listedOfficialLinks,
   onShowOfficialLinksChange,
+  firstChapterList,
   onFail,
 }: {
   titleId: Title["id"];
@@ -289,13 +316,15 @@ function ChapterListSection({
   /** The saved setting: the Chapter List is asked for again when it changes. */
   listedOfficialLinks: boolean;
   onShowOfficialLinksChange: (show: boolean) => void;
+  /** The Chapter List as first shown, already asked for. */
+  firstChapterList?: Promise<ChapterListAnswer>;
   onFail: (e: unknown) => void;
 }) {
   const [sort, setSort] = useState<ChapterSort>("oldest");
   const [groupId, setGroupId] = useState("");
   const { list, refreshFailed, offered, reload } = useChapterList(
     titleId,
-    { languages, groupId, sort, showOfficialLinks: listedOfficialLinks },
+    { languages, groupId, sort, showOfficialLinks: listedOfficialLinks, first: firstChapterList },
     onFail,
   );
 
@@ -309,6 +338,7 @@ function ChapterListSection({
     }
   }
 
+  const addLanguage = addingLanguage(languages, onLanguagesChange);
   const answer = list.kind === "ready" ? list.value : undefined;
   const sources = new Map((answer?.sources ?? []).map((s) => [s.id, s]));
   const downloads = useDownloads();
@@ -359,14 +389,22 @@ function ChapterListSection({
         </p>
       )}
       {answer && <UnavailableSources sources={answer.unavailableSources} what="Chapters" />}
-      {answer && answer.chapters.length === 0 && <p className="status">No Chapters in these languages.</p>}
-      {answer && answer.chapters.length > 0 && <TitleDownloads snapshot={snapshot} />}
+      {answer && !hasReadableChapter(answer.chapters) && (
+        <NothingReadable
+          languages={languages}
+          byLanguage={answer.chaptersByLanguage}
+          group={offered.groups.find((g) => g.id === groupId)?.name}
+          onAddLanguage={addLanguage}
+        />
+      )}
+      {/* Shows nothing while no Chapter can be downloaded. */}
+      {answer && <TitleDownloads snapshot={snapshot} />}
       {answer && answer.chapters.length > 0 && (
         <ul className="chapter-list" aria-label="Chapter List">
           {answer.chapters.map((chapter, i) => {
             const volume = volumeOf(chapter);
             const previous = i > 0 ? volumeOf(answer.chapters[i - 1]!) : undefined;
-            const key = chapter.kind === "gap" ? `gap-${chapter.number}` : `row-${chapter.chosen.sourceId}-${chapter.chosen.id}`;
+            const key = entryKey(chapter, i);
             return [
               volume !== undefined && volume !== previous && (
                 <li key={`volume-${volume}-${i}`} role="presentation" className="volume">
@@ -376,6 +414,8 @@ function ChapterListSection({
               ),
               chapter.kind === "gap" ? (
                 <GapRow key={key} gap={chapter} />
+              ) : chapter.kind === "other-language" ? (
+                <OtherLanguageRow key={key} entry={chapter} onAddLanguage={addLanguage} />
               ) : isExternal(chapter.chosen) ? (
                 <OfficialOnlyRow key={key} row={chapter} sources={sources} />
               ) : (
@@ -397,15 +437,32 @@ function ChapterListSection({
   );
 }
 
-function volumeOf(chapter: ChapterListRow | Gap): number | undefined {
+function volumeOf(chapter: ChapterList[number]): number | undefined {
   return chapter.kind === "gap" ? chapter.volume : chapter.chapter.volume;
 }
 
 function GapRow({ gap }: { gap: Gap }) {
   return (
     <li className="chapter-row gap">
-      <span className="chapter-name">Chapter {gap.number}</span>
-      <span className="credit">No Source has this Chapter</span>
+      <div className="chapter-main">
+        <span className="chapter-name">Chapter {gap.number}</span>
+        <span className="credit">{gapLabel(gap)}</span>
+      </div>
+    </li>
+  );
+}
+
+/**
+ * A Chapter with Releases only in languages other than mine: like a Gap, since it
+ * can't be read or downloaded in my languages, with its languages one click from mine.
+ */
+function OtherLanguageRow({ entry, onAddLanguage }: { entry: OtherLanguageChapter; onAddLanguage: (language: string) => void }) {
+  return (
+    <li className="chapter-row gap other-language">
+      <div className="chapter-main">
+        <span className="chapter-name">{chapterName(entry)}</span>
+        <OnlyInLanguages entry={entry} className="credit" onAddLanguage={onAddLanguage} />
+      </div>
     </li>
   );
 }
@@ -418,14 +475,16 @@ function OfficialOnlyRow({ row, sources }: { row: ChapterListRow; sources: Map<s
   const { external } = row.chosen;
   return (
     <li className="chapter-row gap official-only">
-      <span className="chapter-name">{chapterName(row)}</span>
-      {external && (
-        <ExternalLinkOut external={external} className="quiet">
-          Only on {external.platform}
-          <span aria-hidden="true"> ↗</span>
-        </ExternalLinkOut>
-      )}
-      <Credit release={row.chosen} sources={sources} />
+      <div className="chapter-main">
+        <span className="chapter-name">{chapterName(row)}</span>
+        {external && (
+          <ExternalLinkOut external={external} className="quiet">
+            Only on {external.platform}
+            <span aria-hidden="true"> ↗</span>
+          </ExternalLinkOut>
+        )}
+        <Credit release={row.chosen} sources={sources} />
+      </div>
     </li>
   );
 }

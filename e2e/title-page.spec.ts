@@ -164,3 +164,38 @@ test("a Chapter List that fails to refresh keeps the list and filter options it 
   await expect(chapterRows(page)).toHaveCount(3);
   await expect(page.getByRole("alert")).toHaveCount(0);
 });
+
+test("asks for the Chapter List at the same time as the Title's details, and only once", async ({ page }) => {
+  // The details answer is held back until the Chapter List has been asked for:
+  // a page that waited for the details first would never ask.
+  let letDetailsThrough = () => {};
+  const detailsHeld = new Promise<void>((resolve) => (letDetailsThrough = resolve));
+  await page.route(/\/api\/titles\/[^/?]+$/, async (route) => {
+    await detailsHeld;
+    await route.continue();
+  });
+  const chapterRequests: string[] = [];
+  page.on("request", (request) => {
+    if (/\/api\/titles\/[^/?]+\/chapters\?/.test(request.url())) chapterRequests.push(request.url());
+  });
+
+  await page.goto("/");
+  await page.getByLabel("Passphrase").fill(E2E_PASSPHRASE);
+  await page.getByRole("button", { name: "Unlock" }).click();
+  await page.getByRole("searchbox", { name: "Search" }).fill("magus");
+  await page.getByRole("button", { name: "Search" }).click();
+  const chaptersAsked = page.waitForRequest(/\/api\/titles\/[^/?]+\/chapters\?/);
+  await page
+    .getByRole("list", { name: "Titles found" })
+    .getByRole("listitem")
+    .filter({ hasText: "Manga" })
+    .getByRole("link", { name: "The Ancient Magus' Bride" })
+    .click();
+  await chaptersAsked;
+  await expect(page.getByRole("heading", { level: 2, name: "The Ancient Magus' Bride" })).toHaveCount(0);
+
+  letDetailsThrough();
+  await expect(page.getByRole("heading", { level: 2, name: "The Ancient Magus' Bride" })).toBeVisible();
+  await expect(chapterRows(page)).toHaveCount(2);
+  expect(chapterRequests).toHaveLength(1);
+});

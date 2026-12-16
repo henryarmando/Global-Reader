@@ -87,6 +87,12 @@ export interface Listing {
   latestChapter?: LatestChapter;
   /** Whether the Title is still coming out, when its search answer includes it. */
   status?: PublicationStatus;
+  /**
+   * The languages the Source may have Releases of it in (readable here or External), when its
+   * search answer says: it has none in any other language. A Source may list a language it has
+   * no readable Release in, never the other way round.
+   */
+  languages?: string[];
 }
 
 /** The most recent Chapter a Listing has a Release for. */
@@ -119,6 +125,12 @@ export interface Title {
   status: PublicationStatus;
   /** Its Listings, one per Source, the Source with the most recent Chapter first. */
   listings: Listing[];
+  /**
+   * Whether it has a Chapter readable in my languages, as search can tell without asking its
+   * Sources for more: false when it has nothing to read in them, true when a Chapter List kept
+   * from before shows something to read, absent when search can't tell.
+   */
+  readableInMyLanguages?: boolean;
 }
 
 /** Content Ratings hidden unless the reader's preference shows them. */
@@ -252,6 +264,11 @@ export interface Gap {
   number: ChapterNumber;
   /** The Volume the Gap falls in, when the Chapters on both sides agree on one. */
   volume?: Volume["number"];
+  /**
+   * True when the Chapter is only on an official platform while official links are hidden
+   * (ADR 0007): not readable here, but not missing everywhere either.
+   */
+  officialOnly?: true;
 }
 
 export interface ChapterListRow {
@@ -265,8 +282,20 @@ export interface ChapterListRow {
   read: boolean;
 }
 
+/**
+ * A Chapter in the Chapter List with no Release in my languages but with Releases in
+ * others: shown so it doesn't vanish, never read, downloaded or offered as the next
+ * Chapter, as it isn't readable in my languages.
+ */
+export interface OtherLanguageChapter {
+  kind: "other-language";
+  chapter: Chapter;
+  /** The languages it has Releases in, as `languageCode` writes them ("pt-br"), so one can be added to mine. */
+  languages: string[];
+}
+
 /** The ordered list of a Title's Chapters, merged across all its Listings. */
-export type ChapterList = (ChapterListRow | Gap)[];
+export type ChapterList = (ChapterListRow | OtherLanguageChapter | Gap)[];
 
 // ---- Reading ----
 
@@ -434,7 +463,16 @@ export interface ReadingPosition {
   /** ISO 8601 date-time of the reading that set it, as the reading device saw it. */
   updatedAt: string;
 }
-export { buildChapterList, chapterKey, nextChapter, rowOf, type ChapterListOptions } from "./chapter-list";
+export {
+  buildChapterList,
+  chapterKey,
+  chaptersByLanguage,
+  nextChapter,
+  readableIn,
+  rowOf,
+  type ChapterListOptions,
+  type LanguageChapters,
+} from "./chapter-list";
 export { inLanguages, languageCode } from "./language";
 export { pageToResume } from "./resume";
 export { formatTextLocator, parseTextLocator, type TextLocator } from "./text-locator";

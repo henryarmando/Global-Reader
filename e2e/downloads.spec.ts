@@ -289,6 +289,109 @@ test("reads a downloaded PDF Chapter with no connection", async ({ page, context
   await expectPageShown(page, "Page 1");
 });
 
+// pdf.js's data files: character maps, fonts, image decoders and colour profiles,
+// named as pdfjs-dist ships them. A PDF needs some of them, depending on what is in it.
+const PDF_READER_DATA = [
+  "/pdfjs/cmaps/UniJIS-UCS2-H.bcmap",
+  "/pdfjs/standard_fonts/FoxitSerif.pfb",
+  "/pdfjs/wasm/openjpeg.wasm",
+  "/pdfjs/iccs/CGATS001Compat-v2-micro.icc",
+];
+
+/** Which of these files the page can load right now (through the service worker). */
+async function loadable(page: Page, paths: string[]): Promise<string[]> {
+  return page.evaluate(async (paths) => {
+    const ok: string[] = [];
+    for (const path of paths) {
+      try {
+        if ((await fetch(path)).ok) ok.push(path);
+      } catch {
+        // Not cached, and no connection.
+      }
+    }
+    return ok;
+  }, paths);
+}
+
+test("leaves the PDF reader's data out of the app install, and keeps it when a PDF Chapter is downloaded", async ({
+  page,
+  context,
+}) => {
+  const pdfReaderData: string[] = [];
+  context.on("request", (r) => {
+    if (new URL(r.url()).pathname.startsWith("/pdfjs/")) pdfReaderData.push(r.url());
+  });
+  await start(page);
+  expect(pdfReaderData).toEqual([]);
+
+  await openTitle(page, "The Cartographer's Letters");
+  const row = chapterRow(page, "Chapter 3");
+  await row.getByRole("button", { name: "Download Chapter 3" }).click();
+  await expect(row.getByText("Downloaded", { exact: true })).toBeVisible();
+
+  await goOffline(context);
+  expect(await loadable(page, PDF_READER_DATA)).toEqual(PDF_READER_DATA);
+});
+
+/** Forgets the PDF reader's data this browser kept, as a PDF downloaded before the app kept it would find. */
+async function forgetPdfReaderData(page: Page) {
+  await page.evaluate(() => caches.delete("pdf-reader-data"));
+  expect(await page.evaluate(() => caches.has("pdf-reader-data"))).toBe(false);
+}
+
+/** The PDF reader's data files this browser keeps, by path. */
+async function keptPdfReaderData(page: Page): Promise<string[]> {
+  return page.evaluate(async () => {
+    if (!(await caches.has("pdf-reader-data"))) return [];
+    const kept = await (await caches.open("pdf-reader-data")).keys();
+    return kept.map((r) => new URL(r.url).pathname).sort();
+  });
+}
+
+test("keeps the PDF reader's data a PDF used online, and opens that PDF again with no connection", async ({ page, context }) => {
+  await start(page);
+  await openTitle(page, "The Cartographer's Letters");
+  const row = chapterRow(page, "Chapter 3");
+  await row.getByRole("button", { name: "Download Chapter 3" }).click();
+  await expect(row.getByText("Downloaded", { exact: true })).toBeVisible();
+  const address = await readerAddress(page, "Chapter 3");
+  await forgetPdfReaderData(page);
+
+  // Reading it online (without starting the app again, which would keep every data file for the
+  // download): pdf.js asks for the character maps its Japanese heading needs, through the service worker.
+  await row.getByRole("link", { name: "Chapter 3" }).click();
+  await expectPageShown(page, "Page 1");
+  await expect.poll(() => keptPdfReaderData(page)).not.toEqual([]);
+  const used = await keptPdfReaderData(page);
+  expect(used).toContain("/pdfjs/cmaps/UniJIS-UCS2-H.bcmap");
+  // Only what it used, not every data file (those come with a download, or at the next start).
+  expect(used).not.toEqual(expect.arrayContaining(PDF_READER_DATA));
+
+  await goOffline(context);
+  expect(await loadable(page, used)).toEqual(used);
+  await page.goto(address);
+  await expect(page.getByRole("heading", { name: "Chapter 3" })).toBeVisible();
+  await expectPageShown(page, "Page 1");
+});
+
+test("a PDF Chapter downloaded before the PDF reader's data was kept gets it the next time the app starts", async ({
+  page,
+  context,
+}) => {
+  await start(page);
+  await openTitle(page, "The Cartographer's Letters");
+  const row = chapterRow(page, "Chapter 3");
+  await row.getByRole("button", { name: "Download Chapter 3" }).click();
+  await expect(row.getByText("Downloaded", { exact: true })).toBeVisible();
+  await forgetPdfReaderData(page);
+
+  await page.reload();
+  await expect(page.getByRole("heading", { level: 2, name: "The Cartographer's Letters" })).toBeVisible();
+  await expect.poll(() => keptPdfReaderData(page)).toEqual(expect.arrayContaining(PDF_READER_DATA));
+  await goOffline(context);
+  expect(await loadable(page, PDF_READER_DATA)).toEqual(PDF_READER_DATA);
+});
+
 test("shows downloaded Titles in the Library and on their Title page with no connection", async ({ page, context }) => {
   await start(page);
   await openTitle(page, "Night Ferry");

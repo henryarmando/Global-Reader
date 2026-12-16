@@ -1,10 +1,22 @@
 // How a Chapter and its Release are named and credited, wherever they are shown.
-import { isExternal, type Chapter, type ChapterListRow, type ExternalLink, type Release, type Source, type Title } from "@global-reader/domain";
+import {
+  isExternal,
+  type Chapter,
+  type ChapterList,
+  type ChapterListRow,
+  type Gap,
+  type ExternalLink,
+  type OtherLanguageChapter,
+  type Release,
+  type Source,
+  type Title,
+} from "@global-reader/domain";
 import type { ReactNode } from "react";
+import { languageName } from "./language-filter";
 import { followLink, readerHref } from "./router";
 
 /** "Chapter 2: Fog", "Chapter 3", or an extra's own title. */
-export function chapterName(row: ChapterListRow): string {
+export function chapterName(row: Pick<ChapterListRow, "chapter">): string {
   const { number, title } = row.chapter;
   if (number === undefined) return title ?? "Extra";
   return title ? `Chapter ${number}: ${title}` : `Chapter ${number}`;
@@ -81,12 +93,15 @@ export function NextChapter({
   titleId,
   next,
   unsure,
+  finding,
   onRetry,
 }: {
   titleId: Title["id"];
   next?: ChapterListRow;
   /** No next Chapter was found while a Source wasn't answering. */
   unsure?: boolean;
+  /** The Chapter List hasn't answered yet, so the next Chapter isn't known. */
+  finding?: boolean;
   onRetry?: () => void;
 }) {
   if (next && isExternal(next.chosen)) {
@@ -104,6 +119,7 @@ export function NextChapter({
       </a>
     );
   }
+  if (finding) return <>Looking for the next Chapter…</>;
   if (!unsure) return <>This is the last Chapter so far.</>;
   return (
     <>
@@ -125,5 +141,70 @@ export function UnavailableSources({ sources = [], what }: { sources?: Source[];
     <p role="status" className="status unavailable">
       {names} didn't answer just now, so {sources.length > 1 ? "their" : "its"} {what} are missing.
     </p>
+  );
+}
+
+/** Whether a Chapter List has any Chapter readable in my languages (a row of kind `chapter`). */
+export function hasReadableChapter(chapters: ChapterList): boolean {
+  return chapters.some((c) => c.kind === "chapter");
+}
+
+/** "No English or Vietnamese Chapters readable here": wherever a Title has nothing readable in my languages. */
+export function nothingReadableText(languages: readonly string[]): string {
+  const names = [...new Set(languages)].map(languageName).join(" or ");
+  return names ? `No ${names} Chapters readable here` : "No Chapters readable here";
+}
+
+/** What a Gap says: missing everywhere, or only on an official platform while official links are hidden. */
+export function gapLabel(gap: Gap): string {
+  return gap.officialOnly ? "Not readable here (official only)" : "No Source has this Chapter";
+}
+
+/** A React key for a Chapter List entry, unique within the list (`index` tells apart extras with the same name). */
+export function entryKey(entry: ChapterList[number], index: number): string {
+  if (entry.kind === "gap") return `gap-${entry.number}`;
+  if (entry.kind === "other-language") return `other-${entry.chapter.number ?? entry.chapter.title}-${index}`;
+  return `row-${entry.chosen.sourceId}-${entry.chosen.id}`;
+}
+
+/** Adds one language to my synced languages, in one click. */
+export function AddLanguageButton({
+  language,
+  onAddLanguage,
+  children,
+}: {
+  language: string;
+  onAddLanguage: (language: string) => void;
+  /** The button's text; "Add {language}" unless given. */
+  children?: ReactNode;
+}) {
+  return (
+    <button type="button" className="quiet" title={`Add ${languageName(language)} to my languages`} onClick={() => onAddLanguage(language)}>
+      {children ?? `Add ${languageName(language)}`}
+    </button>
+  );
+}
+
+/**
+ * What a Chapter only in other languages shows after its name: those languages, and
+ * a button to add each to my languages in one click (then the Chapter is readable).
+ */
+export function OnlyInLanguages({
+  entry,
+  className,
+  onAddLanguage,
+}: {
+  entry: OtherLanguageChapter;
+  /** The label's class, as the page's other rows style theirs. */
+  className: string;
+  onAddLanguage: (language: string) => void;
+}) {
+  return (
+    <>
+      <span className={className}>Only in {entry.languages.map(languageName).join(" / ")}</span>
+      {entry.languages.map((language) => (
+        <AddLanguageButton key={language} language={language} onAddLanguage={onAddLanguage} />
+      ))}
+    </>
   );
 }

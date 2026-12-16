@@ -67,6 +67,26 @@ async function load(token: string) {
 }
 
 describe("Reading Position", () => {
+  it("comes with the Title's Media Type, known without asking any Source, so a reader opened cold reads in the right order", async () => {
+    const connector = hollowLantern([release("r1", 1, "g1")]);
+    let asked = 0;
+    server = await startTestServer({
+      connectors: [
+        {
+          ...connector,
+          getListingDetails: (id, signal) => {
+            asked++;
+            return connector.getListingDetails(id, signal);
+          },
+        },
+      ],
+    });
+    const token = await server.logIn();
+    const res = await server.fetch(`${await titlePath()}/reading-position`, { token });
+    expect(await res.json()).toEqual({ position: null, mediaType: "Manga" });
+    expect(asked).toBe(0);
+  });
+
   it("has none until I read, then remembers the Chapter, Release and page, even after a restart", async () => {
     server = await startTestServer({ connectors: [hollowLantern([release("r1", 1, "g1"), release("r2", 2, "g1")])] });
     const token = await server.logIn();

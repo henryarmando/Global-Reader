@@ -11,10 +11,15 @@ and ws-export puts that credit and the source link inside each EPUB.
 
 | Step | Request |
 | --- | --- |
-| Search | `GET https://{lang}.wikisource.org/w/api.php?action=query&list=search&srsearch={terms}&srnamespace=0&srlimit=50` |
-| The works found (and a Listing's details) | One batched `action=query&titles=A\|B\|…&prop=revisions\|categories\|pageprops\|info&rvprop=content\|timestamp&rvslots=main&redirects=1`: the `{{header}}`, categories and Wikidata quality badges |
+| Search | `GET https://{lang}.wikisource.org/w/api.php?action=query&generator=search&gsrsearch={terms}&gsrnamespace=0&gsrlimit=50&prop=revisions\|categories\|pageprops\|info&rvprop=content\|timestamp&rvslots=main&cllimit=max`: the hits with their `{{header}}`, categories and Wikidata quality badges, each with its search rank as `index` (pages come in no particular order) |
+| A Listing's details (and any hit the search answer left without its wikitext) | One batched `action=query&titles=A\|B\|…&prop=revisions\|categories\|pageprops\|info&rvprop=content\|timestamp&rvslots=main&redirects=1` |
 | Their scans | One batched `action=query&titles=Index:A.djvu\|…&prop=categories` for the Index pages the works transclude (`<pages index="…">`) |
 | Content | `GET https://ws-export.wmcloud.org/?lang={lang}&page={title}&format=epub-3`: an EPUB 3 of the whole work |
+
+So a search costs two API requests, the generator search and the Index pages, and a third (the works query)
+when the API cut the answer short. The API cuts a long answer short
+(leaving some pages without their revisions); a root page the search answer has no wikitext for is asked for with
+the works query, so the completeness rule below always sees its scans.
 
 Every API request carries `format=json&formatversion=2&maxlag=5`; an API `error` (such as `maxlag`) counts as the
 Source being unavailable.
@@ -85,3 +90,10 @@ real Connector and waits out 429s itself): a search for "yellow wallpaper" (chap
 pages, of which two are complete), the works and Index answers for it and for "The Yellow Wall Paper" alone,
 ws-export's EPUB of it (134 KB) and its 404 page for a made-up title, and a real 429 body
 (`too-many-requests.txt`).
+
+The generator search answer (`generator-search-yellow-wallpaper.json`) was not recorded live: en.wikisource.org
+answered 429 to every request from the recording machine when search moved to `generator=search`. It is composed
+from that day's recorded `list=search` answer and works answer for the same query, in the API's `generator=search`
+shape (pages by page id, each hit's rank as `index`, `continue.gsroffset`): the six root pages carry their recorded
+wikitext, categories and badges; the chapters carry only their title, page id and rank. Re-record with `record.ts`
+when the API lets you.

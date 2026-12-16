@@ -6,6 +6,7 @@ import type {
   ChapterListRow,
   ExternalLink,
   ImageChapterContent,
+  MediaType,
   ReadingPosition,
   Release,
   Source,
@@ -16,7 +17,18 @@ import type {
 } from "@global-reader/domain";
 import { nextChapter, pageToResume, rowOf, sameRelease } from "@global-reader/domain";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ExternalReleaseError, getChapterList, type ChapterListAnswer, getReadingPosition, getReleaseContent, getTitle, keptPosition, UnauthorizedError } from "./api";
+import {
+  ExternalReleaseError,
+  getChapterList,
+  type ChapterListAnswer,
+  getReadingStart,
+  getReleaseContent,
+  getTitle,
+  keptPosition,
+  knownTitle,
+  NoOpenFileError,
+  UnauthorizedError,
+} from "./api";
 import { autoDownloadAfter, openDownload, type OpenedDownload } from "./downloads/downloads";
 import { ImageReader } from "./ImageReader";
 import { PdfReader } from "./PdfReader";
@@ -25,7 +37,10 @@ import { TextReader } from "./TextReader";
 import { chapterName, Credit, ExternalLinkOut, ExternalMark, NextChapter } from "./chapter-display";
 
 interface Loaded {
-  title: TitleDetails;
+  /** The Title's details: missing until they answer, as the pages don't wait for them. */
+  title?: TitleDetails;
+  /** The Title's Media Type, known before its details answer (from my Reading Position's answer, or the download). */
+  mediaType?: MediaType;
   pages: ImageChapterContent["pages"];
   /** The Chapter List row this Release is in, when the Chapter List shows it. */
   row?: ChapterListRow;
@@ -37,6 +52,8 @@ interface Loaded {
   next?: ChapterListRow;
   /** No next Chapter was found, but a Source didn't answer, so this may not be the last one. */
   nextUnsure: boolean;
+  /** The Chapter List hasn't answered yet. */
+  findingNext: boolean;
   sources: Map<string, Source>;
   startPage: number;
   /** A Text Chapter's document, for the text reader. */
@@ -49,6 +66,8 @@ interface Loaded {
 type State =
   | { kind: "loading" }
   | { kind: "failed"; message: string }
+  /** The edition opened has no file that may be read here: another edition may. */
+  | { kind: "no-open-file" }
   /** An External Release: read only on its official platform. */
   | { kind: "external"; external: ExternalLink }
   | { kind: "ready"; value: Loaded };
@@ -85,47 +104,95 @@ function place(list: ChapterListAnswer, release: ReleaseRef, chapter: Chapter | 
 
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
 
-async function load(titleId: Title["id"], release: ReleaseRef): Promise<Loaded | string> {
+/** The requests that open a Release, all asked at once. */
+interface Opening {
+  /** The pages or text and my Reading Position: all the reader waits for. */
+  first: Promise<Loaded | string>;
+  /** The Title's details, for the header and the page order. */
+  title: Promise<TitleDetails>;
+  /** The Chapter List, for the Chapter's name, its credit and the next Chapter. */
+  list: Promise<ChapterListAnswer>;
+}
+
+/**
+ * Asks for everything a Release's reader shows at once, so its pages or text show
+ * as soon as they and my Reading Position answer, without waiting for the Title's
+ * details or its Chapter List, which come from its Sources and fill in later.
+ */
+async function open(titleId: Title["id"], release: ReleaseRef): Promise<Opening> {
   // A downloaded Release is read from this device's storage, so it opens with no connection.
   const download = await openDownload(release);
   const kept = download?.record;
-  const [title, content, list, position] = await Promise.all([
-    kept ? orKept(getTitle(titleId), kept.title) : getTitle(titleId),
+  const title = kept ? orKept(getTitle(titleId), kept.title) : getTitle(titleId);
+  const list = kept
+    ? orKept(getChapterList(titleId, { sort: "oldest" }), {
+        chapters: kept.next ? [kept.row, kept.next] : [kept.row],
+        sources: kept.sources,
+        unavailableSources: [],
+        languages: [],
+        scanlationGroups: [],
+        chaptersByLanguage: [],
+      })
+    : getChapterList(titleId, { sort: "oldest" });
+  // Handled where they are used; this keeps a failure from going unheard before then.
+  title.catch(() => {});
+  list.catch(() => {});
+  const first = Promise.all([
     download ? download.content : getReleaseContent(release.sourceId, release.id),
     kept
-      ? orKept(getChapterList(titleId, { sort: "oldest" }), {
-          chapters: kept.next ? [kept.row, kept.next] : [kept.row],
-          sources: kept.sources,
-          unavailableSources: [],
-          languages: [],
-          scanlationGroups: [],
-        })
-      : getChapterList(titleId, { sort: "oldest" }),
-    kept ? orKept(getReadingPosition(titleId), keptPositionIn(titleId, kept.row)) : getReadingPosition(titleId),
-  ]).catch((e: unknown) => {
-    download?.close();
-    throw e;
-  });
-  if (content.kind === "image" && content.pages.length === 0) return "This Chapter has no pages.";
-  // The Chapter this Release is of, for placing it when the Chapter List doesn't show it.
-  const known = position && sameRelease({ sourceId: position.sourceId, id: position.releaseId }, release)
-    ? position.chapter
-    : kept?.row.chapter;
-  const { rows, row, next, nextUnsure } = place(list, release, known);
+      ? orKept(getReadingStart(titleId), { position: keptPositionIn(titleId, kept.row), mediaType: kept.title.mediaType })
+      : getReadingStart(titleId),
+  ]).then(
+    ([content, { position, mediaType }]): Loaded | string => {
+      if (content.kind === "image" && content.pages.length === 0) {
+        download?.close();
+        return "This Chapter has no pages.";
+      }
+      // The Chapter this Release is of, for placing it when the Chapter List doesn't show it.
+      const known = position && sameRelease({ sourceId: position.sourceId, id: position.releaseId }, release)
+        ? position.chapter
+        : kept?.row.chapter;
+      return {
+        title: kept?.title ?? knownTitle(titleId),
+        mediaType,
+        pages: content.kind === "image" ? content.pages : [],
+        rows: [],
+        chapter: known,
+        nextUnsure: false,
+        findingNext: true,
+        sources: new Map((kept?.sources ?? []).map((s) => [s.id, s])),
+        startPage: content.kind === "image" ? pageToResume(position, release, content.pages.length) : 0,
+        text: content.kind === "text" ? content : undefined,
+        position,
+        download,
+      };
+    },
+    (e: unknown) => {
+      download?.close();
+      throw e;
+    },
+  );
+  return { first, title, list };
+}
+
+/**
+ * Shows `now` (what `placed` made of what was shown), keeping the Title's details if they
+ * answered meanwhile: nothing else changes what is shown while the Chapter List is asked for.
+ */
+const showPlaced = (now: Loaded) => (s: Loaded): Loaded => ({ ...now, title: s.title ?? now.title });
+
+/** What the Chapter List adds to a Release being read. */
+function placed(shown: Loaded, list: ChapterListAnswer, release: ReleaseRef): Loaded {
+  const at = place(list, release, shown.row?.chapter ?? shown.chapter);
+  const row = shown.row ?? at.row;
+  const found = row && [row.chosen, ...row.alternatives].find((x) => sameRelease(x, release));
   return {
-    title,
-    pages: content.kind === "image" ? content.pages : [],
+    ...shown,
+    ...at,
     row,
-    rows,
-    release: row && [row.chosen, ...row.alternatives].find((x) => sameRelease(x, release)),
-    chapter: known,
-    next,
-    nextUnsure,
-    sources: new Map(list.sources.map((s) => [s.id, s])),
-    startPage: content.kind === "image" ? pageToResume(position, release, content.pages.length) : 0,
-    text: content.kind === "text" ? content : undefined,
-    position,
-    download,
+    release: shown.release ?? found,
+    findingNext: false,
+    sources: new Map([...shown.sources, ...list.sources.map((s) => [s.id, s] as const)]),
   };
 }
 
@@ -142,52 +209,90 @@ export function ReaderPage({
   const loaded = useRef<Loaded | undefined>(undefined);
   loaded.current = state.kind === "ready" ? state.value : undefined;
 
+  /** Changes what is shown, once it is shown. */
+  const update = useCallback((change: (shown: Loaded) => Loaded) => {
+    setState((s) => (s.kind === "ready" ? { kind: "ready", value: change(s.value) } : s));
+  }, []);
+
+  /** Sends me to unlock when the server no longer knows this device; true then. */
+  const locked = (e: unknown): boolean => {
+    if (!(e instanceof UnauthorizedError)) return false;
+    onLocked();
+    return true;
+  };
+
   /** Asks for the Chapter List again to find the next Chapter; true while it stays unsure. */
   const findNext = useCallback(async (): Promise<boolean> => {
     let list: ChapterListAnswer;
     try {
       list = await getChapterList(titleId, { sort: "oldest" });
     } catch (e) {
-      if (e instanceof UnauthorizedError) onLocked();
+      locked(e);
       return true;
     }
     const shown = loaded.current;
     if (!shown) return true;
-    const placed = place(list, release, shown.row?.chapter ?? shown.chapter);
-    const row = shown.row ?? placed.row;
-    const found = row && [row.chosen, ...row.alternatives].find((x) => sameRelease(x, release));
-    setState({ kind: "ready", value: { ...shown, ...placed, row, release: shown.release ?? found } });
-    return placed.nextUnsure;
+    const now = placed(shown, list, release);
+    update(showPlaced(now));
+    return now.nextUnsure;
   }, []);
 
   useEffect(() => {
     let live = true;
     let opened: OpenedDownload | undefined;
-    load(titleId, release).then(
-      (value) => {
+    const failed = (e: unknown) => {
+      locked(e);
+      if (live && e instanceof ExternalReleaseError) setState({ kind: "external", external: e.external });
+      else if (live && e instanceof NoOpenFileError) setState({ kind: "no-open-file" });
+      else if (live) setState({ kind: "failed", message: "This Chapter couldn't be loaded." });
+    };
+    open(titleId, release).then(({ first, title, list }) => {
+      const shown = first.then((value) => {
         if (typeof value !== "string") opened = value.download;
-        if (!live) return opened?.close();
+        if (!live) {
+          opened?.close();
+          return undefined;
+        }
         setState(typeof value === "string" ? { kind: "failed", message: value } : { kind: "ready", value });
-        // A Source failing one request (as MangaDex does now and then deep into a long
-        // feed) mustn't make this look like the last Chapter: ask again a few times.
-        if (typeof value !== "string" && value.nextUnsure) {
-          void (async () => {
-            for (const delay of CHAPTER_LIST_RETRIES_MS) {
-              await wait(delay);
-              if (!live || !(await findNext())) return;
-            }
-          })();
-        }
-        if (typeof value !== "string" && value.row) {
-          void autoDownloadAfter({ titleId, title: value.title, rows: value.rows, sources: [...value.sources.values()] }, value.row);
-        }
-      },
-      (e) => {
-        if (e instanceof UnauthorizedError) onLocked();
-        if (live && e instanceof ExternalReleaseError) setState({ kind: "external", external: e.external });
-        else if (live) setState({ kind: "failed", message: "This Chapter couldn't be loaded." });
-      },
-    );
+        return typeof value === "string" ? undefined : value;
+      }, (e: unknown) => {
+        failed(e);
+        return undefined;
+      });
+      // The header and the page order fill in when the Title's details answer; reading goes on without them.
+      const details = Promise.all([shown, title]).then(([ready, title]) => {
+        if (live && ready) update((s) => ({ ...s, title }));
+        return title;
+      });
+      details.catch(locked);
+      void Promise.all([shown, list]).then(
+        async ([ready, list]) => {
+          if (!live || !ready) return;
+          const now = placed(ready, list, release);
+          update(showPlaced(now));
+          // A Source failing one request (as MangaDex does now and then deep into a long
+          // feed) mustn't make this look like the last Chapter: ask again a few times.
+          if (now.nextUnsure) {
+            void (async () => {
+              for (const delay of CHAPTER_LIST_RETRIES_MS) {
+                await wait(delay);
+                if (!live || !(await findNext())) return;
+              }
+            })();
+          }
+          if (now.row) {
+            const title = await details.catch(() => undefined);
+            if (title) void autoDownloadAfter({ titleId, title, rows: now.rows, sources: [...now.sources.values()] }, now.row);
+          }
+        },
+        async (e: unknown) => {
+          if (locked(e)) return;
+          if (!live || !(await shown)) return;
+          // Without a Chapter List the next Chapter isn't known yet: offer to ask again.
+          update((s) => ({ ...s, findingNext: false, nextUnsure: true }));
+        },
+      );
+    }, failed);
     return () => {
       live = false;
       opened?.close();
@@ -199,13 +304,21 @@ export function ReaderPage({
     <article className="reader">
       <p>
         <a href={titleHref(titleId)} onClick={followLink} className="back">
-          ← {state.kind === "ready" ? state.value.title.title : "Title"}
+          ← {(state.kind === "ready" && state.value.title?.title) || "Title"}
         </a>
       </p>
       {state.kind === "loading" && <p className="status">Loading…</p>}
       {state.kind === "failed" && (
         <p role="alert" className="error">
           {state.message}
+        </p>
+      )}
+      {state.kind === "no-open-file" && (
+        <p role="alert" className="error">
+          This edition has no open file to read.{" "}
+          <a href={titleHref(titleId)} onClick={followLink}>
+            Choose another edition
+          </a>
         </p>
       )}
       {state.kind === "external" && (
@@ -222,7 +335,7 @@ export function ReaderPage({
           release={release}
           content={state.value.text}
           position={state.value.position}
-          chapter={{ ...state.value, mediaType: state.value.title.mediaType, findNext }}
+          chapter={{ ...state.value, mediaType: state.value.title?.mediaType ?? state.value.mediaType, findNext }}
           chapterName={state.value.row ? chapterName(state.value.row) : "Chapter"}
           onLocked={onLocked}
         />
@@ -236,7 +349,13 @@ export function ReaderPage({
           chapterName={state.value.row ? chapterName(state.value.row) : "Chapter"}
           header={<ChapterHeading loaded={state.value} />}
           chapterEnd={
-            <NextChapter titleId={titleId} next={state.value.next} unsure={state.value.nextUnsure} onRetry={findNext} />
+            <NextChapter
+              titleId={titleId}
+              next={state.value.next}
+              unsure={state.value.nextUnsure}
+              finding={state.value.findingNext}
+              onRetry={findNext}
+            />
           }
           onLocked={onLocked}
         />
@@ -245,7 +364,7 @@ export function ReaderPage({
         <ImageReader
           titleId={titleId}
           release={release}
-          chapter={{ ...state.value, mediaType: state.value.title.mediaType, findNext }}
+          chapter={{ ...state.value, mediaType: state.value.title?.mediaType ?? state.value.mediaType, findNext }}
           onLocked={onLocked}
         />
       )}

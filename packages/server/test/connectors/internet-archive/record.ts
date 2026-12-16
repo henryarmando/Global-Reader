@@ -1,16 +1,12 @@
 // Re-records the saved Internet Archive responses the comics Connector tests replay.
-// Not a test: it calls the live site (metadata and search only; file downloads
+// Not a test: it calls the live site (metadata only; search is answered from the allowlist, and file downloads
 // redirect to storage nodes and are not recorded). Run it by hand from the repo root:
 //   npx tsx packages/server/test/connectors/internet-archive/record.ts
-import { createHash } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { ARCHIVE_USER_AGENT, archiveUrls } from "../../../src/connectors/internet-archive/client";
-import { comicsAllowlist, comicsSearchUrl } from "../../../src/connectors/internet-archive/comics";
+import { comicsAllowlist } from "../../../src/connectors/internet-archive/comics";
 import { CBZ_SAMPLE, type SavedResponses } from "./replay";
-
-/** Searches the tests run. */
-const QUERIES = ["barney google", "buster brown", "bringing up father", "superman"];
 
 const dir = fileURLToPath(new URL("./responses/", import.meta.url));
 await mkdir(dir, { recursive: true });
@@ -25,10 +21,6 @@ async function save(url: string, file: string): Promise<void> {
   await new Promise((r) => setTimeout(r, 1000)); // One request a second.
 }
 
-for (const query of QUERIES) {
-  const url = comicsSearchUrl(query)!;
-  await save(url, `search-${createHash("sha256").update(url).digest("hex").slice(0, 8)}.json`);
-}
 for (const { id } of comicsAllowlist.items) await save(archiveUrls.metadata(id), `metadata-${id}.json`);
 // Not on the allowlist (Ace Comics, 1940s, Jason Scott's upload): saved only so a test can see the
 // Connector choose an item's uploaded CBZ over the PDF archive.org derives from it.

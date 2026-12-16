@@ -198,3 +198,53 @@ test("carrying on into the next Chapter can be turned off, leaving the Next Chap
   await expect(other.getByLabel("Carry on into the next Chapter")).not.toBeChecked();
   await otherDevice.close();
 });
+
+/**
+ * Holds the reader's requests for the Title's details and its Chapter List, as a
+ * slow Source would, until `release()` lets them through.
+ */
+async function holdTitleRequests(page: Page) {
+  let release!: () => void;
+  const released = new Promise<void>((done) => (release = done));
+  const asked: string[] = [];
+  await page.route(/\/api\/titles\/[^/?]+(\/chapters\?.*)?$/, async (route) => {
+    if (!page.url().includes("/read/")) return route.continue();
+    asked.push(new URL(route.request().url()).pathname);
+    await released;
+    await route.continue();
+  });
+  return { release, asked };
+}
+
+test("shows the Chapter's pages while the Title's details and Chapter List are still loading, then fills them in", async ({
+  page,
+}) => {
+  await openPaperLanterns(page);
+  await chapterRow(page, "Chapter 1").getByRole("link", { name: "Chapter 1" }).click();
+  await expect(page.getByText("Page 1 of 5")).toBeVisible();
+  for (let i = 0; i < 4; i++) await turn(page, "Next page");
+  await turn(page, "Previous page");
+  await expect(page.getByText("Page 4 of 5")).toBeVisible();
+
+  const held = await holdTitleRequests(page);
+  await page.reload();
+
+  // My Reading Position is kept, and the page shows before the Title's details answer.
+  await expect(page.getByRole("img", { name: "Page 4" })).toBeVisible();
+  await expect(page.getByText("Page 4 of 5")).toBeVisible();
+  expect(held.asked.some((path) => /\/api\/titles\/[^/]+$/.test(path))).toBe(true);
+  expect(held.asked.some((path) => path.endsWith("/chapters"))).toBe(true);
+  await expect(page.getByRole("link", { name: "Next Chapter" })).toHaveCount(0);
+  await expect(page.getByText("This is the last Chapter so far.")).toHaveCount(0);
+  // A Manga reads right to left from the first page shown, not only once its details answer.
+  await expect(page.getByLabel("Page order")).toHaveValue("rtl");
+
+  held.release();
+  await expect(page.getByRole("link", { name: "← Paper Lanterns" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Chapter 1" })).toBeVisible();
+  await expect(page.getByText("Wick Scans")).toBeVisible();
+  await expect(page.getByLabel("Page order")).toHaveValue("rtl");
+  await turn(page, "Next page");
+  await page.getByRole("link", { name: "Next Chapter" }).click();
+  await expect(page.getByRole("heading", { name: "Chapter 2" })).toBeVisible();
+});

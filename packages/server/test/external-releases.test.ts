@@ -81,7 +81,7 @@ describe("External Releases", () => {
     expect(refused.status).toBe(400);
   });
 
-  it("are hidden by default: a Chapter only on an official platform is a Gap, and the platform's group isn't offered", async () => {
+  it("are hidden by default: a Chapter only on an official platform is a Gap marked official only, and the platform's group isn't offered", async () => {
     const { token, path } = await start([
       release("f1", 1, "Fans", 1),
       release("x1", 1, "MangaPlus", 5, { external: MANGA_PLUS }),
@@ -92,6 +92,8 @@ describe("External Releases", () => {
     const answer = (await res.json()) as { chapters: (ChapterListRow | Gap)[]; scanlationGroups: { id: string }[] };
     expect(answer.chapters.map((c) => (c.kind === "gap" ? `gap ${c.number}` : c.chosen.id))).toEqual(["f1", "gap 2", "f3"]);
     expect((answer.chapters[0] as ChapterListRow).alternatives).toEqual([]);
+    // Not missing everywhere: the Gap says it is only on an official platform, naming none.
+    expect(answer.chapters[1]).toEqual({ kind: "gap", number: 2, officialOnly: true });
     expect(answer.scanlationGroups.map((g) => g.id)).toEqual(["Fans"]);
   });
 
@@ -136,5 +138,46 @@ describe("External Releases", () => {
       error: "This Release is read on MANGA Plus, not in Global Reader.",
       external: MANGA_PLUS,
     });
+  });
+});
+
+describe("Chapters readable in each language", () => {
+  // Modelled on Ruri Dragon: English only on official platforms, other languages readable here.
+  const VIZ = { platform: "VIZ", url: "https://www.viz.com/shonenjump/chapters/ruri-dragon" };
+  const ruri = () => [
+    release("x1", 1, "MangaPlus", 1, { external: MANGA_PLUS }),
+    release("x2", 2, "MangaPlus", 2, { external: MANGA_PLUS }),
+    release("v1", 1, "Viz", 3, { external: VIZ }),
+    release("vi1", 1, "Fans", 4, { language: "vi" }),
+    release("vi2", 2, "Fans", 5, { language: "vi" }),
+    release("fr1", 1, "Fans", 6, { language: "fr" }),
+  ];
+
+  async function byLanguage(path: string, token: string, query = "") {
+    const res = await server!.fetch(`${path}/chapters?${query}`, { token });
+    expect(res.status).toBe(200);
+    return ((await res.json()) as { chaptersByLanguage: unknown }).chaptersByLanguage;
+  }
+
+  it("come with the Chapter List, with the Official Platforms of each language even while official links are hidden", async () => {
+    const { token, path } = await start(ruri());
+    expect(await rows(path, token)).toEqual([]);
+    expect(await byLanguage(path, token)).toEqual([
+      { language: "vi", chapters: 2, officialPlatforms: [] },
+      { language: "fr", chapters: 1, officialPlatforms: [] },
+      { language: "en", chapters: 0, officialPlatforms: ["MANGA Plus", "VIZ"] },
+    ]);
+  });
+
+  it("don't depend on the languages or Scanlation Group the list is filtered by", async () => {
+    const { token, path } = await start(ruri());
+    const all = await byLanguage(path, token);
+    expect(await byLanguage(path, token, "language=fr&scanlationGroup=Viz")).toEqual(all);
+  });
+
+  it("count Chapters only on an official platform once official links are shown", async () => {
+    const { token, path } = await start(ruri());
+    await showOfficialLinks(token, true);
+    expect(await byLanguage(path, token)).toContainEqual({ language: "en", chapters: 2, officialPlatforms: ["MANGA Plus", "VIZ"] });
   });
 });

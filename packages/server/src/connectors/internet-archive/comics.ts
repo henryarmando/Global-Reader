@@ -1,8 +1,8 @@
 // Public-domain comics from Internet Archive, from a reviewed allowlist only.
 // archive.org's open "comics" collection holds pirated and mislabelled uploads, and its
-// licence and date fields are whatever the uploader typed, so no collection-wide search is
-// ever made: every query is restricted to the identifiers in comics-allowlist.json, and
-// anything else archive.org might answer with is dropped. Review rule:
+// licence and date fields are whatever the uploader typed, so archive.org is never searched:
+// search matches the user's words against comics-allowlist.json itself (title, cartoonist,
+// publisher), and archive.org is asked only about allowlisted items. Review rule:
 // docs/sources/internet-archive.md.
 import type { Genre, Listing, ListingDetails, Release, Source } from "@global-reader/domain";
 import {
@@ -13,23 +13,17 @@ import {
   type SearchQuery,
   type SourceReleaseContent,
 } from "../connector";
-import type { Clock } from "../rate-limiter";
+import { systemClock, type Clock } from "../rate-limiter";
 import { searchWords } from "../../text/normalize";
 import allowlistData from "./comics-allowlist.json" with { type: "json" };
-import {
-  archiveUrls,
-  createArchiveClient,
-  lucenePhrase,
-  values,
-  type ArchiveDoc,
-  type ArchiveFile,
-  type ArchiveItem,
-} from "./client";
+import { archiveUrls, createArchiveClient, values, type ArchiveFile, type ArchiveItem } from "./client";
 
 export interface ComicsAllowlist {
   items: {
     id: string;
     title: string;
+    /** The cartoonist as the library's catalogue record (archive.org's `creator`) names them. */
+    creator?: string;
     year: number;
     publisher: string;
     library: string;
@@ -56,58 +50,67 @@ const SOURCE: Source = {
   homepage: "https://archive.org",
 };
 
-const SEARCH_FIELDS = ["identifier", "title", "creator", "date", "language"] as const;
-
-/** The advancedsearch query for a search, restricted to the allowlist; undefined when there is nothing to search for. */
-function comicsSearchQuery(text: string, allowlist: ComicsAllowlist): string | undefined {
-  const words = searchWords(text);
-  if (words.length === 0 || allowlist.items.length === 0) return undefined;
-  const ids = allowlist.items.map((item) => lucenePhrase(item.id)).join(" OR ");
-  return `identifier:(${ids}) AND (${words.map(lucenePhrase).join(" AND ")})`;
-}
-
-/** The advancedsearch URL the Connector asks for a search (record.ts saves these). */
-export function comicsSearchUrl(text: string, allowlist: ComicsAllowlist = comicsAllowlist): string | undefined {
-  const query = comicsSearchQuery(text, allowlist);
-  return query && archiveUrls.search(query, SEARCH_FIELDS, allowlist.items.length);
+/** Each allowlisted item's words a search can match: its title, cartoonist and publisher. */
+function searchableWords(item: ComicsAllowlist["items"][number]): Set<string> {
+  return new Set(searchWords([item.title, item.creator ?? "", item.publisher].join(" ")));
 }
 
 export function createInternetArchiveComicsConnector(options: InternetArchiveComicsOptions = {}): Connector {
   const allowlist = options.allowlist ?? comicsAllowlist;
   const allowed = new Map(allowlist.items.map((item) => [item.id, item]));
   const client = createArchiveClient(options);
+  const words = new Map(allowlist.items.map((item) => [item.id, searchableWords(item)]));
+  const clock = options.clock ?? systemClock;
+  // An item's metadata answers details, Chapters, content and its files alike, which the Title
+  // page and reader ask for together: one lookup, shared and kept a while, so none of them waits
+  // for the next archive.org request slot. A failed lookup is not kept. The lookup is not tied to
+  // one asker's signal, so a page closed early never fails the others sharing it.
+  const items = new Map<string, { at: number; item: Promise<ArchiveItem | undefined> }>();
+  const itemOf = (id: string) => {
+    const kept = items.get(id);
+    if (kept && clock.now() - kept.at < ITEM_KEEP_MS) return kept.item;
+    const item = client.item(id);
+    items.set(id, { at: clock.now(), item });
+    item.catch(() => items.delete(id));
+    return item;
+  };
 
   /** The item's metadata, only for an allowlisted id; anything else is "not found" without asking archive.org. */
   const findItem = async (id: string, signal?: AbortSignal) => {
     const entry = allowed.get(id);
-    const item = entry && (await client.item(id, signal));
+    signal?.throwIfAborted();
+    const item = entry && (await itemOf(id));
     return entry && item ? { entry, item } : undefined;
   };
 
-  const toListing = (id: string, fields: ArchiveDoc | ArchiveItem["metadata"]): Listing => ({
-    id,
-    sourceId: SOURCE.id,
-    title: values(fields.title)[0] ?? allowed.get(id)!.title,
-    alternateTitles: [],
-    mediaType: "Comic",
-    authors: values(fields.creator).flatMap(authorName),
-    coverUrl: archiveUrls.thumbnail(id),
-    contentRating: allowed.get(id)!.contentRating ?? "Safe",
-    status: "Completed",
-  });
+  /** An allowlisted item as a Listing, from the list alone (title and cartoonist are the catalogue's). */
+  const toListing = (id: string): Listing => {
+    const entry = allowed.get(id)!;
+    return {
+      id,
+      sourceId: SOURCE.id,
+      title: entry.title,
+      alternateTitles: [],
+      mediaType: "Comic",
+      authors: entry.creator ? authorName(entry.creator) : [],
+      coverUrl: archiveUrls.thumbnail(id),
+      contentRating: entry.contentRating ?? "Safe",
+      status: "Completed",
+    };
+  };
 
   return {
     source: SOURCE,
     mediaTypes: ["Comic"],
 
-    async search({ text, mediaTypes, contentRatings }: SearchQuery, signal) {
+    async search({ text, mediaTypes, contentRatings }: SearchQuery) {
       if (mediaTypes && !mediaTypes.includes("Comic")) return [];
-      const query = comicsSearchQuery(text, allowlist);
-      if (!query) return [];
-      const docs = await client.search(query, { fields: SEARCH_FIELDS, rows: allowlist.items.length }, signal);
-      return docs
-        .filter((doc) => allowed.has(doc.identifier))
-        .map((doc) => toListing(doc.identifier, doc))
+      const wanted = searchWords(text);
+      if (wanted.length === 0) return [];
+      // Answered from the list itself: a search never takes the archive.org request slot.
+      return allowlist.items
+        .filter((item) => wanted.every((word) => words.get(item.id)!.has(word)))
+        .map((item) => toListing(item.id))
         .filter((listing) => !contentRatings || contentRatings.includes(listing.contentRating));
     },
 
@@ -116,7 +119,7 @@ export function createInternetArchiveComicsConnector(options: InternetArchiveCom
       if (!found) throw new ListingNotFoundError(SOURCE.id, listingId);
       const { entry, item } = found;
       const details: ListingDetails = {
-        ...toListing(listingId, item.metadata),
+        ...toListing(listingId),
         alternateTitles: [],
         genres: genresOf(values(item.metadata.subject)),
         status: "Completed",
@@ -158,6 +161,9 @@ export function createInternetArchiveComicsConnector(options: InternetArchiveCom
     fetchFile: (url, signal) => client.fetchFile(url, signal),
   };
 }
+
+/** How long an item's metadata is kept: long enough for a Title page and a read, short enough to see a fix. */
+const ITEM_KEEP_MS = 10 * 60_000;
 
 const CBZ = "Comic Book ZIP";
 const PDF_FORMATS = ["Text PDF", "Image Container PDF"];

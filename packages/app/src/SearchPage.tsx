@@ -9,6 +9,7 @@ import {
 } from "@global-reader/domain";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { getLibrary, getPreferences, search, setPreferences, UnauthorizedError } from "./api";
+import { nothingReadableText } from "./chapter-display";
 import { LibraryToggle } from "./library-controls";
 import { followLink, titleHref } from "./router";
 
@@ -28,6 +29,8 @@ export function SearchPage({ onLocked }: { onLocked: () => void }) {
   const [text, setText] = useState("");
   const [mediaType, setMediaType] = useState<MediaType | "">("");
   const [showAdult, setShowAdult] = useState<boolean | undefined>(undefined);
+  /** My languages, to name in a Title's "nothing readable" mark. */
+  const [languages, setLanguages] = useState<string[]>([]);
   const [state, setState] = useState<State>({ kind: "idle" });
   const running = useRef<AbortController | null>(null);
   /** Ids of the Titles in my Library; undefined until known. */
@@ -41,7 +44,10 @@ export function SearchPage({ onLocked }: { onLocked: () => void }) {
 
   useEffect(() => {
     getPreferences()
-      .then((p) => setShowAdult(p.showAdultContent))
+      .then((p) => {
+        setShowAdult(p.showAdultContent);
+        setLanguages(p.languages);
+      })
       .catch((e: unknown) => {
         if (e instanceof UnauthorizedError) onLocked();
       });
@@ -133,6 +139,7 @@ export function SearchPage({ onLocked }: { onLocked: () => void }) {
                   key={title.id}
                   title={title}
                   sourceNames={sourceNames}
+                  languages={languages}
                   inLibrary={library?.has(title.id)}
                   onLibraryChange={(inLibrary) =>
                     setLibrary((ids) => {
@@ -169,12 +176,14 @@ function SourceStates({ sources }: { sources: { source: Source; state: SourceSea
 function TitleCard({
   title,
   sourceNames,
+  languages,
   inLibrary,
   onLibraryChange,
   onFail,
 }: {
   title: Title;
   sourceNames: Map<string, string>;
+  languages: string[];
   inLibrary: boolean | undefined;
   onLibraryChange: (inLibrary: boolean) => void;
   onFail: (e: unknown) => void;
@@ -201,6 +210,9 @@ function TitleCard({
           <p className="meta">
             Latest: {chapterLabel(title.latestChapter)} on {sourceNames.get(title.listings[0]!.sourceId) ?? title.listings[0]!.sourceId}
           </p>
+        )}
+        {title.readableInMyLanguages === false && (
+          <p className="meta not-readable">{nothingReadableText(languages)}</p>
         )}
         <p className="meta sources">
           {[...new Set(title.listings.map((l) => sourceNames.get(l.sourceId) ?? l.sourceId))].join(" · ")}

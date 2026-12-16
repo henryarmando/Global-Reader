@@ -236,6 +236,16 @@ button:disabled {
   font-weight: 700;
 }
 
+/* A search result with nothing readable in my languages. */
+.not-readable {
+  justify-self: start;
+  padding: 0.1rem 0.45rem;
+  border: 1px solid var(--rule);
+  border-radius: 0.3rem;
+  background: var(--paper-raised);
+  font-weight: 600;
+}
+
 a {
   color: var(--accent);
 }
@@ -1210,4 +1220,21 @@ a.chapter-name {
 
 .auto-download {
   margin: 0.5rem 0 1.5rem;
+}
+
+/* Nothing readable in my languages: the languages that are, one click each to add. */
+.nothing-readable .readable-in {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+}
+
+.nothing-readable .readable-in ul {
+  display: contents;
+  list-style: none;
+}
+
+.nothing-readable .official-note {
+  margin-top: 0.5rem;
 }

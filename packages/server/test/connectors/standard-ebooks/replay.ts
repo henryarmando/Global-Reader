@@ -29,6 +29,11 @@ const SAVED: Record<string, { file: string; status?: number; contentType?: strin
   "https://standardebooks.org/ebooks/bram-stoker/dracula/downloads/bram-stoker_dracula.epub": {
     file: "download-bram-stoker-dracula-epub.xhtml",
   },
+  // The cover the Dracula search page links to (recorded 2026-12-16).
+  "https://standardebooks.org/images/covers/bram-stoker_dracula/a02c17aca72aec342c861065c62cd25559a6d960/cover@2x.jpg": {
+    file: "cover-bram-stoker-dracula.jpg",
+    contentType: "image/jpeg",
+  },
   "https://standardebooks.org/ebooks/no-such-author/no-such-book": {
     file: "book-not-found.html",
     status: 404,

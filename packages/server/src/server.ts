@@ -1,5 +1,6 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
+import fastifyCompress from "@fastify/compress";
 import fastifyStatic from "@fastify/static";
 import { PassThrough } from "node:stream";
 import {
@@ -20,9 +21,12 @@ import { download, releaseContentRoute, sourceFileRoutes } from "./source-files"
 import { ComicArchives, DEFAULT_COMIC_CACHE_BYTES } from "./comic-archives";
 import { InvalidPreferenceError, PreferenceStore } from "./preferences";
 import { searchAllSources, type SearchTiming } from "./search/aggregator";
+import { readableFirst } from "./search/readable";
 import { registerLibraryRoutes } from "./library";
 import { registerTitleRoutes } from "./title-page";
 import { DEFAULT_RELEASE_CACHE_TIMING, ReleaseCache, type ReleaseCacheTiming } from "./release-cache";
+import { DetailsCache } from "./details-cache";
+import { ReleaseContents } from "./release-contents";
 import type { Clock } from "./connectors/rate-limiter";
 import { KnownTitles } from "./known-titles";
 
@@ -41,7 +45,7 @@ export interface ServerOptions {
   comicCacheBytes?: number;
   /** How long Sources get to answer a search. */
   search?: SearchTiming;
-  /** The time, for how long a Listing's Releases are kept; the system clock unless a test gives one. */
+  /** The time, for how long a Listing's Releases and details, and a Release's content, are kept; the system clock unless a test gives one. */
   clock?: Clock;
   /** How long a Listing's Releases are kept; defaults to DEFAULT_RELEASE_CACHE_TIMING. */
   releaseCache?: Partial<ReleaseCacheTiming>;
@@ -66,10 +70,29 @@ export async function createServer(options: ServerOptions): Promise<FastifyInsta
     (connector, url) => download(connector, url, "comic", fileLimits),
     options.comicCacheBytes ?? DEFAULT_COMIC_CACHE_BYTES,
   );
+  const releaseContents = new ReleaseContents(options.clock);
   const releaseCache = new ReleaseCache(options.clock, { ...DEFAULT_RELEASE_CACHE_TIMING, ...options.releaseCache });
+  const detailsCache = new DetailsCache(options.clock);
 
   const app = Fastify({ logger: options.logger ?? false });
   app.addHook("onClose", async () => db.close());
+  // Closing waits for answers under way, then for their connections. A streamed answer
+  // (search, compressed) has told the client to keep its connection, so once the
+  // server is closing each finished answer's connection is ended rather than kept.
+  let closing = false;
+  app.addHook("preClose", async () => {
+    closing = true;
+  });
+  app.addHook("onResponse", async (req) => {
+    if (closing) req.raw.socket.end();
+  });
+  // The app shell and JSON answers go compressed to clients that accept it. The streamed
+  // search is compressed too, and flushed each time a snapshot is written, so each Source's
+  // results still reach the reader as soon as it answers.
+  await app.register(fastifyCompress, {
+    flushOnIdle: true,
+    customTypes: /^application\/x-ndjson/,
+  });
 
   await app.register(
     async (api) => {
@@ -82,7 +105,7 @@ export async function createServer(options: ServerOptions): Promise<FastifyInsta
 
       // Covers, page images and text documents, through the file safety gate.
       // The signed URL is the permission (see file-urls.ts), so no device token here.
-      await api.register(sourceFileRoutes(registry, fileUrls, fileLimits, comics));
+      await api.register(sourceFileRoutes(registry, releaseContents, fileUrls, fileLimits, comics));
 
       // Everything registered below needs a device token.
       await api.register(async (protectedApi) => {
@@ -109,13 +132,20 @@ export async function createServer(options: ServerOptions): Promise<FastifyInsta
               reply.raw.once("close", () => {
                 if (!reply.raw.writableFinished) cancel.abort();
               });
-              const contentRatings = preferences.get().showAdultContent
+              const { languages, showOfficialLinks, showAdultContent } = preferences.get();
+              const contentRatings = showAdultContent
                 ? undefined
                 : CONTENT_RATINGS.filter((r) => !ADULT_CONTENT_RATINGS.includes(r));
               await searchAllSources(registry.all(), { text, mediaTypes, contentRatings }, write, {
                 ...options.search,
                 signal: cancel.signal,
-                combine: (listings) => titles.combine(listings),
+                // Marked readable or not from what the server already has (see search/readable.ts).
+                combine: (listings) =>
+                  readableFirst(titles.combine(listings), listings, text, {
+                    languages,
+                    showExternal: showOfficialLinks,
+                    kept: (sourceId, listingId) => releaseCache.kept(sourceId, listingId),
+                  }),
                 prepareListing: (connector, listing) => fileUrls.listing(connector, listing),
               });
             }
@@ -124,7 +154,7 @@ export async function createServer(options: ServerOptions): Promise<FastifyInsta
           },
         );
 
-        await protectedApi.register(releaseContentRoute(registry, fileUrls, comics));
+        await protectedApi.register(releaseContentRoute(registry, releaseContents, fileUrls, comics));
         protectedApi.get("/preferences", async () => preferences.get());
 
         protectedApi.patch<{ Body: unknown }>("/preferences", async (req, reply) => {
@@ -136,8 +166,8 @@ export async function createServer(options: ServerOptions): Promise<FastifyInsta
           }
         });
 
-        await registerTitleRoutes(protectedApi, { registry, db, preferences, fileUrls, titles, releaseCache });
-        await registerLibraryRoutes(protectedApi, { registry, db, fileUrls, titles });
+        await registerTitleRoutes(protectedApi, { registry, db, preferences, fileUrls, titles, releaseCache, detailsCache });
+        await registerLibraryRoutes(protectedApi, { registry, db, fileUrls, titles, releaseCache, detailsCache });
       });
 
       api.setNotFoundHandler((_req, reply) => reply.code(404).send({ error: "Not found" }));

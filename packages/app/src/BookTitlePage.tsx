@@ -6,7 +6,7 @@ import {
   nextChapter,
   sameRelease,
   type ChapterListRow,
-  type Gap,
+  type ChapterList,
   type MediaType,
   type ReadingPosition,
   type Release,
@@ -16,10 +16,20 @@ import {
 } from "@global-reader/domain";
 import { useId, useState, type ReactNode } from "react";
 import type { ChapterListAnswer } from "./api";
-import { chapterName, ReleaseLink, shortChapterName, UnavailableSources } from "./chapter-display";
+import {
+  chapterName,
+  entryKey,
+  gapLabel,
+  hasReadableChapter,
+  OnlyInLanguages,
+  ReleaseLink,
+  shortChapterName,
+  UnavailableSources,
+} from "./chapter-display";
 import { ChapterDownload, TitleDownloads } from "./downloads/DownloadControls";
 import { useDownloads, type DownloadRecord, type TitleSnapshot } from "./downloads/downloads";
-import { LanguageFilter, languageName } from "./language-filter";
+import { addingLanguage, LanguageFilter, languageName } from "./language-filter";
+import { NothingReadable } from "./nothing-readable";
 import { positionLabel } from "./library-controls";
 import { followLink, readerHref } from "./router";
 import { EDITIONS_SHOWN, orderEditions } from "./editions";
@@ -39,6 +49,7 @@ export function BookTitlePage({
   languages,
   onLanguagesChange,
   position,
+  firstChapterList,
   library,
   onFail,
 }: {
@@ -47,12 +58,14 @@ export function BookTitlePage({
   languages: string[];
   onLanguagesChange: (languages: string[]) => void;
   position: ReadingPosition | null;
+  /** The Chapter List as first shown, already asked for. */
+  firstChapterList?: Promise<ChapterListAnswer>;
   /** The Library controls: Add to Library and the Reading Status. */
   library: ReactNode;
   onFail: (e: unknown) => void;
 }) {
   const [groupId, setGroupId] = useState("");
-  const loaded = useChapterList(titleId, { languages, groupId, sort: "oldest" }, onFail);
+  const loaded = useChapterList(titleId, { languages, groupId, sort: "oldest", first: firstChapterList }, onFail);
   const { list } = loaded;
   const answer = list.kind === "ready" ? list.value : undefined;
   const entries = answer?.chapters ?? [];
@@ -311,6 +324,7 @@ function Contents({
   const chooseGroup = offered.groups.length > 1;
   const rows = answer.chapters.filter((e): e is ChapterListRow => e.kind === "chapter");
   const read = rows.filter((r) => r.read).length;
+  const addLanguage = addingLanguage(languages, onLanguagesChange);
 
   return (
     <section className="contents" aria-labelledby="contents-heading">
@@ -339,11 +353,18 @@ function Contents({
               </select>
             </label>
           )}
-          {rows.length > 0 && <TitleDownloads snapshot={snapshot} />}
+          <TitleDownloads snapshot={snapshot} />
         </div>
       </details>
 
-      {answer.chapters.length === 0 && <p className="status">No Chapters in these languages.</p>}
+      {!hasReadableChapter(answer.chapters) && (
+        <NothingReadable
+          languages={languages}
+          byLanguage={answer.chaptersByLanguage}
+          group={offered.groups.find((g) => g.id === groupId)?.name}
+          onAddLanguage={addLanguage}
+        />
+      )}
       {answer.chapters.length > 0 && (
         <ul className="chapter-list contents-list" aria-label="Chapter List">
           {answer.chapters.map((entry, i) => {
@@ -356,13 +377,18 @@ function Contents({
                 </li>
               ),
               entry.kind === "gap" ? (
-                <li key={`gap-${entry.number}`} className="contents-row gap">
+                <li key={entryKey(entry, i)} className="contents-row gap">
                   <span className="chapter-name">Chapter {entry.number}</span>
-                  <span className="status">No Source has this Chapter</span>
+                  <span className="status">{gapLabel(entry)}</span>
+                </li>
+              ) : entry.kind === "other-language" ? (
+                <li key={entryKey(entry, i)} className="contents-row gap other-language">
+                  <span className="chapter-name">{chapterName(entry)}</span>
+                  <OnlyInLanguages entry={entry} className="status" onAddLanguage={addLanguage} />
                 </li>
               ) : (
                 <ContentsRow
-                  key={`row-${entry.chosen.sourceId}-${entry.chosen.id}`}
+                  key={entryKey(entry, i)}
                   titleId={titleId}
                   row={entry}
                   here={!!position && [entry.chosen, ...entry.alternatives].some((r) => sameRelease(r, positionRelease(position)))}
@@ -378,7 +404,7 @@ function Contents({
   );
 }
 
-function volumeOf(entry: ChapterListRow | Gap): number | undefined {
+function volumeOf(entry: ChapterList[number]): number | undefined {
   return entry.kind === "gap" ? entry.volume : entry.chapter.volume;
 }
 

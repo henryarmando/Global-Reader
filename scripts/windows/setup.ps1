@@ -41,7 +41,7 @@ try {
   & npm.cmd ci
   if ($LASTEXITCODE -ne 0) { throw 'npm ci failed; see the messages above.' }
 
-  Step 'Building the app'
+  Step 'Building the app and server'
   & npm.cmd run build
   if ($LASTEXITCODE -ne 0) { throw 'The build failed; see the messages above.' }
 } finally {
@@ -108,7 +108,7 @@ Step 'Done'
 Write-Host "Double-click 'Global Reader' on your desktop. Your data is in $ConfigDir"
 Write-Host ''
 if ((Test-Path (Join-Path $RepoRoot '.git')) -and (Get-GitPath)) {
-  Write-Host 'Automatic updates are on: each time the Global Reader shortcut starts the server, it pulls the latest version from GitHub.'
+  Write-Host 'Automatic updates are on: the Global Reader shortcut checks GitHub in the background after it opens the app, and installs a new version the next time it starts the server.'
 } else {
   Write-Host 'Automatic updates are off, because this folder is not a git clone. See "Automatic updates" in README.md to turn them on.'
 }

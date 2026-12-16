@@ -71,8 +71,13 @@ interface Gap {
   number: number;
   volume?: number;
 }
+interface OtherLanguage {
+  kind: "other-language";
+  chapter: { number?: number; volume?: number; title?: string };
+  languages: string[];
+}
 interface ChapterListResponse {
-  chapters: (Row | Gap)[];
+  chapters: (Row | OtherLanguage | Gap)[];
   languages: string[];
   scanlationGroups: { id: string; name: string }[];
   sources: { id: string; name: string }[];
@@ -89,7 +94,11 @@ async function chapterList(query: string): Promise<ChapterListResponse> {
 /** Compact view: chapter number (or "gap n") and the chosen Release's group. */
 function summary(list: ChapterListResponse): string[] {
   return list.chapters.map((e) =>
-    e.kind === "gap" ? `gap ${e.number}` : `${e.chapter.number ?? e.chapter.title} ${e.chosen.scanlationGroup?.id ?? "-"}`,
+    e.kind === "gap"
+      ? `gap ${e.number}`
+      : e.kind === "other-language"
+        ? `${e.chapter.number ?? e.chapter.title} only in ${e.languages.join("+")}`
+        : `${e.chapter.number ?? e.chapter.title} ${e.chosen.scanlationGroup?.id ?? "-"}`,
   );
 }
 
@@ -216,7 +225,7 @@ describe("Chapter List", () => {
       connectors: [source("a", [manga("hl")], [rel(10, "x", 10), rel(2, "x", 2), rel(9.5, "x", 9), rel(1, "x", 1), rel(9, "x", 8)])],
     });
     const list = await chapterList("");
-    expect(list.chapters.map((e) => (e.kind === "chapter" ? e.chapter.number : `gap ${e.number}`))).toEqual([
+    expect(list.chapters.map((e) => (e.kind === "gap" ? `gap ${e.number}` : e.chapter.number))).toEqual([
       1, 2, "gap 3", "gap 4", "gap 5", "gap 6", "gap 7", "gap 8", 9, 9.5, 10,
     ]);
   });
@@ -303,7 +312,7 @@ describe("Chapter List", () => {
         ),
       ],
     });
-    expect(summary(await chapterList("language=es"))).toEqual(["3 lumbre"]);
+    expect(summary(await chapterList("language=es"))).toEqual(["1 only in en", "2 only in en", "3 lumbre"]);
     expect(summary(await chapterList("language=en&language=es"))).toEqual(["1 fast", "2 old", "3 lumbre"]);
 
     const old = await chapterList("scanlationGroup=old");
@@ -329,11 +338,11 @@ describe("Chapter List", () => {
     expect(summary(await chapterList(""))).toEqual(["1 x", "1.5 x", "gap 2", "gap 3", "4 x", "4.5 x"]);
   });
 
-  it("shows no Gap for a Chapter that some Source has, only in another language", async () => {
+  it("shows a Chapter that some Source has only in another language as its own row, not a Gap", async () => {
     server = await startTestServer({
       connectors: [source("a", [manga("hl")], [rel(1, "x", 1), rel(2, "lumbre", 2, { language: "es" }), rel(3, "x", 3), rel(5, "x", 5)])],
     });
-    expect(summary(await chapterList(""))).toEqual(["1 x", "3 x", "gap 4", "5 x"]);
+    expect(summary(await chapterList(""))).toEqual(["1 x", "2 only in es", "3 x", "gap 4", "5 x"]);
   });
 
   it("groups Chapters under their Volume when known", async () => {
@@ -430,14 +439,27 @@ describe("asking Sources for a Title's Releases", () => {
   /** Source "a" with listing "hl", counting its Release requests; `fail` makes the next ones throw. */
   function counted(releases: RawRelease[]) {
     const a = source("a", [manga("hl")], releases);
-    const calls = { count: 0, fail: false };
+    const calls = {
+      count: 0,
+      fail: false,
+      /** While set, the Source answers only once it resolves. */
+      held: undefined as Promise<void> | undefined,
+      /** Settles once the latest request has been answered and the server has taken the answer. */
+      answered: Promise.resolve(),
+    };
     const connector = {
       ...a,
       getReleases: (id: string, options?: { languages?: string[] }, signal?: AbortSignal) => {
         calls.count++;
-        // Answers a little later, as a Source over the network does.
-        const answer = new Promise((resolve) => setTimeout(resolve, 20));
-        return answer.then(() => (calls.fail ? Promise.reject(new Error("MangaDex took too long")) : a.getReleases(id, options, signal)));
+        const answer = calls.held ?? Promise.resolve();
+        const releases = answer.then(() =>
+          calls.fail ? Promise.reject(new Error("MangaDex took too long")) : a.getReleases(id, options, signal),
+        );
+        calls.answered = releases.then(
+          () => new Promise((resolve) => setImmediate(resolve)),
+          () => new Promise((resolve) => setImmediate(resolve)),
+        );
+        return releases;
       },
     };
     return { connector, calls };
@@ -449,7 +471,7 @@ describe("asking Sources for a Title's Releases", () => {
 
     expect(summary(await chapterList("language=en"))).toEqual(["1 x", "2 y"]);
     expect(summary(await chapterList("language=en&scanlationGroup=x"))).toEqual(["1 x"]);
-    expect(summary(await chapterList("language=es&sort=newest"))).toEqual(["2 x"]);
+    expect(summary(await chapterList("language=es&sort=newest"))).toEqual(["2 x", "1 only in en"]);
     expect(calls.count).toBe(1);
   });
 
@@ -459,7 +481,7 @@ describe("asking Sources for a Title's Releases", () => {
     return { now: () => now, sleep: async () => {}, pass: (ms: number) => (now += ms) };
   }
 
-  it("asks again after a few minutes, so new Chapters show up", async () => {
+  it("shows the Chapter List it has at once after a few minutes, and new Chapters once the Source has answered again", async () => {
     const releases = [rel(1, "x", 1)];
     const { connector, calls } = counted(releases);
     const clock = handClock();
@@ -469,7 +491,30 @@ describe("asking Sources for a Title's Releases", () => {
     releases.push(rel(2, "x", 2));
     clock.pass(60_000);
     expect(summary(await chapterList("language=en"))).toEqual(["1 x"]);
+    expect(calls.count).toBe(1);
+
     clock.pass(10 * 60_000);
+    let answer!: () => void;
+    calls.held = new Promise((resolve) => (answer = resolve));
+    // The Source hasn't answered yet, and the old Chapter List comes anyway.
+    expect(summary(await chapterList("language=en"))).toEqual(["1 x"]);
+    expect(calls.count).toBe(2);
+
+    answer();
+    await calls.answered;
+    expect(summary(await chapterList("language=en"))).toEqual(["1 x", "2 x"]);
+    expect(calls.count).toBe(2);
+  });
+
+  it("waits for the Source when the Chapter List it has is a day old", async () => {
+    const releases = [rel(1, "x", 1)];
+    const { connector, calls } = counted(releases);
+    const clock = handClock();
+    server = await startTestServer({ connectors: [connector], clock });
+    await chapterList("language=en");
+
+    releases.push(rel(2, "x", 2));
+    clock.pass(25 * 60 * 60_000);
     expect(summary(await chapterList("language=en"))).toEqual(["1 x", "2 x"]);
     expect(calls.count).toBe(2);
   });
@@ -497,10 +542,111 @@ describe("asking Sources for a Title's Releases", () => {
     server = await startTestServer({ connectors: [connector] });
     const path = await titlePath();
     const token = await server.logIn();
-    const answers = await Promise.all(
+    let answer!: () => void;
+    calls.held = new Promise((resolve) => (answer = resolve));
+    const arrived = server.arrivals(3);
+    const answers = Promise.all(
       ["language=en", "language=en&sort=newest", "language=en&scanlationGroup=x"].map((q) => server!.fetch(`${path}/chapters?${q}`, { token })),
     );
-    expect(answers.map((a) => a.status)).toEqual([200, 200, 200]);
+    await arrived;
     expect(calls.count).toBe(1);
+    answer();
+    expect((await answers).map((a) => a.status)).toEqual([200, 200, 200]);
+    expect(calls.count).toBe(1);
+  });
+});
+
+describe("asking Sources for a Title's details", () => {
+  /** Source "a" with listing "hl", counting its details requests; `fail` makes the next ones throw. */
+  function counted(listing: Listing = manga("hl")) {
+    const a = source("a", [listing]);
+    const calls = {
+      count: 0,
+      fail: false,
+      /** While set, the Source answers only once it resolves. */
+      held: undefined as Promise<void> | undefined,
+    };
+    const connector = {
+      ...a,
+      getListingDetails: (id: string, signal?: AbortSignal) => {
+        calls.count++;
+        const answer = calls.held ?? Promise.resolve();
+        return answer.then(() => (calls.fail ? Promise.reject(new Error("MangaDex took too long")) : a.getListingDetails(id, signal)));
+      },
+    };
+    return { connector, calls };
+  }
+
+  /** A clock the test moves by hand. */
+  function handClock() {
+    let now = Date.UTC(2025, 0, 1);
+    return { now: () => now, sleep: async () => {}, pass: (ms: number) => (now += ms) };
+  }
+
+  async function titlePage(): Promise<{ status: number; body: Record<string, unknown> }> {
+    const res = await server!.fetch(await titlePath(), { token: await server!.logIn() });
+    return { status: res.status, body: (await res.json()) as Record<string, unknown> };
+  }
+
+  it("asks a Source once when I open a Title page again and add the Title to my Library", async () => {
+    const { connector, calls } = counted();
+    server = await startTestServer({ connectors: [connector] });
+
+    expect((await titlePage()).body).toMatchObject({ title: "Hollow Lantern" });
+    expect((await titlePage()).body).toMatchObject({ title: "Hollow Lantern" });
+    const token = await server.logIn();
+    const added = await server.fetch((await titlePath()).replace("/api/titles/", "/api/library/"), { method: "PUT", token, json: {} });
+    expect(added.status).toBe(200);
+    expect(calls.count).toBe(1);
+  });
+
+  it("asks a Source once for requests that arrive together", async () => {
+    const { connector, calls } = counted();
+    server = await startTestServer({ connectors: [connector] });
+    const path = await titlePath();
+    const token = await server.logIn();
+    let answer!: () => void;
+    calls.held = new Promise((resolve) => (answer = resolve));
+    const arrived = server.arrivals(3);
+    const answers = Promise.all([1, 2, 3].map(() => server!.fetch(path, { token })));
+    await arrived;
+    expect(calls.count).toBe(1);
+    answer();
+    expect((await answers).map((a) => a.status)).toEqual([200, 200, 200]);
+    expect(calls.count).toBe(1);
+  });
+
+  it("asks again after a while, and my Library shows the Title as its page does then", async () => {
+    const listing = manga("hl");
+    const { connector, calls } = counted(listing);
+    const clock = handClock();
+    server = await startTestServer({ connectors: [connector], clock });
+    const token = await server.logIn();
+    const libraryPath = (await titlePath()).replace("/api/titles/", "/api/library/");
+    await server.fetch(libraryPath, { method: "PUT", token, json: {} });
+
+    listing.authors = ["Mira Oka", "Jun Sato"];
+    clock.pass(60_000);
+    expect((await titlePage()).body).toMatchObject({ authors: ["Mira Oka"] });
+    clock.pass(60 * 60_000);
+    expect((await titlePage()).body).toMatchObject({ authors: ["Mira Oka", "Jun Sato"] });
+    expect(calls.count).toBe(2);
+
+    const item = (await (await server.fetch(libraryPath, { token })).json()) as { item: { title: { authors: string[] } } };
+    expect(item.item.title.authors).toEqual(["Mira Oka", "Jun Sato"]);
+  });
+
+  it("keeps the details it has when asking again fails", async () => {
+    const { connector, calls } = counted(manga("hl", { description: "A lantern that remembers." }));
+    const clock = handClock();
+    server = await startTestServer({ connectors: [connector], clock });
+    await titlePage();
+
+    calls.fail = true;
+    clock.pass(60 * 60_000);
+    const page = await titlePage();
+    expect(page.status).toBe(200);
+    expect(page.body).toMatchObject({ title: "Hollow Lantern", description: "A lantern that remembers.", unavailableSources: [] });
+    expect(calls.count).toBe(2);
   });
 });

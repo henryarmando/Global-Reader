@@ -5,6 +5,7 @@ import type { ChapterListRow, ReleaseContent, Source, Title, TitleDetails, Relea
 import { contentFiles, isExternal, withFileUrls } from "@global-reader/domain";
 import { useEffect, useState } from "react";
 import { currentTitleIds, getPreferences, getReleaseContent } from "../api";
+import { keepPdfReaderData } from "../pdf/reader-data";
 import {
   allRecords,
   deleteDownload,
@@ -88,6 +89,18 @@ export function useDownloads(): Map<string, DownloadRecord> {
     };
   }, []);
   return current;
+}
+
+/**
+ * Keeps pdf.js's data files when this browser has a downloaded PDF Chapter, so it opens
+ * with no connection even if it was downloaded before the app kept them, or the data was
+ * dropped since. Run once as the app starts; fetches only files not kept yet, and does
+ * nothing (quietly) with no connection.
+ */
+export async function keepPdfReaderDataForDownloads(): Promise<void> {
+  await loadRecords();
+  const pdf = [...records.values()].some((r) => r.state === "done" && r.content?.kind === "text" && r.content.format === "pdf");
+  if (pdf) await keepPdfReaderData().catch(() => undefined);
 }
 
 /** The Titles with at least one finished download. */
@@ -182,6 +195,8 @@ async function fetchRelease(start: DownloadRecord) {
       record = { ...record, filesDone: index + 1 };
       if (!(await update(record))) return;
     }
+    // A PDF may need any of pdf.js's data files, which the app's offline install leaves out.
+    if (content.kind === "text" && content.format === "pdf") await keepPdfReaderData();
     record = { ...record, state: "done" };
     if (!(await update(record))) await deleteDownload(record.key);
   } catch (e) {

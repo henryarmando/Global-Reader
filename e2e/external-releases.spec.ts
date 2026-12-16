@@ -2,7 +2,7 @@
 // "Signal Fire": Chapters 1 and 2 by Ember Scans (readable here) and by "Official"
 // on MANGA Plus; Chapter 3 only on MANGA Plus; Chapter 4 by Ember Scans. Official
 // links are hidden unless "Show official links" is on (ADR 0007). Reserved for this spec.
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "./support/own-server";
 import { E2E_PASSPHRASE } from "./support/passphrase";
 
@@ -35,7 +35,7 @@ async function showOfficialLinks(page: Page, on: boolean) {
   await (on ? toggle.check() : toggle.uncheck());
 }
 
-test("by default official links are hidden: Releases readable here are chosen and a Chapter only on an official platform is a Gap", async ({
+test("by default official links are hidden: Releases readable here are chosen and a Chapter only on an official platform is a Gap saying so", async ({
   page,
 }) => {
   await openSignalFire(page);
@@ -50,7 +50,8 @@ test("by default official links are hidden: Releases readable here are chosen an
     );
     await expect(row.getByRole("button", { name: `Download Chapter ${n}` })).toBeEnabled();
   }
-  await expect(rowNamed(page, "Chapter 3")).toContainText("No Source has this Chapter");
+  await expect(rowNamed(page, "Chapter 3")).toContainText("Not readable here (official only)");
+  await expect(rowNamed(page, "Chapter 3")).not.toContainText("No Source has this Chapter");
   await expect(chapterList(page)).not.toContainText("MANGA Plus");
   await expect(chapterList(page)).not.toContainText("New group");
   await expect(chapterRow(page, "Chapter 1").getByRole("button", { name: "Other Releases" })).toHaveCount(0);
@@ -96,7 +97,7 @@ test("with official links on, a Chapter only on an official platform links out, 
   await expect(page.getByRole("checkbox", { name: "Show official links" })).toBeChecked();
   await expect(rowNamed(page, "Chapter 3").getByRole("link", { name: "Only on MANGA Plus" })).toBeVisible();
   await showOfficialLinks(page, false);
-  await expect(rowNamed(page, "Chapter 3")).toContainText("No Source has this Chapter");
+  await expect(rowNamed(page, "Chapter 3")).toContainText("Not readable here (official only)");
 });
 
 async function readToEnd(page: Page, name: string) {
@@ -134,4 +135,19 @@ test("opening an External Release's reader address says where to read it", async
   await page.goto(`${titlePath}/read/stand-in/signal-3-official`);
   await expect(page.getByText("This Chapter is read on MANGA Plus.")).toBeVisible();
   await expect(page.getByRole("link", { name: "Read on MANGA Plus" })).toHaveAttribute("href", `${PLATFORM}3`);
+});
+
+test("lays out the Chapter name and label apart on a Gap and on a row only on an official platform", async ({ page }) => {
+  await openSignalFire(page);
+  const three = rowNamed(page, "Chapter 3");
+  const apart = async (label: Locator) => {
+    const nameBox = (await three.getByText("Chapter 3", { exact: true }).boundingBox())!;
+    const labelBox = (await label.boundingBox())!;
+    expect(labelBox.x).toBeGreaterThan(nameBox.x + nameBox.width);
+  };
+  await apart(three.getByText("Not readable here (official only)", { exact: true }));
+  await showOfficialLinks(page, true);
+  const link = three.getByRole("link", { name: "Only on MANGA Plus" });
+  await expect(link).toBeVisible();
+  await apart(link);
 });

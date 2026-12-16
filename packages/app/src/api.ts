@@ -3,6 +3,7 @@ import {
   DEFAULT_PREFERENCES,
   type ChapterList,
   type ExternalLink,
+  type LanguageChapters,
   type LibraryItem,
   type MediaType,
   type Preferences,
@@ -26,6 +27,14 @@ export class ExternalReleaseError extends Error {
   constructor(readonly external: ExternalLink) {
     super(`This Chapter is read on ${external.platform}.`);
     this.name = "ExternalReleaseError";
+  }
+}
+
+/** The Release's edition has no file that may be read here; another edition may have one. */
+export class NoOpenFileError extends Error {
+  constructor() {
+    super("This edition has no open file to read.");
+    this.name = "NoOpenFileError";
   }
 }
 
@@ -79,6 +88,10 @@ async function send(path: string, init: RequestInit = {}): Promise<Response> {
   if (res.status === 409) {
     const body = (await res.json().catch(() => ({}))) as { external?: ExternalLink };
     if (body.external) throw new ExternalReleaseError(body.external);
+  }
+  if (res.status === 404) {
+    const body = (await res.clone().json().catch(() => ({}))) as { noOpenFile?: boolean };
+    if (body.noOpenFile) throw new NoOpenFileError();
   }
   if (!res.ok) throw new Error(`The server answered ${res.status}.`);
   return res;
@@ -177,8 +190,18 @@ export async function currentTitleIds(titleIds: Title["id"][]): Promise<Map<Titl
   return new Map(Object.entries(answer.titleIds).flatMap(([id, now]) => (now ? [[id, now] as const] : [])));
 }
 
-export function getTitle(titleId: Title["id"]): Promise<TitleDetails> {
-  return call<TitleDetails>(titlePath(titleId));
+/** The details last answered for each Title this session, so the reader can show them before asking again. */
+const answeredTitles = new Map<Title["id"], TitleDetails>();
+
+export async function getTitle(titleId: Title["id"]): Promise<TitleDetails> {
+  const details = await call<TitleDetails>(titlePath(titleId));
+  answeredTitles.set(titleId, details);
+  return details;
+}
+
+/** A Title's details as last answered this session, if they were asked for. */
+export function knownTitle(titleId: Title["id"]): TitleDetails | undefined {
+  return answeredTitles.get(titleId);
 }
 
 export interface ChapterListQuery {
@@ -196,6 +219,11 @@ export interface ChapterListAnswer {
   /** Every language and Scanlation Group the Title has Releases in. */
   languages: string[];
   scanlationGroups: ScanlationGroup[];
+  /**
+   * Chapters readable in each language, whatever the list is filtered by, with the
+   * Official Platforms of each even while official links are hidden.
+   */
+  chaptersByLanguage: LanguageChapters[];
 }
 
 export function getChapterList(titleId: Title["id"], query: ChapterListQuery): Promise<ChapterListAnswer> {
@@ -224,7 +252,15 @@ export function getReleaseContent(sourceId: Release["sourceId"], releaseId: Rele
 
 /** Where I am in a Title, synced across my devices; null before I read it. */
 export async function getReadingPosition(titleId: Title["id"]): Promise<ReadingPosition | null> {
-  return (await call<{ position: ReadingPosition | null }>(`${titlePath(titleId)}/reading-position`)).position;
+  return (await getReadingStart(titleId)).position;
+}
+
+/**
+ * Where I am in a Title, with its Media Type, which the server knows without asking a
+ * Source: what the reader needs to turn pages the right way before the details answer.
+ */
+export function getReadingStart(titleId: Title["id"]): Promise<{ position: ReadingPosition | null; mediaType?: MediaType }> {
+  return call(`${titlePath(titleId)}/reading-position`);
 }
 
 /** Saves where I am now. Answers with the position that stands: a newer one from another device wins. */
