@@ -175,3 +175,21 @@ test("keeps my place in scrolling mode across a reload, and marks the Chapter re
   await expect(row("Chapter 1").getByText("Read", { exact: true })).toBeVisible();
   await expect(row("Chapter 2").getByText("Read", { exact: true })).toHaveCount(0);
 });
+
+test("shows the text while the Title's details are still loading, then fills in the header", async ({ page }) => {
+  await openChapter(page, "Chapter 1: Spring Tides");
+  let release!: () => void;
+  const released = new Promise<void>((done) => (release = done));
+  await page.route(/\/api\/titles\/[^/?]+(\/chapters\?.*)?$/, async (route) => {
+    await released;
+    await route.continue();
+  });
+  await page.reload();
+
+  await expect(text(page).getByText("[1.1]", { exact: false })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Chapter 1: Spring Tides" })).toHaveCount(0);
+
+  release();
+  await expect(page.getByRole("heading", { name: "Chapter 1: Spring Tides" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "← The Lighthouse Keeper's Almanac" })).toBeVisible();
+});

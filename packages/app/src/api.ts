@@ -177,8 +177,18 @@ export async function currentTitleIds(titleIds: Title["id"][]): Promise<Map<Titl
   return new Map(Object.entries(answer.titleIds).flatMap(([id, now]) => (now ? [[id, now] as const] : [])));
 }
 
-export function getTitle(titleId: Title["id"]): Promise<TitleDetails> {
-  return call<TitleDetails>(titlePath(titleId));
+/** The details last answered for each Title this session, so the reader can show them before asking again. */
+const answeredTitles = new Map<Title["id"], TitleDetails>();
+
+export async function getTitle(titleId: Title["id"]): Promise<TitleDetails> {
+  const details = await call<TitleDetails>(titlePath(titleId));
+  answeredTitles.set(titleId, details);
+  return details;
+}
+
+/** A Title's details as last answered this session, if they were asked for. */
+export function knownTitle(titleId: Title["id"]): TitleDetails | undefined {
+  return answeredTitles.get(titleId);
 }
 
 export interface ChapterListQuery {
