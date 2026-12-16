@@ -6,7 +6,7 @@
 // work, outside the lending library, published early enough to be public domain in the US,
 // read from an open (not private, not LCP/ACS-encrypted) EPUB, PDF or OCR text file.
 // Findings and rules: docs/sources/open-library.md.
-import type { Genre, Listing, ListingDetails, Release, Source } from "@global-reader/domain";
+import type { Genre, ListingDetails, Source } from "@global-reader/domain";
 import { DEFAULT_FILE_LIMITS } from "../../file-safety";
 import { searchWords } from "../../text/normalize";
 import {
@@ -26,7 +26,7 @@ import {
   type ArchiveFile,
   type ArchiveItem,
 } from "../internet-archive/client";
-import { systemClock, throttledFetch, type Clock } from "../rate-limiter";
+import { throttledFetch, type Clock } from "../rate-limiter";
 
 /** A generic, honest User-Agent: names the app, never the person running it. */
 export const OPEN_LIBRARY_USER_AGENT = "GlobalReader/0.1 (personal reading app)";
@@ -68,17 +68,13 @@ export interface OpenLibraryOptions {
 
 const SOURCE: Source = { id: "open-library", name: "Open Library", homepage: "https://openlibrary.org" };
 
-/** Open Library allows unidentified apps one request a second; covers.openlibrary.org gets the same. */
+/** Open Library allows unidentified apps one request a second. */
 const RATE_LIMIT = { requests: 1, perMs: 1000 };
-
-/** Scans looked at per work: each costs one /metadata request at one a second. */
-const MAX_SCANS = 5;
 
 const WORK_ID = /^OL\d+W$/;
 const SCAN_FIELDS = ["identifier", "openlibrary_work", "title", "date", "language", "possible-copyright-status"] as const;
 /** Lending-library and Gutenberg-mirror collections: never a Release here. */
 const EXCLUDED_COLLECTIONS = ["inlibrary", "printdisabled", "lendinglibrary", "gutenberg"];
-const ITEM_CACHE_MS = 10 * 60 * 1000;
 
 interface SearchDoc {
   key: string;
@@ -91,11 +87,11 @@ interface SearchDoc {
 
 export function createOpenLibraryConnector(options: OpenLibraryOptions = {}): Connector {
   const userAgent = openLibraryUserAgent(options.contact);
-  const clock = options.clock ?? systemClock;
   const now = options.now ?? (() => new Date());
   const archive = createArchiveClient({ fetch: options.fetch, clock: options.clock, userAgent });
   const olFetch = throttledFetch(options.fetch ?? fetch, RATE_LIMIT, options.clock);
-  const coverFetch = throttledFetch(options.fetch ?? fetch, RATE_LIMIT, options.clock);
+  // Covers by cover id are not rate-limited by Open Library, so they skip the one-a-second queue.
+  const coverFetch = options.fetch ?? fetch;
 
   const getJson = async <T>(url: string, signal?: AbortSignal): Promise<T> => {
     const response = await olFetch(url, { headers: { "User-Agent": userAgent }, signal });
@@ -132,19 +128,9 @@ export function createOpenLibraryConnector(options: OpenLibraryOptions = {}): Co
     return byWork;
   };
 
-  const items = new Map<string, { at: number; item: Promise<ArchiveItem | undefined> }>();
-  const itemOf = (id: string, signal?: AbortSignal) => {
-    const kept = items.get(id);
-    if (kept && clock.now() - kept.at < ITEM_CACHE_MS) return kept.item;
-    const item = archive.item(id, signal);
-    items.set(id, { at: clock.now(), item });
-    item.catch(() => items.delete(id));
-    return item;
-  };
-
   /** The open file a scan is read from, or undefined when it may not be offered. */
   const readableFileOf = async (id: string, signal?: AbortSignal) => {
-    const item = await itemOf(id, signal);
+    const item = await archive.item(id, signal);
     if (!item || !isOpenScan(item.metadata)) return undefined;
     const file = readableFile(id, item.files);
     return file && { item, file };
@@ -203,25 +189,20 @@ export function createOpenLibraryConnector(options: OpenLibraryOptions = {}): Co
 
     async getReleases(listingId, { languages } = {}, signal) {
       if (!WORK_ID.test(listingId)) return [];
-      const scans = ((await scansOf([listingId], signal)).get(listingId) ?? [])
+      // Built from the scan search alone: each scan's file is chosen and checked when it is opened (getReleaseContent).
+      return ((await scansOf([listingId], signal)).get(listingId) ?? [])
         .filter((doc) => !languages || languages.includes(languageOf(values(doc.language)[0])))
-        .slice(0, MAX_SCANS);
-      const releases: Release[] = [];
-      for (const doc of scans) {
-        const found = await readableFileOf(doc.identifier, signal);
-        if (!found) continue;
-        const { metadata } = found.item;
-        releases.push({
+        // A Release is dated by its year of publication; a scan with no year is left out.
+        .filter((doc) => yearOf(doc.date) !== undefined)
+        .map((doc) => ({
           id: doc.identifier,
           sourceId: SOURCE.id,
           listingId,
           // A whole book is Chapter 1, as on every Source, so the Chapter List shows one row for it.
-          chapter: { number: 1, title: values(metadata.title)[0] ?? values(doc.title)[0] ?? doc.identifier },
-          language: languageOf(values(metadata.language)[0]),
-          publishedAt: new Date(Date.UTC(yearOf(metadata.date) ?? yearOf(doc.date)!, 0, 1)).toISOString(),
-        });
-      }
-      return releases;
+          chapter: { number: 1, title: values(doc.title)[0] ?? doc.identifier },
+          language: languageOf(values(doc.language)[0]),
+          publishedAt: new Date(Date.UTC(yearOf(doc.date)!, 0, 1)).toISOString(),
+        }));
     },
 
     async getReleaseContent(releaseId, signal): Promise<SourceReleaseContent> {
