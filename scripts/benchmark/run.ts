@@ -77,6 +77,14 @@ let browser: Browser | undefined;
 try {
   browser = await chromium.launch();
   const token = await unlock(server.url);
+  // Chainsaw Man is "Suggestive" on MangaDex, which is hidden until adult content is shown.
+  await fetch(`${server.url}/api/preferences`, {
+    method: "PATCH",
+    headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+    body: JSON.stringify({ showAdultContent: true }),
+  }).then((r) => {
+    if (!r.ok) throw new Error(`Couldn't show adult content: ${r.status}`);
+  });
   const rssBefore = rssMb(server.process);
   const runs: TitleRun[] = [];
   let rssAfter: number | undefined;
@@ -95,6 +103,7 @@ try {
     notes: [
       "Cold: the first time this server process is asked (fresh process and data directory). Warm: asked again straight after, on the same server. Every page opens in a fresh browser context, so the browser's own cache never helps.",
       `The first search after the start is ${titles[0]?.name ?? "the first Title"}'s cold search; memory is the server's resident set size.`,
+      "Preferences are the defaults except showing adult content (Chainsaw Man is Suggestive on MangaDex), so languages are English only and official links are hidden.",
       "Title page and reader times run from the page being asked for until the answer arrives or the content is on screen, so they include loading the app shell.",
       ...(args.note ?? []),
     ],
