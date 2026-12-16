@@ -1,0 +1,736 @@
+{
+ "alternate_locations": {
+  "servers": [
+   {
+    "server": "dn720306.ca.archive.org",
+    "dir": "/0/items/barneygooglespar0000debe"
+   }
+  ],
+  "workable": [
+   {
+    "server": "dn720306.ca.archive.org",
+    "dir": "/0/items/barneygooglespar0000debe"
+   }
+  ]
+ },
+ "created": 1797379397,
+ "d1": "ia601600.us.archive.org",
+ "d2": "ia801600.us.archive.org",
+ "dir": "/24/items/barneygooglespar0000debe",
+ "files": [
+  {
+   "name": "__ia_thumb.jpg",
+   "source": "original",
+   "mtime": "1702287006",
+   "size": "20171",
+   "md5": "e6a9df42bdb8735e69a30f981336f7f9",
+   "crc32": "d85d4d86",
+   "sha1": "8a0c8fa3562c2d88335137eef70df4617722dc83",
+   "format": "Item Tile",
+   "rotation": "0"
+  },
+  {
+   "name": "barneygooglespar0000debe.pdf",
+   "source": "derivative",
+   "pdf_module_version": "0.0.23",
+   "format": "Text PDF",
+   "original": "barneygooglespar0000debe_page_numbers.json",
+   "mtime": "1702286741",
+   "size": "12255944",
+   "md5": "943dd12fb2a1001dfff6bbb5a02de201",
+   "crc32": "b2fe38e8",
+   "sha1": "5f141089a3dea9d31ce7814f8d033c3500a874fb"
+  },
+  {
+   "name": "barneygooglespar0000debe_archive.torrent",
+   "source": "metadata",
+   "btih": "52de82690fe6f0f817fd50df3587df49ca4d8e1e",
+   "mtime": "1769349136",
+   "size": "7816",
+   "md5": "361c694988f190bcfa6c5a0aec6e63a2",
+   "crc32": "6248120a",
+   "sha1": "f00d55dc0ecb551227ceee9114be3bf0266811c7",
+   "format": "Archive BitTorrent"
+  },
+  {
+   "name": "barneygooglespar0000debe_chocr.html.gz",
+   "source": "derivative",
+   "ocr": "tesseract 5.3.0-6-g76ae",
+   "ocr_parameters": "lang-eng;two-pass-disabled;pass-dpi-disabled;autonomous-mode-disabled;binarisation-method-otsu",
+   "ocr_module_version": "0.0.21",
+   "ocr_detected_script": "Latin",
+   "ocr_detected_script_conf": "0.8556",
+   "ocr_detected_lang": "en",
+   "ocr_detected_lang_conf": "1.0000",
+   "format": "chOCR",
+   "original": "barneygooglespar0000debe_jp2.zip",
+   "mtime": "1702285850",
+   "size": "609448",
+   "md5": "f7278e028c6b200d019bc6f933bb5b15",
+   "crc32": "01ea7978",
+   "sha1": "3637b274f11852c7f79ad5ae086220025a383a09"
+  },
+  {
+   "name": "barneygooglespar0000debe_cloth_detection.log",
+   "source": "derivative",
+   "cloth_cover_detection_module_version": "2.1",
+   "format": "Cloth Cover Detection Log",
+   "original": "barneygooglespar0000debe_scandata.xml",
+   "mtime": "1702285992",
+   "size": "1503",
+   "md5": "d68907a6c198d667359e2ebe068d563c",
+   "crc32": "3d58fb5e",
+   "sha1": "1e2b649395ebc7c114339d12638f8e9c76891441"
+  },
+  {
+   "name": "barneygooglespar0000debe_dc.xml",
+   "source": "original",
+   "format": "Dublin Core",
+   "mtime": "1702284125",
+   "size": "743",
+   "md5": "7c3f685cda15f4d0eee69291ade5e24b",
+   "crc32": "4f091987",
+   "sha1": "8858b2863774b2c3fa1bb697ab7bc0f18ad88af0"
+  },
+  {
+   "name": "barneygooglespar0000debe_djvu.txt",
+   "source": "derivative",
+   "format": "DjVuTXT",
+   "original": "barneygooglespar0000debe_djvu.xml",
+   "mtime": "1702286808",
+   "size": "37793",
+   "md5": "c57515d7683517e2124ba14996e88d2e",
+   "crc32": "2431710a",
+   "sha1": "5c74972b2e477f40674d0d360f3fa4248305b92d"
+  },
+  {
+   "name": "barneygooglespar0000debe_djvu.xml",
+   "source": "derivative",
+   "format": "Djvu XML",
+   "original": "barneygooglespar0000debe_hocr.html",
+   "mtime": "1702286089",
+   "size": "693647",
+   "md5": "c1a610b20748f675cca25649171ea088",
+   "crc32": "c441205d",
+   "sha1": "106764ae5a4619d409c4138e63cd459204ba032f"
+  },
+  {
+   "name": "barneygooglespar0000debe_files.xml",
+   "source": "original",
+   "format": "Metadata",
+   "summation": "md5",
+   "md5": "5c33d3c1f77c490321dad94aec8ed222"
+  },
+  {
+   "name": "barneygooglespar0000debe_hocr.html",
+   "source": "derivative",
+   "hocr_char_to_word_module_version": "1.2.0",
+   "hocr_char_to_word_hocr_version": "1.1.45",
+   "ocr_parameters": "lang-eng;two-pass-disabled;pass-dpi-disabled;autonomous-mode-disabled;binarisation-method-otsu",
+   "ocr_module_version": "0.0.21",
+   "ocr_detected_script": "Latin",
+   "ocr_detected_script_conf": "0.8556",
+   "ocr_detected_lang": "en",
+   "ocr_detected_lang_conf": "1.0000",
+   "format": "hOCR",
+   "original": "barneygooglespar0000debe_chocr.html.gz",
+   "mtime": "1702286058",
+   "size": "1476068",
+   "md5": "52ac18f214df950c9b656b38d664118d",
+   "crc32": "45397034",
+   "sha1": "1355267f9e45c544434db309b0fdc97b7ee3f831"
+  },
+  {
+   "name": "barneygooglespar0000debe_hocr_pageindex.json.gz",
+   "source": "derivative",
+   "hocr_pageindex_module_version": "1.0.0",
+   "hocr_pageindex_hocr_version": "1.1.15",
+   "format": "OCR Page Index",
+   "original": "barneygooglespar0000debe_hocr.html",
+   "mtime": "1702286135",
+   "size": "597",
+   "md5": "1361cf1ba7187e6fe235900252fa7633",
+   "crc32": "72bf111a",
+   "sha1": "80c0e466a76d2c817916336a93c06563c9bd0299"
+  },
+  {
+   "name": "barneygooglespar0000debe_hocr_searchtext.txt.gz",
+   "source": "derivative",
+   "hocr_fts_text_module_version": "1.1.0",
+   "hocr_fts_text_hocr_version": "1.1.15",
+   "word_conf_0_10": "788",
+   "word_conf_11_20": "397",
+   "word_conf_21_30": "481",
+   "word_conf_31_40": "562",
+   "word_conf_41_50": "507",
+   "word_conf_51_60": "469",
+   "word_conf_61_70": "522",
+   "word_conf_71_80": "625",
+   "word_conf_81_90": "1008",
+   "word_conf_91_100": "2134",
+   "format": "OCR Search Text",
+   "original": "barneygooglespar0000debe_hocr.html",
+   "mtime": "1702286219",
+   "size": "18206",
+   "md5": "67642d755fabdf09b885651a763fb76f",
+   "crc32": "69e0f3dc",
+   "sha1": "00b4fa8a1e9a0f5bdf940a9f720c23c79c16d856"
+  },
+  {
+   "name": "barneygooglespar0000debe_jp2.zip",
+   "source": "derivative",
+   "format": "Single Page Processed JP2 ZIP",
+   "original": "barneygooglespar0000debe_orig_jp2.tar",
+   "mtime": "1702285230",
+   "size": "56078631",
+   "md5": "5a18c8da25647f7f0c1553ee5c3ab8dc",
+   "crc32": "361d065b",
+   "sha1": "f2d8f7cced51a717c907176d32860959d765d6e4",
+   "filecount": "54"
+  },
+  {
+   "name": "barneygooglespar0000debe_marc.xml",
+   "source": "original",
+   "mtime": "1701976708",
+   "size": "3623",
+   "md5": "bac470f3423f491a9cd6207430d9b3c9",
+   "crc32": "44fcd548",
+   "sha1": "dc7ad87617c507ad74e6fd503c68031a7be0ee03",
+   "format": "MARC"
+  },
+  {
+   "name": "barneygooglespar0000debe_meta.mrc",
+   "source": "original",
+   "mtime": "1701976704",
+   "size": "998",
+   "md5": "df12708f0138573f370342ca609d517d",
+   "crc32": "4bad9015",
+   "sha1": "ac8a64b710f661f0a4e5b276ebdee2f4623035a1",
+   "format": "MARC Binary"
+  },
+  {
+   "name": "barneygooglespar0000debe_meta.sqlite",
+   "source": "original",
+   "mtime": "1702284069",
+   "size": "40960",
+   "md5": "51e7b412b7aa9f217c67803157eac295",
+   "crc32": "8acc0720",
+   "sha1": "800f9f193d9ee398d4db56647a56b59a54873207",
+   "format": "Metadata"
+  },
+  {
+   "name": "barneygooglespar0000debe_meta.xml",
+   "source": "original",
+   "mtime": "1769349135",
+   "size": "2467",
+   "md5": "a2135f695d1a472cdbda966844ebb630",
+   "crc32": "d30a0025",
+   "sha1": "9c919c77725322a7636b442732d7c33e0674f7a4",
+   "format": "Metadata"
+  },
+  {
+   "name": "barneygooglespar0000debe_orig_jp2.tar",
+   "source": "original",
+   "mtime": "1702284066",
+   "size": "99962880",
+   "md5": "5cc50b498f5bd9ef01d6c239ceb2d1d0",
+   "crc32": "22a24572",
+   "sha1": "5ebc9c25189f6f6f5a57c9d165d82569c475afad",
+   "format": "Single Page Original JP2 Tar",
+   "filecount": "54"
+  },
+  {
+   "name": "barneygooglespar0000debe_page_numbers.json",
+   "source": "derivative",
+   "hocr_pagenumber_module_version": "1.0.3",
+   "hocr_pagenumber_hocr_version": "1.1.54",
+   "hocr_pagenumber_confidence": "58",
+   "format": "Page Numbers JSON",
+   "original": "barneygooglespar0000debe_hocr.html",
+   "mtime": "1702286270",
+   "size": "8957",
+   "md5": "c52511e4e0ff5a169b1e9f8c86a6494f",
+   "crc32": "9e9178ae",
+   "sha1": "309f2d3508183aadba8ae18091bd37fe5500c4ec"
+  },
+  {
+   "name": "barneygooglespar0000debe_scandata.xml",
+   "source": "original",
+   "mtime": "1702285992",
+   "size": "58726",
+   "crc32": "73513cf0",
+   "sha1": "869ddcd07dd3d2dce4a496e8aa32f0e775b5b9f4",
+   "format": "Scandata",
+   "md5": "8aee5baab1006f07d27d43e56f4c05f9"
+  },
+  {
+   "name": "logs/barneygooglespar0000debe_iabdash_2023-12-0714:18:38.log",
+   "source": "original",
+   "mtime": "1701976722",
+   "size": "1292",
+   "md5": "c7170b20fa0ffbd9725403e33064e6b0",
+   "crc32": "9fbfb5f6",
+   "sha1": "f42c72581dff392fab8e7317c2c2f96a153bf0c6",
+   "format": "Log"
+  },
+  {
+   "name": "logs/barneygooglespar0000debe_scanning_2023-12-0714:18:34.log",
+   "source": "original",
+   "mtime": "1701976717",
+   "size": "855274",
+   "md5": "e4075e166831884f0cb01bca683ea820",
+   "crc32": "8a7090a9",
+   "sha1": "404cf1b439b459822e4a4c5ad2d21899bbf75e99",
+   "format": "Log"
+  },
+  {
+   "name": "logs/barneygooglespar0000debe_status_history_2023-12-0714:18:29.log",
+   "source": "original",
+   "mtime": "1701976712",
+   "size": "554",
+   "md5": "add426cc9f7f1d10d6ea7278232775c9",
+   "crc32": "bfeeded5",
+   "sha1": "11606860d8437ec1183a8f0266a98ec1f4849d43",
+   "format": "Log"
+  }
+ ],
+ "files_count": 23,
+ "item_last_updated": 1769349137,
+ "item_size": 172136298,
+ "metadata": {
+  "identifier": "barneygooglespar0000debe",
+  "camera": "USB PTP Class Camera",
+  "collection": [
+   "OhioStateUniversityLibrary",
+   "americana",
+   "globallibraries"
+  ],
+  "contributor": "The Ohio State University",
+  "creator": "De Beck, Billy, 1890-1942, author",
+  "date": "1926",
+  "description": [
+   "48 pages : 25 x 28 cm",
+   "\"4\"--Cover"
+  ],
+  "language": "eng",
+  "mediatype": "texts",
+  "oclc-id": "15320734",
+  "operator": "collins.1114@osu.edu",
+  "page-progression": "lr",
+  "publisher": "New York : Cupples & Leon",
+  "rcs_key": "23043",
+  "repub_state": "19",
+  "scandate": "20231207193454",
+  "scanner": "ttscribe2.osu.archive.org",
+  "scanningcenter": "tt_osu",
+  "sponsor": "The Ohio State University",
+  "subject": "American wit and humor, Pictorial",
+  "title": "Barney Google & Spark Plug ",
+  "tts_version": "6.3-initial-82-gc3e85d1b",
+  "uploader": "ttscribe2.osu@archive.org",
+  "publicdate": "2023-12-07 19:18:44",
+  "imagecount": "54",
+  "ppi": "360",
+  "republisher_operator": "associate-merdiel-inocian@archive.org",
+  "republisher_date": "20231211163756",
+  "republisher_time": "187",
+  "foldoutcount": "0",
+  "identifier-access": "http://archive.org/details/barneygooglespar0000debe",
+  "identifier-ark": "ark:/13960/s2828ptjt0g",
+  "ocr": "tesseract 5.3.0-6-g76ae",
+  "ocr_parameters": "-l eng",
+  "ocr_module_version": "0.0.21",
+  "ocr_detected_script": "Latin",
+  "ocr_detected_script_conf": "0.8556",
+  "ocr_detected_lang": "en",
+  "ocr_detected_lang_conf": "1.0000",
+  "page_number_confidence": "58",
+  "page_number_module_version": "1.0.3",
+  "pdf_module_version": "0.0.23",
+  "addeddate": "2023-12-11 09:34:00",
+  "scanfee": "0;8;8",
+  "invoice": "1266",
+  "openlibrary_edition": "OL50439338M",
+  "openlibrary_work": "OL37431082W",
+  "sponsordate": "20231231",
+  "external-identifier": "urn:oclc:record:1569817264"
+ },
+ "page_numbers": {
+  "identifier": "barneygooglespar0000debe",
+  "format-version": "2",
+  "archive-hocr-tools-version": "1.1.54",
+  "confidence": 58,
+  "pages": [
+   {
+    "leafNum": 1,
+    "confidence": null,
+    "pageNumber": "",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 2,
+    "confidence": null,
+    "pageNumber": "",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 3,
+    "confidence": null,
+    "pageNumber": "",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 4,
+    "confidence": null,
+    "pageNumber": "",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 5,
+    "confidence": null,
+    "pageNumber": "",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 6,
+    "confidence": null,
+    "pageNumber": "",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 7,
+    "confidence": null,
+    "pageNumber": "",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 8,
+    "confidence": null,
+    "pageNumber": "",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 9,
+    "confidence": null,
+    "pageNumber": "",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 10,
+    "confidence": null,
+    "pageNumber": "",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 11,
+    "confidence": null,
+    "pageNumber": "",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 12,
+    "confidence": null,
+    "pageNumber": "",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 13,
+    "confidence": null,
+    "pageNumber": "",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 14,
+    "confidence": null,
+    "pageNumber": "",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 15,
+    "confidence": 94,
+    "pageNumber": "13",
+    "pageProb": 84,
+    "wordConf": 96
+   },
+   {
+    "leafNum": 16,
+    "confidence": 68,
+    "pageNumber": "14",
+    "pageProb": 58,
+    "wordConf": 88
+   },
+   {
+    "leafNum": 17,
+    "confidence": null,
+    "pageNumber": "15",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 18,
+    "confidence": 71,
+    "pageNumber": "16",
+    "pageProb": 61,
+    "wordConf": 96
+   },
+   {
+    "leafNum": 19,
+    "confidence": null,
+    "pageNumber": "17",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 20,
+    "confidence": null,
+    "pageNumber": "18",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 21,
+    "confidence": null,
+    "pageNumber": "19",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 22,
+    "confidence": null,
+    "pageNumber": "20",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 23,
+    "confidence": 95,
+    "pageNumber": "21",
+    "pageProb": 85,
+    "wordConf": 95
+   },
+   {
+    "leafNum": 24,
+    "confidence": null,
+    "pageNumber": "22",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 25,
+    "confidence": null,
+    "pageNumber": "23",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 26,
+    "confidence": 66,
+    "pageNumber": "24",
+    "pageProb": 56,
+    "wordConf": 96
+   },
+   {
+    "leafNum": 27,
+    "confidence": null,
+    "pageNumber": "25",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 28,
+    "confidence": null,
+    "pageNumber": "26",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 29,
+    "confidence": null,
+    "pageNumber": "27",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 30,
+    "confidence": null,
+    "pageNumber": "28",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 31,
+    "confidence": null,
+    "pageNumber": "29",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 32,
+    "confidence": null,
+    "pageNumber": "30",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 33,
+    "confidence": null,
+    "pageNumber": "31",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 34,
+    "confidence": null,
+    "pageNumber": "32",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 35,
+    "confidence": 93,
+    "pageNumber": "33",
+    "pageProb": 83,
+    "wordConf": 95
+   },
+   {
+    "leafNum": 36,
+    "confidence": 69,
+    "pageNumber": "34",
+    "pageProb": 59,
+    "wordConf": 95
+   },
+   {
+    "leafNum": 37,
+    "confidence": null,
+    "pageNumber": "35",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 38,
+    "confidence": null,
+    "pageNumber": "36",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 39,
+    "confidence": null,
+    "pageNumber": "37",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 40,
+    "confidence": null,
+    "pageNumber": "38",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 41,
+    "confidence": null,
+    "pageNumber": "39",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 42,
+    "confidence": null,
+    "pageNumber": "40",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 43,
+    "confidence": 96,
+    "pageNumber": "41",
+    "pageProb": 86,
+    "wordConf": 67
+   },
+   {
+    "leafNum": 44,
+    "confidence": null,
+    "pageNumber": "42",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 45,
+    "confidence": null,
+    "pageNumber": "43",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 46,
+    "confidence": null,
+    "pageNumber": "44",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 47,
+    "confidence": null,
+    "pageNumber": "45",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 48,
+    "confidence": null,
+    "pageNumber": "46",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 49,
+    "confidence": 94,
+    "pageNumber": "47",
+    "pageProb": 84,
+    "wordConf": 96
+   },
+   {
+    "leafNum": 50,
+    "confidence": null,
+    "pageNumber": "",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 51,
+    "confidence": null,
+    "pageNumber": "",
+    "pageProb": null,
+    "wordConf": null
+   },
+   {
+    "leafNum": 52,
+    "confidence": null,
+    "pageNumber": "",
+    "pageProb": null,
+    "wordConf": null
+   }
+  ]
+ },
+ "server": "ia801600.us.archive.org",
+ "uniq": 1803007960,
+ "workable_servers": [
+  "ia801600.us.archive.org",
+  "ia601600.us.archive.org"
+ ]
+}

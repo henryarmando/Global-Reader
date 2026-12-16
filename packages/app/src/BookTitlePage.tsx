@@ -16,7 +16,7 @@ import {
 } from "@global-reader/domain";
 import { useId, useState, type ReactNode } from "react";
 import type { ChapterListAnswer } from "./api";
-import { chapterName, shortChapterName, UnavailableSources } from "./chapter-display";
+import { chapterName, ReleaseLink, shortChapterName, UnavailableSources } from "./chapter-display";
 import { ChapterDownload, TitleDownloads } from "./downloads/DownloadControls";
 import { useDownloads, type DownloadRecord, type TitleSnapshot } from "./downloads/downloads";
 import { LanguageFilter, languageName } from "./language-filter";
@@ -207,9 +207,9 @@ function ReadButton({
         : undefined;
     if (next) {
       return (
-        <a className="button book-read" href={readerHref(titleId, next.chosen)} onClick={followLink}>
+        <ReleaseLink className="button book-read" titleId={titleId} release={next.chosen}>
           Continue reading · {shortChapterName(next.chapter)}
-        </a>
+        </ReleaseLink>
       );
     }
     href = readerHref(titleId, positionRelease(position));
@@ -386,9 +386,9 @@ function ContentsRow({
 }) {
   return (
     <li className={row.read ? "contents-row read" : "contents-row"}>
-      <a className="chapter-name" href={readerHref(titleId, row.chosen)} onClick={followLink}>
+      <ReleaseLink className="chapter-name" titleId={titleId} release={row.chosen}>
         {chapterName(row)}
-      </a>
+      </ReleaseLink>
       {here && !row.read && <span className="here-mark">Reading</span>}
       {row.read && <span className="read-mark">Read</span>}
       <span className="contents-download">

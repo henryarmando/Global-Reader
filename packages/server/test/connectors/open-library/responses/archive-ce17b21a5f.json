@@ -1,0 +1,63 @@
+{
+ "responseHeader": {
+  "status": 0,
+  "QTime": 172,
+  "params": {
+   "query": "openlibrary_work:(&quot;OL85892W&quot; OR &quot;OL46717222W&quot; OR &quot;OL44094140W&quot; OR &quot;OL2895536W&quot; OR &quot;OL46765071W&quot; OR &quot;OL46719219W&quot; OR &quot;OL450063W&quot;) AND mediatype:texts AND -access-restricted-item:true AND -collection:(inlibrary OR printdisabled OR lendinglibrary OR gutenberg)",
+   "qin": "openlibrary_work:(&quot;OL85892W&quot; OR &quot;OL46717222W&quot; OR &quot;OL44094140W&quot; OR &quot;OL2895536W&quot; OR &quot;OL46765071W&quot; OR &quot;OL46719219W&quot; OR &quot;OL450063W&quot;) AND mediatype:texts AND -access-restricted-item:true AND -collection:(inlibrary OR printdisabled OR lendinglibrary OR gutenberg)",
+   "fields": "identifier,openlibrary_work,title,date,language,possible-copyright-status",
+   "wt": "json",
+   "rows": 200,
+   "start": 0
+  }
+ },
+ "response": {
+  "numFound": 6,
+  "start": 0,
+  "docs": [
+   {
+    "date": "1897-01-01T00:00:00Z",
+    "identifier": "draculamysteryst0000bram_z8o8",
+    "language": "eng",
+    "openlibrary_work": "OL46765071W",
+    "title": "dracula: a mystery story"
+   },
+   {
+    "date": "1897-01-01T00:00:00Z",
+    "identifier": "dracula0000bram_u0d5",
+    "language": "eng",
+    "openlibrary_work": "OL46717222W",
+    "title": "Dracula"
+   },
+   {
+    "date": "1897-01-01T00:00:00Z",
+    "identifier": "isbn_9781974590070",
+    "language": "English",
+    "openlibrary_work": "OL44094140W",
+    "title": "Dracula"
+   },
+   {
+    "date": "1914-01-01T00:00:00Z",
+    "identifier": "bwb_C0-DAL-831",
+    "language": "eng",
+    "openlibrary_work": "OL46719219W",
+    "title": "dracula's guest and other weird stories"
+   },
+   {
+    "date": "1897-01-01T00:00:00Z",
+    "identifier": "draculabr00stokuoft",
+    "language": "eng",
+    "openlibrary_work": "OL85892W",
+    "possible-copyright-status": "NOT_IN_COPYRIGHT",
+    "title": "Dracula"
+   },
+   {
+    "date": "1897-01-01T00:00:00Z",
+    "identifier": "dracula00stok",
+    "language": "eng",
+    "openlibrary_work": "OL85892W",
+    "title": "Dracula"
+   }
+  ]
+ }
+}

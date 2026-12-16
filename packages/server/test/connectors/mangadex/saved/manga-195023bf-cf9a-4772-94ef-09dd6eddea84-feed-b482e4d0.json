@@ -7051,9 +7051,63 @@
      "type": "user"
     }
    ]
+  },
+  {
+   "id": "35e3652f-00b3-4406-b5cb-99a1551c4ed4",
+   "type": "chapter",
+   "attributes": {
+    "volume": "21",
+    "chapter": "103",
+    "title": "Big Fleas Have Little Fleas. I",
+    "translatedLanguage": "en",
+    "externalUrl": null,
+    "isUnavailable": false,
+    "publishAt": "2026-12-15T10:01:56+00:00",
+    "readableAt": "2026-12-15T10:01:56+00:00",
+    "createdAt": "2026-12-15T10:01:55+00:00",
+    "updatedAt": "2026-12-15T10:20:28+00:00",
+    "version": 4,
+    "pages": 33
+   },
+   "relationships": [
+    {
+     "id": "5e2a5281-00da-4763-a2dd-318f7465b92a",
+     "type": "scanlation_group",
+     "attributes": {
+      "name": "Eternal Sun Scans",
+      "altNames": [],
+      "locked": false,
+      "website": null,
+      "ircServer": null,
+      "ircChannel": null,
+      "discord": null,
+      "contactEmail": null,
+      "description": "",
+      "twitter": null,
+      "mangaUpdates": null,
+      "focusedLanguages": [],
+      "official": false,
+      "verified": false,
+      "inactive": false,
+      "publishDelay": null,
+      "exLicensed": false,
+      "createdAt": "2026-12-01T08:30:31+00:00",
+      "updatedAt": "2026-12-01T08:30:31+00:00",
+      "version": 1
+     }
+    },
+    {
+     "id": "195023bf-cf9a-4772-94ef-09dd6eddea84",
+     "type": "manga"
+    },
+    {
+     "id": "e2a72fd0-4972-4f3e-a2e2-f3430461131b",
+     "type": "user"
+    }
+   ]
   }
  ],
  "limit": 500,
  "offset": 0,
- "total": 126
+ "total": 127
 }

@@ -1,0 +1,77 @@
+{
+  "https://openlibrary.org/search.json?q=dracula+ebook_access%3Apublic&fields=key%2Ctitle%2Cauthor_name%2Cfirst_publish_year%2Ccover_i%2Csubject&limit=40": {
+    "file": "openlibrary-257cc78ad1.json",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  "https://archive.org/advancedsearch.php?q=openlibrary_work%3A%28%22OL85892W%22+OR+%22OL46717222W%22+OR+%22OL44094140W%22+OR+%22OL2895536W%22+OR+%22OL46765071W%22+OR+%22OL46719219W%22+OR+%22OL450063W%22%29+AND+mediatype%3Atexts+AND+-access-restricted-item%3Atrue+AND+-collection%3A%28inlibrary+OR+printdisabled+OR+lendinglibrary+OR+gutenberg%29&fl%5B%5D=identifier&fl%5B%5D=openlibrary_work&fl%5B%5D=title&fl%5B%5D=date&fl%5B%5D=language&fl%5B%5D=possible-copyright-status&rows=200&page=1&output=json": {
+    "file": "archive-ce17b21a5f.json",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  "https://openlibrary.org/search.json?q=frankenstein+ebook_access%3Apublic&fields=key%2Ctitle%2Cauthor_name%2Cfirst_publish_year%2Ccover_i%2Csubject&limit=40": {
+    "file": "openlibrary-9fd5a6d497.json",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  "https://archive.org/advancedsearch.php?q=openlibrary_work%3A%28%22OL450063W%22+OR+%22OL25595002W%22+OR+%22OL41706747W%22+OR+%22OL85892W%22+OR+%22OL450124W%22+OR+%22OL31100754W%22+OR+%22OL11388431W%22+OR+%22OL7838053W%22+OR+%22OL7842396W%22+OR+%22OL15867721W%22+OR+%22OL16073657W%22+OR+%22OL16047626W%22+OR+%22OL15924450W%22+OR+%22OL1576208W%22+OR+%22OL43203415W%22+OR+%22OL24218871W%22+OR+%22OL35323911W%22+OR+%22OL24156W%22+OR+%22OL14853463W%22+OR+%22OL207626W%22+OR+%22OL449981W%22+OR+%22OL15434097W%22+OR+%22OL18097180W%22+OR+%22OL16760989W%22+OR+%22OL1550151W%22+OR+%22OL15268669W%22+OR+%22OL7716687W%22+OR+%22OL1550920W%22+OR+%22OL11907879W%22+OR+%22OL17606021W%22+OR+%22OL15507324W%22+OR+%22OL15492777W%22+OR+%22OL15636608W%22%29+AND+mediatype%3Atexts+AND+-access-restricted-item%3Atrue+AND+-collection%3A%28inlibrary+OR+printdisabled+OR+lendinglibrary+OR+gutenberg%29&fl%5B%5D=identifier&fl%5B%5D=openlibrary_work&fl%5B%5D=title&fl%5B%5D=date&fl%5B%5D=language&fl%5B%5D=possible-copyright-status&rows=200&page=1&output=json": {
+    "file": "archive-0d3a6db86b.json",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  "https://openlibrary.org/search.json?q=qwxzvbnm+ebook_access%3Apublic&fields=key%2Ctitle%2Cauthor_name%2Cfirst_publish_year%2Ccover_i%2Csubject&limit=40": {
+    "file": "openlibrary-54ce76386f.json",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  "https://openlibrary.org/search.json?q=key%3A%22%2Fworks%2FOL85892W%22+ebook_access%3Apublic&fields=key%2Ctitle%2Cauthor_name%2Cfirst_publish_year%2Ccover_i%2Csubject&limit=1": {
+    "file": "openlibrary-b6bc5d2f12.json",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  "https://openlibrary.org/works/OL85892W.json": {
+    "file": "openlibrary-7dc9ecad3b.json",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  "https://openlibrary.org/search.json?q=key%3A%22%2Fworks%2FOL46717222W%22+ebook_access%3Apublic&fields=key%2Ctitle%2Cauthor_name%2Cfirst_publish_year%2Ccover_i%2Csubject&limit=1": {
+    "file": "openlibrary-c8e21a78e8.json",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  "https://openlibrary.org/works/OL46717222W.json": {
+    "file": "openlibrary-6221292542.json",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  "https://archive.org/advancedsearch.php?q=openlibrary_work%3A%28%22OL85892W%22%29+AND+mediatype%3Atexts+AND+-access-restricted-item%3Atrue+AND+-collection%3A%28inlibrary+OR+printdisabled+OR+lendinglibrary+OR+gutenberg%29&fl%5B%5D=identifier&fl%5B%5D=openlibrary_work&fl%5B%5D=title&fl%5B%5D=date&fl%5B%5D=language&fl%5B%5D=possible-copyright-status&rows=200&page=1&output=json": {
+    "file": "archive-087f0c01cd.json",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  "https://archive.org/metadata/draculabr00stokuoft": {
+    "file": "archive-7f4a700fc0.json",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  "https://archive.org/metadata/dracula00stok": {
+    "file": "archive-5d45fe9450.json",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  "https://archive.org/advancedsearch.php?q=openlibrary_work%3A%28%22OL46717222W%22%29+AND+mediatype%3Atexts+AND+-access-restricted-item%3Atrue+AND+-collection%3A%28inlibrary+OR+printdisabled+OR+lendinglibrary+OR+gutenberg%29&fl%5B%5D=identifier&fl%5B%5D=openlibrary_work&fl%5B%5D=title&fl%5B%5D=date&fl%5B%5D=language&fl%5B%5D=possible-copyright-status&rows=200&page=1&output=json": {
+    "file": "archive-1e728e55c2.json",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  "https://archive.org/metadata/dracula0000bram_u0d5": {
+    "file": "archive-4c8187bd4b.json",
+    "status": 200,
+    "contentType": "application/json"
+  },
+  "https://archive.org/metadata/dracula0000stok_g6d6": {
+    "file": "archive-5c5c63b039.json",
+    "status": 200,
+    "contentType": "application/json"
+  }
+}

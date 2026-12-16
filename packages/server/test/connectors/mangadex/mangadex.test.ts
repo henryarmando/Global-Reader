@@ -1,10 +1,10 @@
 // What the MangaDex Connector makes of MangaDex's real answers, beyond the
 // shared contract: mapping, crediting, rate limits and the @Home image rules.
 import { describe, expect, it } from "vitest";
-import { createMangaDexConnector, ImageNotAllowedError, type Clock } from "../../../src/index";
+import { createMangaDexConnector, ExternalReleaseError, ImageNotAllowedError, type Clock } from "../../../src/index";
 import { fakeClock } from "../../support/fake-clock";
 import { replayFetch, type ReplayOptions } from "./replay";
-import { MAGUS_BRIDE, MAGUS_QUERY, SOLO_LEVELING_QUERY } from "./scenario";
+import { CHAINSAW_MAN, MAGUS_BRIDE, MAGUS_QUERY, SOLO_LEVELING_QUERY } from "./scenario";
 
 const FIRST_EN_CHAPTER = "38188cca-f0bc-43d6-a0bc-3adcebc68d83";
 const NODE = "https://cmdxd98sb0x3yprd.mangadex.network";
@@ -87,7 +87,7 @@ describe("MangaDex Releases", () => {
   it("credits each Release's Scanlation Group, with Chapter and Volume numbers and dates", async () => {
     const { connector } = connect();
     const releases = await connector.getReleases(MAGUS_BRIDE, { languages: ["en"] });
-    expect(releases).toHaveLength(126);
+    expect(releases).toHaveLength(127);
     expect(releases[0]).toEqual({
       id: FIRST_EN_CHAPTER,
       sourceId: "mangadex",
@@ -120,6 +120,50 @@ describe("MangaDex Releases", () => {
     });
     await connector.getReleases(MAGUS_BRIDE, { languages: ["en"] });
     expect(requests[0]!.url).toContain("excludedGroups%5B%5D=8ec7a994-8050-42b3-be93-4269ef544b62");
+  });
+});
+
+describe("MangaDex External Releases", () => {
+  // Chainsaw Man's first English Chapter on MangaDex: a link to MANGA Plus, and one to VIZ.
+  const MANGA_PLUS_CHAPTER = "a59b7d15-50f0-4534-b7e1-e8f1e0db8695";
+  const VIZ_CHAPTER = "6f2b5712-2461-48fd-a519-c2c9cb93f0b1";
+
+  it("lists a chapter that links out to an official platform as an External Release, crediting the platform and the group", async () => {
+    const { connector } = connect();
+    const releases = await connector.getReleases(CHAINSAW_MAN, { languages: ["en"] });
+    expect(releases.find((r) => r.id === MANGA_PLUS_CHAPTER)).toEqual({
+      id: MANGA_PLUS_CHAPTER,
+      sourceId: "mangadex",
+      listingId: CHAINSAW_MAN,
+      chapter: { number: 1, volume: 1, title: "Dog & Chainsaw" },
+      language: "en",
+      scanlationGroup: { id: expect.any(String), name: "MangaPlus" },
+      publishedAt: expect.any(String),
+      external: { platform: "MANGA Plus", url: "https://mangaplus.shueisha.co.jp/viewer/1001249" },
+    });
+    expect(releases.find((r) => r.id === VIZ_CHAPTER)?.external).toEqual({
+      platform: "VIZ",
+      url: "https://viz.com/shonenjump/-/chapter/17489",
+    });
+    // Chapters with pages on MangaDex stay ordinary Releases.
+    expect(releases.some((r) => r.chapter.number === 1 && !r.external)).toBe(true);
+  });
+
+  it("doesn't ask MangaDex to leave out chapters with an external URL (which have no pages)", async () => {
+    const { connector, requests } = connect();
+    await connector.getReleases(CHAINSAW_MAN, { languages: ["en"] });
+    expect(requests[0]!.url).not.toContain("includeExternalUrl");
+    expect(requests[0]!.url).not.toContain("includeEmptyPages");
+  });
+
+  it("says an External Release is read on its platform instead of giving pages", async () => {
+    const { connector } = connect();
+    const error = await connector.getReleaseContent(MANGA_PLUS_CHAPTER).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(ExternalReleaseError);
+    expect((error as ExternalReleaseError).external).toEqual({
+      platform: "MANGA Plus",
+      url: "https://mangaplus.shueisha.co.jp/viewer/1001249",
+    });
   });
 });
 

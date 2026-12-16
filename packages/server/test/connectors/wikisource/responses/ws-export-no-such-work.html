@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+	<meta charset="UTF-8"/>
+	<title>Wikisource Book Export</title>
+	<link type="text/css" href="https://tools-static.wmflabs.org/cdnjs/ajax/libs/twitter-bootstrap/3.3.6/css/bootstrap.min.css" rel="stylesheet"/>
+		<link type="text/css" href="/styles.css" rel="stylesheet" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+</head>
+<body class="">
+
+<header>
+	<div class="container">
+		<p class="logo">
+			<img src="/img/Wikisource-logo.svg" alt="Wikisource logo, a blue and white illustration of an iceberg." class="img-responsive" width="85" height="90" />
+		</p>
+		<div class="title">
+			<h1>
+													<strong>Wikisource</strong>
+				 Book Export
+			</h1>
+			<p>Export books from Wikisources in many different file formats.</p>
+		</div>
+	</div>
+</header>
+
+<div>
+	<div class="content">
+		<div class="container">
+<p class="back-to-wikisource">
+	<a href="https://en.wikisource.org/wiki/No%20Such%20Work%20000">
+				<img src="/img/previous-ltr.svg" alt="Backwards-facing arrow icon that indicates that the link returns to Wikisource." width="20" height="20" />
+		<span>Back to Wikisource</span>
+	</a>
+</p>
+
+	<div class="error alert alert-danger alert-dismissible">
+		<div class="icon">
+			<span class="glyphicon glyphicon-remove-circle"></span>
+		</div>
+		<div class="message">
+			<button type="button" class="close" data-dismiss="alert" title="Close">
+				<span aria-hidden="true">&times;</span>
+			</button>
+			<p class="message-inner">
+				<strong>Download failed.</strong>
+				<span>The page 'No_Such_Work_000' could not be found.</span>
+														<button class="btn invisible">&nbsp;</button>
+							</p>
+			<div id="learn-more-body" class="collapse">
+				<hr />
+				<p>Please try these steps if you encounter an error:</p>
+				<ol>
+					<li>Try to download the book again.</li>
+					<li>Try to download the book as an EPUB file.</li>
+					<li>Check the box in 'Options' to remove credits</li>
+					<li>Check the box in 'Options' to remove images.</li>
+				</ol>
+			</div>
+		</div>
+	</div>
+
+<h2>Export a book</h2>
+<form method="get" action="/" role="form" class="form">
+
+	<div class="form-group">
+		<label for="lang" class="control-label">Wikisource</label>
+		<select name="lang" class="form-control" required id="lang">
+							<option value="ar" >ويكي مصدر العربية (ar)</option>
+							<option value="as" >অসমীয়া ৱিকিউৎস (as)</option>
+							<option value="az" >Azərbaycanca Vikimənbə (az)</option>
+							<option value="ban" >Balinese Wikisource (ban)</option>
+							<option value="bcl" >Central Bikol Wikisource (bcl)</option>
+							<option value="be" >Беларускія Вікікрыніцы (be)</option>
+							<option value="bg" >Bulgarian Wikisource (bg)</option>
+							<option value="bn" >বাংলা উইকিসংকলন (bn)</option>
+							<option value="br" >Wikimammenn e brezhoneg (br)</option>
+							<option value="bs" >Bosnian Wikisource (bs)</option>
+							<option value="ca" >Viquitexts en català (ca)</option>
+							<option value="cs" >české Wikizdroje (cs)</option>
+							<option value="cy" >Wicidestun Cymraeg (cy)</option>
+							<option value="da" >dansk Wikisource (da)</option>
+							<option value="de" >Deutsche Wikisource (de)</option>
+							<option value="el" >Modern Greek Wikisource (el)</option>
+							<option value="en" selected>English Wikisource (en)</option>
+							<option value="eo" >Vikifontaro en Esperanto (eo)</option>
+							<option value="es" >Wikisource en español (es)</option>
+							<option value="et" >Estonian Wikisource (et)</option>
+							<option value="eu" >Euskarazko Wikiteka (eu)</option>
+							<option value="fa" >Persian Wikisource (fa)</option>
+							<option value="fi" >suomenkielinen Wikiaineisto (fi)</option>
+							<option value="fo" >Faroese Wikisource (fo)</option>
+							<option value="fr" >Wikisource en français (fr)</option>
+							<option value="gl" >Galifontes (gl)</option>
+							<option value="gu" >ગુજરાતી વિકિસ્રોત (gu)</option>
+							<option value="he" >ויקיטקסט העברי (he)</option>
+							<option value="hi" >हिन्दी विकिस्रोत (hi)</option>
+							<option value="hr" >Wikizvor (hr)</option>
+							<option value="hu" >magyar Wikiforrás (hu)</option>
+							<option value="hy" >Հայերեն Վիքիդարան (hy)</option>
+							<option value="id" >Wikisumber bahasa Indonesia (id)</option>
+							<option value="is" >Icelandic Wikisource (is)</option>
+							<option value="it" >Wikisource in italiano (it)</option>
+							<option value="ja" >日本語版ウィキソース (ja)</option>
+							<option value="jv" >Wikisumber Jawa (jv)</option>
+							<option value="ka" >ქართული ვიკიწყარო (ka)</option>
+							<option value="kn" >ಕನ್ನಡ ವಿಕಿಸೋರ್ಸ್ (kn)</option>
+							<option value="ko" >한국어 위키문헌 (ko)</option>
+							<option value="la" >Latin Wikisource (la)</option>
+							<option value="li" >Limburgish Wikisource (li)</option>
+							<option value="lij" >Ligurian Wikisource (lij)</option>
+							<option value="lt" >Lithuanian Wikisource (lt)</option>
+							<option value="min" >Wikibasurek (min)</option>
+							<option value="mk" >Macedonian Wikisource (mk)</option>
+							<option value="ml" >മലയാളം വിക്കിഗ്രന്ഥശാല (ml)</option>
+							<option value="mr" >मराठी विकीसोर्स (mr)</option>
+							<option value="ms" >Wikisumber Bahasa Melayu (ms)</option>
+							<option value="mul" >Multilingual Wikisource (mul)</option>
+							<option value="my" >မြန်မာ ဝီကီရင်းမြစ် (my)</option>
+							<option value="zh-min-nan" >Min Nan Wikisource (zh-min-nan)</option>
+							<option value="nap" >Wikisource 'n nnapulitano (nap)</option>
+							<option value="nl" >Nederlandstalige Wikisource (nl)</option>
+							<option value="no" >Norwegian Wikisource (no)</option>
+							<option value="or" >ଓଡ଼ିଆ ଉଇକିପାଠାଗାର (or)</option>
+							<option value="pa" >ਪੰਜਾਬੀ ਗੁਰਮੁਖੀ ਵਿਕੀਸਰੋਤ (pa)</option>
+							<option value="pl" >polskojęzyczne Wikiźródła (pl)</option>
+							<option value="pms" >Piedmontese Wikisource (pms)</option>
+							<option value="pt" >Wikisource em português (pt)</option>
+							<option value="ro" >Romanian Wikisource (ro)</option>
+							<option value="ru" >русская Викитека (ru)</option>
+							<option value="sa" >Sanskrit Wikisource (sa)</option>
+							<option value="sah" >Sakha Wikisource (sah)</option>
+							<option value="sk" >Slovak Wikisource (sk)</option>
+							<option value="sl" >slovenski Wikivir (sl)</option>
+							<option value="sr" >Serbian Wikisource (sr)</option>
+							<option value="su" >Sundanese Wikisource (su)</option>
+							<option value="sv" >svenskspråkiga Wikisource (sv)</option>
+							<option value="ta" >தமிழ் விக்கிமூலம் (ta)</option>
+							<option value="tcy" >ತುಳು ವಿಕಿಸೋರ್ಸ್ (tcy)</option>
+							<option value="te" >తెలుగు వికీసోర్సు (te)</option>
+							<option value="th" >วิกิซอร์ซภาษาไทย (th)</option>
+							<option value="tr" >Türkçe Vikikaynak (tr)</option>
+							<option value="uk" >Вікіджерела українською мовою (uk)</option>
+							<option value="ur" >Urdu Wikisource (ur)</option>
+							<option value="vec" >Venetian Wikisource (vec)</option>
+							<option value="vi" >Wikisource tiếng Việt (vi)</option>
+							<option value="wa" >Wikisourd walon-cåzant (wa)</option>
+							<option value="yi" >Yiddish Wikisource (yi)</option>
+							<option value="zh" >中文維基文庫 (zh)</option>
+					</select>
+		<span class="help-block">The Wikisource from which to export the book.</span>
+	</div>
+
+	<div class="form-group">
+		<label for="page" class="control-label">Title</label>
+		<input name="page" id="page" type="text" size="30" required="required" class="form-control"
+			value="No Such Work 000" />
+		<span class="help-block">Title of the book or section to export.</span>
+	</div>
+
+	<div class="form-group">
+		<label for="format" class="control-label">File format</label>
+		<select id="format" name="format" class="form-control">
+							<option value="epub-3" selected="selected">
+					EPUB 3 (for most ereaders)
+				</option>
+							<option value="epub-2" >
+					EPUB 2 (deprecated, may be useful for some very old ereaders)
+				</option>
+							<option value="htmlz" >
+					HTML
+				</option>
+							<option value="mobi" >
+					MOBI (for Kindles)
+				</option>
+							<option value="pdf-a4" >
+					PDF - A4 size
+				</option>
+							<option value="pdf-a5" >
+					PDF - A5 size
+				</option>
+							<option value="pdf-a6" >
+					PDF - A6 size
+				</option>
+							<option value="pdf-letter" >
+					PDF - US letter size
+				</option>
+							<option value="rtf" >
+					RTF
+				</option>
+							<option value="txt" >
+					Plain text
+				</option>
+					</select>
+		<span class="help-inline"></span>
+	</div>
+
+	<div class="form-group">
+		<label for="fonts" class="control-label">Font</label>
+		<select id="fonts" name="fonts" class="form-control">
+			<option value="" selected="selected">None (use device default)</option>
+							<option value="Amiri" >
+					Amiri
+				</option>
+							<option value="Amiri&#x20;Quran" >
+					Amiri Quran
+				</option>
+							<option value="Amiri&#x20;Quran&#x20;Colored" >
+					Amiri Quran Colored
+				</option>
+							<option value="DejaVu&#x20;Sans" >
+					DejaVu Sans
+				</option>
+							<option value="DejaVu&#x20;Sans&#x20;Mono" >
+					DejaVu Sans Mono
+				</option>
+							<option value="DejaVu&#x20;Serif" >
+					DejaVu Serif
+				</option>
+							<option value="FreeMono" >
+					FreeMono
+				</option>
+							<option value="FreeSans" >
+					FreeSans
+				</option>
+							<option value="FreeSerif" >
+					FreeSerif
+				</option>
+							<option value="Gayathri" >
+					Gayathri
+				</option>
+							<option value="Gubbi" >
+					Gubbi
+				</option>
+							<option value="Lato" >
+					Lato
+				</option>
+							<option value="Linux&#x20;Biolinum&#x20;Keyboard&#x20;O" >
+					Linux Biolinum Keyboard O
+				</option>
+							<option value="Linux&#x20;Biolinum&#x20;O" >
+					Linux Biolinum O
+				</option>
+							<option value="Linux&#x20;Libertine&#x20;Display&#x20;O" >
+					Linux Libertine Display O
+				</option>
+							<option value="Linux&#x20;Libertine&#x20;Initials&#x20;O" >
+					Linux Libertine Initials O
+				</option>
+							<option value="Linux&#x20;Libertine&#x20;Mono&#x20;O" >
+					Linux Libertine Mono O
+				</option>
+							<option value="Linux&#x20;Libertine&#x20;O" >
+					Linux Libertine O
+				</option>
+							<option value="Manjari" >
+					Manjari
+				</option>
+							<option value="Noto&#x20;Kufi&#x20;Arabic" >
+					Noto Kufi Arabic
+				</option>
+							<option value="Noto&#x20;Looped&#x20;Lao" >
+					Noto Looped Lao
+				</option>
+							<option value="Noto&#x20;Looped&#x20;Thai" >
+					Noto Looped Thai
+				</option>
+							<option value="Noto&#x20;Mono" >
+					Noto Mono
+				</option>
+							<option value="Noto&#x20;Music" >
+					Noto Music
+				</option>
+							<option value="Noto&#x20;Naskh&#x20;Arabic" >
+					Noto Naskh Arabic
+				</option>
+							<option value="Noto&#x20;Nastaliq&#x20;Urdu" >
+					Noto Nastaliq Urdu
+				</option>
+							<option value="Noto&#x20;Rashi&#x20;Hebrew" >
+					Noto Rashi Hebrew
+				</option>
+							<option value="Noto&#x20;Sans" >
+					Noto Sans
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Adlam" >
+					Noto Sans Adlam
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Adlam&#x20;Unjoined" >
+					Noto Sans Adlam Unjoined
+				</option>
+							<option value="Noto&#x20;Sans&#x20;AnatoHiero" >
+					Noto Sans AnatoHiero
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Arabic" >
+					Noto Sans Arabic
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Armenian" >
+					Noto Sans Armenian
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Avestan" >
+					Noto Sans Avestan
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Balinese" >
+					Noto Sans Balinese
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Bamum" >
+					Noto Sans Bamum
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Bassa&#x20;Vah" >
+					Noto Sans Bassa Vah
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Batak" >
+					Noto Sans Batak
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Bengali" >
+					Noto Sans Bengali
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Bhaiksuki" >
+					Noto Sans Bhaiksuki
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Brahmi" >
+					Noto Sans Brahmi
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Buginese" >
+					Noto Sans Buginese
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Buhid" >
+					Noto Sans Buhid
+				</option>
+							<option value="Noto&#x20;Sans&#x20;CJK&#x20;HK" >
+					Noto Sans CJK HK
+				</option>
+							<option value="Noto&#x20;Sans&#x20;CJK&#x20;JP" >
+					Noto Sans CJK JP
+				</option>
+							<option value="Noto&#x20;Sans&#x20;CJK&#x20;KR" >
+					Noto Sans CJK KR
+				</option>
+							<option value="Noto&#x20;Sans&#x20;CJK&#x20;SC" >
+					Noto Sans CJK SC
+				</option>
+							<option value="Noto&#x20;Sans&#x20;CJK&#x20;TC" >
+					Noto Sans CJK TC
+				</option>
+							<option value="Noto&#x20;Sans&#x20;CanAborig" >
+					Noto Sans CanAborig
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Carian" >
+					Noto Sans Carian
+				</option>
+							<option value="Noto&#x20;Sans&#x20;CaucAlban" >
+					Noto Sans CaucAlban
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Chakma" >
+					Noto Sans Chakma
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Cham" >
+					Noto Sans Cham
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Cherokee" >
+					Noto Sans Cherokee
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Coptic" >
+					Noto Sans Coptic
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Cuneiform" >
+					Noto Sans Cuneiform
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Cypriot" >
+					Noto Sans Cypriot
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Deseret" >
+					Noto Sans Deseret
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Devanagari" >
+					Noto Sans Devanagari
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Display" >
+					Noto Sans Display
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Duployan" >
+					Noto Sans Duployan
+				</option>
+							<option value="Noto&#x20;Sans&#x20;EgyptHiero" >
+					Noto Sans EgyptHiero
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Elbasan" >
+					Noto Sans Elbasan
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Elymaic" >
+					Noto Sans Elymaic
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Ethiopic" >
+					Noto Sans Ethiopic
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Georgian" >
+					Noto Sans Georgian
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Glagolitic" >
+					Noto Sans Glagolitic
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Gothic" >
+					Noto Sans Gothic
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Grantha" >
+					Noto Sans Grantha
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Gujarati" >
+					Noto Sans Gujarati
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Gunjala&#x20;Gondi" >
+					Noto Sans Gunjala Gondi
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Gurmukhi" >
+					Noto Sans Gurmukhi
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Hanifi&#x20;Rohingya" >
+					Noto Sans Hanifi Rohingya
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Hanunoo" >
+					Noto Sans Hanunoo
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Hatran" >
+					Noto Sans Hatran
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Hebrew" >
+					Noto Sans Hebrew
+				</option>
+							<option value="Noto&#x20;Sans&#x20;ImpAramaic" >
+					Noto Sans ImpAramaic
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Indic&#x20;Siyaq&#x20;Numbers" >
+					Noto Sans Indic Siyaq Numbers
+				</option>
+							<option value="Noto&#x20;Sans&#x20;InsPahlavi" >
+					Noto Sans InsPahlavi
+				</option>
+							<option value="Noto&#x20;Sans&#x20;InsParthi" >
+					Noto Sans InsParthi
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Javanese" >
+					Noto Sans Javanese
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Kaithi" >
+					Noto Sans Kaithi
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Kannada" >
+					Noto Sans Kannada
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Kayah&#x20;Li" >
+					Noto Sans Kayah Li
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Kharoshthi" >
+					Noto Sans Kharoshthi
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Khmer" >
+					Noto Sans Khmer
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Khojki" >
+					Noto Sans Khojki
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Khudawadi" >
+					Noto Sans Khudawadi
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Lao" >
+					Noto Sans Lao
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Lepcha" >
+					Noto Sans Lepcha
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Limbu" >
+					Noto Sans Limbu
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Linear&#x20;A" >
+					Noto Sans Linear A
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Linear&#x20;B" >
+					Noto Sans Linear B
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Lisu" >
+					Noto Sans Lisu
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Lycian" >
+					Noto Sans Lycian
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Lydian" >
+					Noto Sans Lydian
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Mahajani" >
+					Noto Sans Mahajani
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Malayalam" >
+					Noto Sans Malayalam
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Mandaic" >
+					Noto Sans Mandaic
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Manichaean" >
+					Noto Sans Manichaean
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Marchen" >
+					Noto Sans Marchen
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Masaram&#x20;Gondi" >
+					Noto Sans Masaram Gondi
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Math" >
+					Noto Sans Math
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Mayan&#x20;Numerals" >
+					Noto Sans Mayan Numerals
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Medefaidrin" >
+					Noto Sans Medefaidrin
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Meetei&#x20;Mayek" >
+					Noto Sans Meetei Mayek
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Mende&#x20;Kikakui" >
+					Noto Sans Mende Kikakui
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Meroitic" >
+					Noto Sans Meroitic
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Miao" >
+					Noto Sans Miao
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Modi" >
+					Noto Sans Modi
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Mongolian" >
+					Noto Sans Mongolian
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Mono" >
+					Noto Sans Mono
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Mono&#x20;CJK&#x20;HK" >
+					Noto Sans Mono CJK HK
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Mono&#x20;CJK&#x20;JP" >
+					Noto Sans Mono CJK JP
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Mono&#x20;CJK&#x20;KR" >
+					Noto Sans Mono CJK KR
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Mono&#x20;CJK&#x20;SC" >
+					Noto Sans Mono CJK SC
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Mono&#x20;CJK&#x20;TC" >
+					Noto Sans Mono CJK TC
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Mro" >
+					Noto Sans Mro
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Multani" >
+					Noto Sans Multani
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Myanmar" >
+					Noto Sans Myanmar
+				</option>
+							<option value="Noto&#x20;Sans&#x20;NKo" >
+					Noto Sans NKo
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Nabataean" >
+					Noto Sans Nabataean
+				</option>
+							<option value="Noto&#x20;Sans&#x20;New&#x20;Tai&#x20;Lue" >
+					Noto Sans New Tai Lue
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Newa" >
+					Noto Sans Newa
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Nushu" >
+					Noto Sans Nushu
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Ogham" >
+					Noto Sans Ogham
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Ol&#x20;Chiki" >
+					Noto Sans Ol Chiki
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Old&#x20;Hungarian" >
+					Noto Sans Old Hungarian
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Old&#x20;Italic" >
+					Noto Sans Old Italic
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Old&#x20;North&#x20;Arabian" >
+					Noto Sans Old North Arabian
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Old&#x20;Permic" >
+					Noto Sans Old Permic
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Old&#x20;Persian" >
+					Noto Sans Old Persian
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Old&#x20;Sogdian" >
+					Noto Sans Old Sogdian
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Old&#x20;South&#x20;Arabian" >
+					Noto Sans Old South Arabian
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Old&#x20;Turkic" >
+					Noto Sans Old Turkic
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Oriya" >
+					Noto Sans Oriya
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Osage" >
+					Noto Sans Osage
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Osmanya" >
+					Noto Sans Osmanya
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Pahawh&#x20;Hmong" >
+					Noto Sans Pahawh Hmong
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Palmyrene" >
+					Noto Sans Palmyrene
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Pau&#x20;Cin&#x20;Hau" >
+					Noto Sans Pau Cin Hau
+				</option>
+							<option value="Noto&#x20;Sans&#x20;PhagsPa" >
+					Noto Sans PhagsPa
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Phoenician" >
+					Noto Sans Phoenician
+				</option>
+							<option value="Noto&#x20;Sans&#x20;PsaPahlavi" >
+					Noto Sans PsaPahlavi
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Rejang" >
+					Noto Sans Rejang
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Runic" >
+					Noto Sans Runic
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Samaritan" >
+					Noto Sans Samaritan
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Saurashtra" >
+					Noto Sans Saurashtra
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Sharada" >
+					Noto Sans Sharada
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Shavian" >
+					Noto Sans Shavian
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Siddham" >
+					Noto Sans Siddham
+				</option>
+							<option value="Noto&#x20;Sans&#x20;SignWrit" >
+					Noto Sans SignWrit
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Sinhala" >
+					Noto Sans Sinhala
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Sogdian" >
+					Noto Sans Sogdian
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Sora&#x20;Sompeng" >
+					Noto Sans Sora Sompeng
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Soyombo" >
+					Noto Sans Soyombo
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Sundanese" >
+					Noto Sans Sundanese
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Syloti&#x20;Nagri" >
+					Noto Sans Syloti Nagri
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Symbols" >
+					Noto Sans Symbols
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Symbols2" >
+					Noto Sans Symbols2
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Syriac" >
+					Noto Sans Syriac
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Tagalog" >
+					Noto Sans Tagalog
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Tagbanwa" >
+					Noto Sans Tagbanwa
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Tai&#x20;Le" >
+					Noto Sans Tai Le
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Tai&#x20;Tham" >
+					Noto Sans Tai Tham
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Tai&#x20;Viet" >
+					Noto Sans Tai Viet
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Takri" >
+					Noto Sans Takri
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Tamil" >
+					Noto Sans Tamil
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Tamil&#x20;Supplement" >
+					Noto Sans Tamil Supplement
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Telugu" >
+					Noto Sans Telugu
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Thaana" >
+					Noto Sans Thaana
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Thai" >
+					Noto Sans Thai
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Tifinagh" >
+					Noto Sans Tifinagh
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Tifinagh&#x20;APT" >
+					Noto Sans Tifinagh APT
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Tifinagh&#x20;Adrar" >
+					Noto Sans Tifinagh Adrar
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Tifinagh&#x20;Agraw&#x20;Imazighen" >
+					Noto Sans Tifinagh Agraw Imazighen
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Tifinagh&#x20;Ahaggar" >
+					Noto Sans Tifinagh Ahaggar
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Tifinagh&#x20;Air" >
+					Noto Sans Tifinagh Air
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Tifinagh&#x20;Azawagh" >
+					Noto Sans Tifinagh Azawagh
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Tifinagh&#x20;Ghat" >
+					Noto Sans Tifinagh Ghat
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Tifinagh&#x20;Hawad" >
+					Noto Sans Tifinagh Hawad
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Tifinagh&#x20;Rhissa&#x20;Ixa" >
+					Noto Sans Tifinagh Rhissa Ixa
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Tifinagh&#x20;SIL" >
+					Noto Sans Tifinagh SIL
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Tifinagh&#x20;Tawellemmet" >
+					Noto Sans Tifinagh Tawellemmet
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Tirhuta" >
+					Noto Sans Tirhuta
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Ugaritic" >
+					Noto Sans Ugaritic
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Vai" >
+					Noto Sans Vai
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Wancho" >
+					Noto Sans Wancho
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Warang&#x20;Citi" >
+					Noto Sans Warang Citi
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Yi" >
+					Noto Sans Yi
+				</option>
+							<option value="Noto&#x20;Sans&#x20;Zanabazar" >
+					Noto Sans Zanabazar
+				</option>
+							<option value="Noto&#x20;Serif" >
+					Noto Serif
+				</option>
+							<option value="Noto&#x20;Serif&#x20;Ahom" >
+					Noto Serif Ahom
+				</option>
+							<option value="Noto&#x20;Serif&#x20;Armenian" >
+					Noto Serif Armenian
+				</option>
+							<option value="Noto&#x20;Serif&#x20;Balinese" >
+					Noto Serif Balinese
+				</option>
+							<option value="Noto&#x20;Serif&#x20;Bengali" >
+					Noto Serif Bengali
+				</option>
+							<option value="Noto&#x20;Serif&#x20;CJK&#x20;HK" >
+					Noto Serif CJK HK
+				</option>
+							<option value="Noto&#x20;Serif&#x20;CJK&#x20;JP" >
+					Noto Serif CJK JP
+				</option>
+							<option value="Noto&#x20;Serif&#x20;CJK&#x20;KR" >
+					Noto Serif CJK KR
+				</option>
+							<option value="Noto&#x20;Serif&#x20;CJK&#x20;SC" >
+					Noto Serif CJK SC
+				</option>
+							<option value="Noto&#x20;Serif&#x20;CJK&#x20;TC" >
+					Noto Serif CJK TC
+				</option>
+							<option value="Noto&#x20;Serif&#x20;Devanagari" >
+					Noto Serif Devanagari
+				</option>
+							<option value="Noto&#x20;Serif&#x20;Display" >
+					Noto Serif Display
+				</option>
+							<option value="Noto&#x20;Serif&#x20;Dogra" >
+					Noto Serif Dogra
+				</option>
+							<option value="Noto&#x20;Serif&#x20;Ethiopic" >
+					Noto Serif Ethiopic
+				</option>
+							<option value="Noto&#x20;Serif&#x20;Georgian" >
+					Noto Serif Georgian
+				</option>
+							<option value="Noto&#x20;Serif&#x20;Grantha" >
+					Noto Serif Grantha
+				</option>
+							<option value="Noto&#x20;Serif&#x20;Gujarati" >
+					Noto Serif Gujarati
+				</option>
+							<option value="Noto&#x20;Serif&#x20;Gurmukhi" >
+					Noto Serif Gurmukhi
+				</option>
+							<option value="Noto&#x20;Serif&#x20;Hebrew" >
+					Noto Serif Hebrew
+				</option>
+							<option value="Noto&#x20;Serif&#x20;Hmong&#x20;Nyiakeng" >
+					Noto Serif Hmong Nyiakeng
+				</option>
+							<option value="Noto&#x20;Serif&#x20;Kannada" >
+					Noto Serif Kannada
+				</option>
+							<option value="Noto&#x20;Serif&#x20;Khmer" >
+					Noto Serif Khmer
+				</option>
+							<option value="Noto&#x20;Serif&#x20;Khojki" >
+					Noto Serif Khojki
+				</option>
+							<option value="Noto&#x20;Serif&#x20;Lao" >
+					Noto Serif Lao
+				</option>
+							<option value="Noto&#x20;Serif&#x20;Malayalam" >
+					Noto Serif Malayalam
+				</option>
+							<option value="Noto&#x20;Serif&#x20;Myanmar" >
+					Noto Serif Myanmar
+				</option>
+							<option value="Noto&#x20;Serif&#x20;Sinhala" >
+					Noto Serif Sinhala
+				</option>
+							<option value="Noto&#x20;Serif&#x20;Tamil" >
+					Noto Serif Tamil
+				</option>
+							<option value="Noto&#x20;Serif&#x20;Tamil&#x20;Slanted" >
+					Noto Serif Tamil Slanted
+				</option>
+							<option value="Noto&#x20;Serif&#x20;Tangut" >
+					Noto Serif Tangut
+				</option>
+							<option value="Noto&#x20;Serif&#x20;Telugu" >
+					Noto Serif Telugu
+				</option>
+							<option value="Noto&#x20;Serif&#x20;Thai" >
+					Noto Serif Thai
+				</option>
+							<option value="Noto&#x20;Serif&#x20;Tibetan" >
+					Noto Serif Tibetan
+				</option>
+							<option value="Noto&#x20;Serif&#x20;Yezidi" >
+					Noto Serif Yezidi
+				</option>
+							<option value="Noto&#x20;Traditional&#x20;Nushu" >
+					Noto Traditional Nushu
+				</option>
+							<option value="OpenDyslexic" >
+					OpenDyslexic
+				</option>
+							<option value="OpenDyslexicAlta" >
+					OpenDyslexicAlta
+				</option>
+							<option value="OpenDyslexicMono" >
+					OpenDyslexicMono
+				</option>
+							<option value="RaghuMalayalamSans" >
+					RaghuMalayalamSans
+				</option>
+					</select>
+		<span class="help-block">Choose from 230 available fonts.</span>
+	</div>
+
+	<fieldset class="options">
+		<legend>Options</legend>
+
+		<p>
+			<input type="checkbox" id="credits" value="false"  name="credits" />
+			<label for="credits">Exclude editor credits (faster download)</label>
+		</p>
+
+		<p>
+			<input type="checkbox" id="images" value="false"  name="images" />
+			<label for="images">Do not include images</label>
+		</p>
+
+					<p>
+				<input type="checkbox" id="nocache" value="1"  name="nocache" />
+				<label for="nocache">Bypass all caching (slower but useful for debugging)</label>
+			</p>
+		
+	</fieldset>
+
+	<p class="form-group submit">
+		<input class="btn btn-primary" type="submit" value="Export" />
+	</p>
+
+</form>
+</div>
+
+		<footer class="footer">
+		<div class="container">
+			<p>
+				This is Wikisource Book Export.
+								It is licensed under 					<a rel="licence" href="https://www.gnu.org/licenses/gpl.html">
+						GPL v2 or later</a>.
+			</p>
+			<p>
+												The source code is available 					<a href="https://gitlab.wikimedia.org/toolforge-repos/wsexport">
+						on Wikimedia's GitLab</a> and the documentation 					<a href="https://wikisource.org/wiki/Wikisource:WS_Export">
+					on Multilingual Wikisource</a>.
+			</p>
+			<p>
+								Some 					<a href="/statistics">
+					statistics</a> are also provided.
+				Please report issues under the <a href="https://phabricator.wikimedia.org/tag/ws-export">#ws-export</a> project on Phabricator.
+				<a href="https://phabricator.wikimedia.org/maniphest/task/edit/form/1/?projects=ws-export" class="badge">
+					Create issue
+				</a>
+			</p>
+			<form method="get" class="form-inline change-lang">
+				<p>
+					<select name="uselang" class="form-control">
+													<option value="ar" >
+																	العربية
+															</option>
+													<option value="as" >
+																	অসমীয়া
+															</option>
+													<option value="ban" >
+																	Basa Bali
+															</option>
+													<option value="be-tarask" >
+																	беларуская (тарашкевіца)‎
+															</option>
+													<option value="bn" >
+																	বাংলা
+															</option>
+													<option value="br" >
+																	brezhoneg
+															</option>
+													<option value="ca" >
+																	català
+															</option>
+													<option value="ce" >
+																	нохчийн
+															</option>
+													<option value="cs" >
+																	čeština
+															</option>
+													<option value="da" >
+																	dansk
+															</option>
+													<option value="dag" >
+																	(dag)
+															</option>
+													<option value="de" >
+																	Deutsch
+															</option>
+													<option value="diq" >
+																	Zazaki
+															</option>
+													<option value="el" >
+																	Ελληνικά
+															</option>
+													<option value="en" selected>
+																	English
+															</option>
+													<option value="eo" >
+																	Esperanto
+															</option>
+													<option value="es" >
+																	español
+															</option>
+													<option value="et" >
+																	eesti
+															</option>
+													<option value="eu" >
+																	euskara
+															</option>
+													<option value="fa" >
+																	فارسی
+															</option>
+													<option value="fi" >
+																	suomi
+															</option>
+													<option value="fr" >
+																	français
+															</option>
+													<option value="ga" >
+																	Gaeilge
+															</option>
+													<option value="gl" >
+																	galego
+															</option>
+													<option value="he" >
+																	עברית
+															</option>
+													<option value="hu" >
+																	magyar
+															</option>
+													<option value="ia" >
+																	interlingua
+															</option>
+													<option value="id" >
+																	Bahasa Indonesia
+															</option>
+													<option value="io" >
+																	Ido
+															</option>
+													<option value="is" >
+																	íslenska
+															</option>
+													<option value="it" >
+																	italiano
+															</option>
+													<option value="ja" >
+																	日本語
+															</option>
+													<option value="ka" >
+																	ქართული
+															</option>
+													<option value="kg" >
+																	Kongo
+															</option>
+													<option value="ko" >
+																	한국어
+															</option>
+													<option value="krc" >
+																	къарачай-малкъар
+															</option>
+													<option value="ku-latn" >
+																	kurdî (latînî)‎
+															</option>
+													<option value="lb" >
+																	Lëtzebuergesch
+															</option>
+													<option value="lt" >
+																	lietuvių
+															</option>
+													<option value="mk" >
+																	македонски
+															</option>
+													<option value="ml" >
+																	മലയാളം
+															</option>
+													<option value="ms" >
+																	Bahasa Melayu
+															</option>
+													<option value="nb" >
+																	norsk bokmål
+															</option>
+													<option value="nl" >
+																	Nederlands
+															</option>
+													<option value="no" >
+																	norsk bokmål
+															</option>
+													<option value="om" >
+																	Oromoo
+															</option>
+													<option value="or" >
+																	ଓଡ଼ିଆ
+															</option>
+													<option value="pa" >
+																	ਪੰਜਾਬੀ
+															</option>
+													<option value="pl" >
+																	polski
+															</option>
+													<option value="ps" >
+																	پښتو
+															</option>
+													<option value="pt" >
+																	português
+															</option>
+													<option value="pt-br" >
+																	português do Brasil
+															</option>
+													<option value="qqq" >
+																	English
+															</option>
+													<option value="ro" >
+																	română
+															</option>
+													<option value="ru" >
+																	русский
+															</option>
+													<option value="sje" >
+																	(sje)
+															</option>
+													<option value="sk" >
+																	slovenčina
+															</option>
+													<option value="skr-arab" >
+																	سرائیکی
+															</option>
+													<option value="sl" >
+																	slovenščina
+															</option>
+													<option value="sr-ec" >
+																	српски (ћирилица)‎
+															</option>
+													<option value="su" >
+																	Basa Sunda
+															</option>
+													<option value="sv" >
+																	svenska
+															</option>
+													<option value="ta" >
+																	தமிழ்
+															</option>
+													<option value="tcy" >
+																	ತುಳು
+															</option>
+													<option value="te" >
+																	తెలుగు
+															</option>
+													<option value="th" >
+																	ไทย
+															</option>
+													<option value="tl" >
+																	Tagalog
+															</option>
+													<option value="tr" >
+																	Türkçe
+															</option>
+													<option value="uk" >
+																	українська
+															</option>
+													<option value="vec" >
+																	vèneto
+															</option>
+													<option value="vi" >
+																	Tiếng Việt
+															</option>
+													<option value="xmf" >
+																	მარგალური
+															</option>
+													<option value="zh-hans" >
+																	中文（简体）‎
+															</option>
+													<option value="zh-hant" >
+																	中文（繁體）‎
+															</option>
+											</select>
+					<input type="submit" value="Change language" class="btn btn-small">
+				</p>
+			</form>
+		</div>
+		</footer>
+	</div>
+</div>
+<script src="https://tools-static.wmflabs.org/cdnjs/ajax/libs/jquery/2.2.4/jquery.min.js"></script>
+<script src="https://tools-static.wmflabs.org/cdnjs/ajax/libs/twitter-bootstrap/3.3.6/js/bootstrap.min.js"></script>
+</body>
+</html>

@@ -2,9 +2,16 @@
 // content's file URLs and Listing covers are rewritten to signed server URLs
 // (see file-urls.ts); the server fetches each file itself and passes it through
 // the file safety gate before sending it on.
-import { contentFiles } from "@global-reader/domain";
+import { contentFiles, type ExternalLink, type ReleaseContent } from "@global-reader/domain";
 import type { FastifyInstance, FastifyReply } from "fastify";
-import { ImageNotAllowedError, ReleaseNotFoundError, type Connector } from "./connectors/connector";
+import type { ComicArchives, Download } from "./comic-archives";
+import {
+  ExternalReleaseError,
+  ImageNotAllowedError,
+  ReleaseNotFoundError,
+  type Connector,
+  type SourceReleaseContent,
+} from "./connectors/connector";
 import type { ConnectorRegistry } from "./connectors/registry";
 import type { FileUrls } from "./file-urls";
 import { checkFile, tooLarge, type ExpectedFile, type FileLimits } from "./file-safety";
@@ -14,30 +21,60 @@ interface ReleaseParams {
   releaseId: string;
 }
 
-async function loadContent(registry: ConnectorRegistry, params: ReleaseParams) {
+async function loadContent(
+  registry: ConnectorRegistry,
+  params: ReleaseParams,
+): Promise<
+  | { connector: Connector; content: SourceReleaseContent; external: undefined }
+  | { external: ExternalLink; content: undefined }
+  | undefined
+> {
   const connector = registry.get(params.sourceId);
   if (!connector) return undefined;
   try {
-    return { connector, content: await connector.getReleaseContent(params.releaseId) };
+    return { connector, content: await connector.getReleaseContent(params.releaseId), external: undefined };
   } catch (err) {
     if (err instanceof ReleaseNotFoundError) return undefined;
+    if (err instanceof ExternalReleaseError) return { external: err.external, content: undefined };
     throw err;
   }
 }
 
+/** The answer for an External Release, whose content lives only on its official platform. */
+function externalAnswer(reply: FastifyReply, external: ExternalLink) {
+  return reply
+    .code(409)
+    .send({ error: `This Release is read on ${external.platform}, not in Global Reader.`, external });
+}
+
 /** The Release content route; it needs a device token, so register it on the protected API. */
-export function releaseContentRoute(registry: ConnectorRegistry, urls: FileUrls) {
+export function releaseContentRoute(registry: ConnectorRegistry, urls: FileUrls, comics: ComicArchives) {
   return async (api: FastifyInstance) => {
     api.get<{ Params: ReleaseParams }>("/sources/:sourceId/releases/:releaseId/content", async (req, reply) => {
       const found = await loadContent(registry, req.params);
       if (!found) return reply.code(404).send({ error: "No such Release" });
-      return urls.content(req.params.sourceId, req.params.releaseId, found.content);
+      if (found.external) return externalAnswer(reply, found.external);
+      let content: ReleaseContent;
+      if (found.content.kind === "archive") {
+        // A comic book archive reaches the app as ordinary pages.
+        const unpacked = await comics.pages(found.connector, req.params.releaseId, found.content.url);
+        if (!unpacked.ok) return reply.code(unpacked.status).send({ error: unpacked.reason });
+        content = { kind: "image", pages: unpacked.pages.map(() => ({ url: "" })) };
+      } else {
+        content = found.content;
+      }
+      return urls.content(req.params.sourceId, req.params.releaseId, content);
     });
   };
 }
 
 /** The file routes. Their signed URLs are the permission, so an <img> can load them without a token. */
-export function sourceFileRoutes(registry: ConnectorRegistry, urls: FileUrls, limits: FileLimits) {
+export function sourceFileRoutes(
+  registry: ConnectorRegistry,
+  urls: FileUrls,
+  limits: FileLimits,
+  comics: ComicArchives,
+) {
   return async (api: FastifyInstance) => {
     api.get<{ Params: ReleaseParams & { index: string }; Querystring: { sig?: string } }>(
       "/sources/:sourceId/releases/:releaseId/files/:index",
@@ -49,7 +86,13 @@ export function sourceFileRoutes(registry: ConnectorRegistry, urls: FileUrls, li
         }
         const found = await loadContent(registry, req.params);
         if (!found) return reply.code(404).send({ error: "No such Release" });
+        if (found.external) return externalAnswer(reply, found.external);
         const { connector, content } = found;
+        if (content.kind === "archive") {
+          const page = await comics.page(connector, releaseId, content.url, index);
+          if (!page) return reply.code(404).send({ error: "No such file in this Release" });
+          return serve(reply, page, "image", limits);
+        }
         const url = contentFiles(content)[index];
         if (url === undefined) return reply.code(404).send({ error: "No such file in this Release" });
         const file: { url: string; expected: ExpectedFile } = { url, expected: content.kind === "image" ? "image" : content.format };
@@ -84,14 +127,12 @@ function serve(reply: FastifyReply, downloaded: Download, expected: ExpectedFile
     .send(Buffer.from(checked.bytes.buffer, checked.bytes.byteOffset, checked.bytes.byteLength));
 }
 
-type Download = { ok: true; bytes: Uint8Array } | { ok: false; status: number; reason: string };
-
 /**
  * Downloads a file from a Source: images through the Connector's `fetchImage`
  * when it has one (MangaDex@Home), anything else through `fetchFile` or plain
  * fetch, stopping as soon as it passes the size limit so nothing oversized is held.
  */
-async function download(connector: Connector, url: string, expected: ExpectedFile, limits: FileLimits): Promise<Download> {
+export async function download(connector: Connector, url: string, expected: ExpectedFile, limits: FileLimits): Promise<Download> {
   const name = connector.source.name;
   if (expected === "image" && connector.fetchImage) {
     try {

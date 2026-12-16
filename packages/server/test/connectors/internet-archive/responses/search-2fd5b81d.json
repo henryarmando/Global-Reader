@@ -1,0 +1,19 @@
+{
+ "responseHeader": {
+  "status": 0,
+  "QTime": 43,
+  "params": {
+   "query": "identifier:(BusterBrownhisd00Outc OR myresolutionsbus00outc OR seamansiadventur00pear OR barneygooglehisf0000debe_d8b9 OR skippyfromlife00cros OR highlightsofhist01mans OR barneygooglespar0000debe OR &quot;McGillLibrary-132334-5275&quot; OR littleorphananni01gray) AND (text:superman OR text:superman OR text__reviews:superman)",
+   "qin": "identifier:(&quot;BusterBrownhisd00Outc&quot; OR &quot;myresolutionsbus00outc&quot; OR &quot;seamansiadventur00pear&quot; OR &quot;barneygooglehisf0000debe_d8b9&quot; OR &quot;skippyfromlife00cros&quot; OR &quot;highlightsofhist01mans&quot; OR &quot;barneygooglespar0000debe&quot; OR &quot;McGillLibrary-132334-5275&quot; OR &quot;littleorphananni01gray&quot;) AND (&quot;superman&quot;)",
+   "fields": "identifier,title,creator,date,language",
+   "wt": "json",
+   "rows": 9,
+   "start": 0
+  }
+ },
+ "response": {
+  "numFound": 0,
+  "start": 0,
+  "docs": []
+ }
+}

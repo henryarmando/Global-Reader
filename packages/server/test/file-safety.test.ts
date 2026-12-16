@@ -306,7 +306,7 @@ describe("EPUBs", () => {
 
   it("refuses a ZIP archive that is not an EPUB", async () => {
     const zip = zipSync({ "readme.txt": strToU8("hello") });
-    expect(await refusal(await fetchText("epub", zip))).toMatch(/not one of the accepted kinds/);
+    expect(await refusal(await fetchText("epub", zip))).toMatch(/expected an EPUB but the file is a ZIP archive/i);
   });
 
   it("refuses a damaged EPUB", async () => {
@@ -360,6 +360,7 @@ describe("the built-in stand-in Source", () => {
   it.each([
     ["magus-1-en", "image/png"],
     ["pride-1-en", "text/plain; charset=utf-8"],
+    ["lamplight-1-en", "image/png"],
   ])("serves Release %s through the gate", async (releaseId, mimeType) => {
     server = await startTestServer();
     const token = await server.logIn();
@@ -443,5 +444,187 @@ describe("images fetched through a Connector's fetchImage (covers and pages)", (
     const { coverUrl, pageUrl } = await serveImages(big, { fileLimits: { maxFileBytes: 1024 } });
     expect(await refusal(await server!.fetch(coverUrl))).toMatch(/larger than the 1 KB limit/);
     expect(await refusal(await server!.fetch(pageUrl))).toMatch(/larger than the 1 KB limit/);
+  });
+});
+
+// ---- Comic book archives (CBZ) ----
+
+/** Starts a server whose only Source has one Image Chapter delivered as one archive file. */
+async function serveComic(archive: Uint8Array, options: Omit<TestServerOptions, "connectors"> = {}) {
+  const catalogue: StandInCatalogue = {
+    source: { id: SOURCE, name: "Shelf" },
+    mediaTypes: ["Manga"],
+    listings: [],
+    releases: [],
+    contents: { "release-1": { kind: "archive", format: "cbz", url: "shelf:issue-1.cbz" } },
+  };
+  let fetches = 0;
+  const connector = createStandInConnector({ catalogue, files: { "shelf:issue-1.cbz": archive } });
+  const fetchFile = connector.fetchFile!;
+  connector.fetchFile = (url) => {
+    fetches++;
+    return fetchFile(url);
+  };
+  server = await startTestServer({ ...options, connectors: [connector] });
+  const token = await server.logIn();
+  const content = await server.fetch(`/api/sources/${SOURCE}/releases/release-1/content`, { token });
+  return { content, token, fetches: () => fetches };
+}
+
+/** A page image whose bytes name it, so a test can tell which page it got back. */
+function page(label: string): Uint8Array {
+  return new Uint8Array([...SIGNATURES.png, ...strToU8(label)]);
+}
+
+describe("comic book archives (CBZ)", () => {
+  it("serves an Image Chapter delivered as a CBZ as ordinary pages, in natural order, junk left out", async () => {
+    const cbz = zipSync({
+      "Issue 1/page10.png": page("page10"),
+      "Issue 1/page2.png": page("page2"),
+      "Issue 1/page1.jpg": page("page1"),
+      "ComicInfo.xml": strToU8(`<?xml version="1.0"?><ComicInfo><Title>Issue 1</Title></ComicInfo>`),
+      "__MACOSX/Issue 1/._page1.jpg": new Uint8Array([0, 5, 22, 7, 0, 2, 0, 0]),
+      "Issue 1/Thumbs.db": new Uint8Array([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]),
+      ".DS_Store": new Uint8Array([0, 0, 0, 1, 0x42, 0x75, 0x64, 0x31]),
+    });
+    const { content, fetches } = await serveComic(cbz);
+    expect(content.status).toBe(200);
+    const served = (await content.json()) as ReleaseContent;
+    expect(served.kind).toBe("image");
+    const urls = served.kind === "image" ? served.pages.map((p) => p.url) : [];
+    const labels: string[] = [];
+    for (const url of urls) {
+      expect(url).toMatch(/^\/api\/sources\/shelf\/releases\/release-1\/files\/\d+\?sig=/);
+      const res = await server!.fetch(url);
+      expect(res.status).toBe(200);
+      expect(res.headers.get("content-type")).toBe("image/png");
+      labels.push(strFromU8(new Uint8Array(await res.arrayBuffer()).subarray(SIGNATURES.png.byteLength)));
+    }
+    expect(labels).toEqual(["page1", "page2", "page10"]);
+    // The archive is fetched and checked once, then its pages come from the server's cache.
+    expect(fetches()).toBe(1);
+  });
+
+  it("reads a CBZ whose pages are JPEGs, WebPs and GIFs, each typed by its bytes", async () => {
+    const cbz = zipSync({ "a.bin": SIGNATURES.jpeg, "b": SIGNATURES.webp, "c.png": SIGNATURES.gif });
+    const { content } = await serveComic(cbz);
+    const served = (await content.json()) as ReleaseContent;
+    const types: (string | null)[] = [];
+    for (const p of served.kind === "image" ? served.pages : []) types.push((await server!.fetch(p.url)).headers.get("content-type"));
+    expect(types).toEqual(["image/jpeg", "image/webp", "image/gif"]);
+  });
+
+  it.each([
+    ["a file that is not a picture", { "1.png": page("1"), "notes.html": strToU8("<p>hi</p>") }, /not a picture \(notes\.html\)/],
+    ["a script", { "1.png": page("1"), "run.js": strToU8("steal()") }, /not a picture/],
+    ["an SVG page, which can carry scripts", { "1.svg": strToU8(`<svg xmlns="http://www.w3.org/2000/svg" onload="steal()"/>`) }, /not a picture/],
+    ["a program, even one named like a leftover", { "1.png": page("1"), "Thumbs.db": bytes([0x4d, 0x5a, 0x90, 0], "This program") }, /holds a program/],
+    ["a program named like a page", { "2.png": new Uint8Array([0x7f, 0x45, 0x4c, 0x46, 2, 1, 1]) }, /holds a program/],
+    ["no pictures at all", { "ComicInfo.xml": strToU8("<ComicInfo/>") }, /holds no pictures/],
+  ])("refuses a CBZ holding %s", async (_case, files: Zippable, reason) => {
+    const { content } = await serveComic(zipSync(files));
+    expect(await refusal(content)).toMatch(reason);
+  });
+
+  it.each([
+    ["climbs out of its folder", "../../evil.png"],
+    ["names an absolute path", "/etc/evil.png"],
+    ["names a Windows path", "C:\\evil.png"],
+  ])("refuses a CBZ with a file name that %s", async (_case, name) => {
+    const { content } = await serveComic(zipSync({ "1.png": page("1"), [name]: page("evil") }));
+    expect(await refusal(content)).toMatch(/damaged/i);
+  });
+
+  it("refuses a CBZ holding a symbolic link", async () => {
+    const link = zipSync({ "1.png": page("1"), "2.png": [strToU8("/etc/passwd"), { os: 3, attrs: (0o120777 << 16) >>> 0 }] });
+    expect(await refusal((await serveComic(link)).content)).toMatch(/link to another file/);
+  });
+
+  describe("archive bombs", () => {
+    it("refuses a CBZ with too many files", async () => {
+      const files: Zippable = {};
+      for (let i = 0; i < 25; i++) files[`${i}.png`] = page(String(i));
+      const { content } = await serveComic(zipSync(files), { fileLimits: { maxArchiveEntries: 20 } });
+      expect(await refusal(content)).toMatch(/more than 20 files/);
+    });
+
+    it("refuses a CBZ that unpacks to more than the limit", async () => {
+      const big = new Uint8Array(2 * 1024 * 1024);
+      big.set(SIGNATURES.png);
+      const { content } = await serveComic(zipSync({ "1.png": big }), { fileLimits: { maxUnpackedBytes: 1024 * 1024 } });
+      expect(await refusal(content)).toMatch(/unpacks to more than 1 MB/);
+    });
+
+    it("refuses a CBZ with one page larger than the per-file limit", async () => {
+      const big = new Uint8Array(2 * 1024 * 1024);
+      big.set(SIGNATURES.png);
+      const { content } = await serveComic(zipSync({ "1.png": big }), { fileLimits: { maxArchiveEntryBytes: 1024 * 1024 } });
+      expect(await refusal(content)).toMatch(/larger than 1 MB once unpacked/);
+    });
+
+    it("refuses a CBZ that lies about how large its pages unpack", async () => {
+      const big = new Uint8Array(2 * 1024 * 1024);
+      big.set(SIGNATURES.png);
+      const bomb = claimSize(zipSync({ "1.png": big }), "1.png", 100);
+      const { content } = await serveComic(bomb, { fileLimits: { maxUnpackedBytes: 1024 * 1024 } });
+      expect(await refusal(content)).toMatch(/unpacks to more than 1 MB|larger than .* once unpacked|damaged/);
+    });
+  });
+
+  it.each([
+    ["RAR 4 (CBR)", bytes([], "Rar!\x1a\x07\x00"), /RAR comic archives \(CBR\) aren't supported; CBZ and PDF are/],
+    ["RAR 5 (CBR)", bytes([], "Rar!\x1a\x07\x01\x00"), /RAR comic archives \(CBR\) aren't supported; CBZ and PDF are/],
+    ["7-Zip (CB7)", bytes([0x37, 0x7a, 0xbc, 0xaf, 0x27, 0x1c], ""), /7-Zip comic archives \(CB7\) aren't supported; CBZ and PDF are/],
+  ])("refuses a %s archive with a clear reason", async (_kind, archive, reason) => {
+    expect(await refusal((await serveComic(archive)).content)).toMatch(reason);
+  });
+
+  it("refuses something other than an archive where a CBZ was promised", async () => {
+    expect(await refusal((await serveComic(SIGNATURES.pdf)).content)).toMatch(/expected a comic book archive \(CBZ\) but the file is a PDF/i);
+  });
+
+  it("refuses a CBZ that does not fit the file size limit", async () => {
+    const cbz = zipSync({ "1.png": page("1") }, { level: 0 });
+    const { content } = await serveComic(cbz, { fileLimits: { maxFileBytes: 64 } });
+    expect(await refusal(content)).toMatch(/larger than the 64 bytes limit/);
+  });
+
+  it("keeps unpacked archives up to its cap, dropping the least recently read, and fetches a dropped one again", async () => {
+    const issue = (n: number) => zipSync({ "1.png": page(`${n}`.repeat(600)) }, { level: 0 });
+    const fetched: string[] = [];
+    const connector = createStandInConnector({
+      catalogue: {
+        source: { id: SOURCE, name: "Shelf" },
+        mediaTypes: ["Manga"],
+        listings: [],
+        releases: [],
+        contents: {
+          "issue-1": { kind: "archive", format: "cbz", url: "shelf:1.cbz" },
+          "issue-2": { kind: "archive", format: "cbz", url: "shelf:2.cbz" },
+        },
+      },
+      files: { "shelf:1.cbz": issue(1), "shelf:2.cbz": issue(2) },
+    });
+    const fetchFile = connector.fetchFile!;
+    connector.fetchFile = (url) => {
+      fetched.push(url);
+      return fetchFile(url);
+    };
+    // Room for one unpacked issue, not two.
+    server = await startTestServer({ connectors: [connector], comicCacheBytes: 1000 });
+    const token = await server.logIn();
+    const read = async (releaseId: string) => {
+      const res = await server!.fetch(`/api/sources/${SOURCE}/releases/${releaseId}/content`, { token });
+      const content = (await res.json()) as ReleaseContent;
+      const file = await server!.fetch(content.kind === "image" ? content.pages[0]!.url : "");
+      expect(file.status).toBe(200);
+      return strFromU8(new Uint8Array(await file.arrayBuffer())).slice(-3);
+    };
+
+    expect(await read("issue-1")).toBe("111");
+    expect(await read("issue-1")).toBe("111");
+    expect(await read("issue-2")).toBe("222");
+    expect(await read("issue-1")).toBe("111");
+    expect(fetched).toEqual(["shelf:1.cbz", "shelf:2.cbz", "shelf:1.cbz"]);
   });
 });

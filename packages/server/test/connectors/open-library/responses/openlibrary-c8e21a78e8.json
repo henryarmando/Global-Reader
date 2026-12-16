@@ -1,0 +1,20 @@
+{
+ "numFound": 1,
+ "start": 0,
+ "numFoundExact": true,
+ "num_found": 1,
+ "documentation_url": "https://openlibrary.org/dev/docs/api/search",
+ "q": "key:\"/works/OL46717222W\" ebook_access:public",
+ "offset": null,
+ "docs": [
+  {
+   "author_name": [
+    "Bram Stoker"
+   ],
+   "cover_i": 15325390,
+   "first_publish_year": 1897,
+   "key": "/works/OL46717222W",
+   "title": "Dracula"
+  }
+ ]
+}

@@ -1,0 +1,696 @@
+{
+ "responseHeader": {
+  "status": 0,
+  "QTime": 226,
+  "params": {
+   "query": "openlibrary_work:(&quot;OL450063W&quot; OR &quot;OL25595002W&quot; OR &quot;OL41706747W&quot; OR &quot;OL85892W&quot; OR &quot;OL450124W&quot; OR &quot;OL31100754W&quot; OR &quot;OL11388431W&quot; OR &quot;OL7838053W&quot; OR &quot;OL7842396W&quot; OR &quot;OL15867721W&quot; OR &quot;OL16073657W&quot; OR &quot;OL16047626W&quot; OR &quot;OL15924450W&quot; OR &quot;OL1576208W&quot; OR &quot;OL43203415W&quot; OR &quot;OL24218871W&quot; OR &quot;OL35323911W&quot; OR &quot;OL24156W&quot; OR &quot;OL14853463W&quot; OR &quot;OL207626W&quot; OR &quot;OL449981W&quot; OR &quot;OL15434097W&quot; OR &quot;OL18097180W&quot; OR &quot;OL16760989W&quot; OR &quot;OL1550151W&quot; OR &quot;OL15268669W&quot; OR &quot;OL7716687W&quot; OR &quot;OL1550920W&quot; OR &quot;OL11907879W&quot; OR &quot;OL17606021W&quot; OR &quot;OL15507324W&quot; OR &quot;OL15492777W&quot; OR &quot;OL15636608W&quot;) AND mediatype:texts AND -access-restricted-item:true AND -collection:(inlibrary OR printdisabled OR lendinglibrary OR gutenberg)",
+   "qin": "openlibrary_work:(&quot;OL450063W&quot; OR &quot;OL25595002W&quot; OR &quot;OL41706747W&quot; OR &quot;OL85892W&quot; OR &quot;OL450124W&quot; OR &quot;OL31100754W&quot; OR &quot;OL11388431W&quot; OR &quot;OL7838053W&quot; OR &quot;OL7842396W&quot; OR &quot;OL15867721W&quot; OR &quot;OL16073657W&quot; OR &quot;OL16047626W&quot; OR &quot;OL15924450W&quot; OR &quot;OL1576208W&quot; OR &quot;OL43203415W&quot; OR &quot;OL24218871W&quot; OR &quot;OL35323911W&quot; OR &quot;OL24156W&quot; OR &quot;OL14853463W&quot; OR &quot;OL207626W&quot; OR &quot;OL449981W&quot; OR &quot;OL15434097W&quot; OR &quot;OL18097180W&quot; OR &quot;OL16760989W&quot; OR &quot;OL1550151W&quot; OR &quot;OL15268669W&quot; OR &quot;OL7716687W&quot; OR &quot;OL1550920W&quot; OR &quot;OL11907879W&quot; OR &quot;OL17606021W&quot; OR &quot;OL15507324W&quot; OR &quot;OL15492777W&quot; OR &quot;OL15636608W&quot;) AND mediatype:texts AND -access-restricted-item:true AND -collection:(inlibrary OR printdisabled OR lendinglibrary OR gutenberg)",
+   "fields": "identifier,openlibrary_work,title,date,language,possible-copyright-status",
+   "wt": "json",
+   "rows": 200,
+   "start": 0
+  }
+ },
+ "response": {
+  "numFound": 88,
+  "start": 0,
+  "docs": [
+   {
+    "date": "1885-01-01T00:00:00Z",
+    "identifier": "poeticalworksofperc00sheluoft",
+    "language": "eng",
+    "openlibrary_work": "OL14853463W",
+    "possible-copyright-status": "NOT_IN_COPYRIGHT",
+    "title": "The poetical works of Percy Bysshe Shelley"
+   },
+   {
+    "date": "1901-01-01T00:00:00Z",
+    "identifier": "completepoetical00shel6",
+    "language": "eng",
+    "openlibrary_work": "OL14853463W",
+    "possible-copyright-status": "The Library of Congress is unaware of any copyright restrictions for this item.",
+    "title": "Complete poetical works"
+   },
+   {
+    "date": "1885-01-01T00:00:00Z",
+    "identifier": "byssheshelley00sheluoft",
+    "language": "eng",
+    "openlibrary_work": "OL14853463W",
+    "title": "The poetical works of Percy Bysshe Shelley"
+   },
+   {
+    "date": "1888-01-01T00:00:00Z",
+    "identifier": "frankensteinormo0000mrss",
+    "language": "eng",
+    "openlibrary_work": "OL35323911W",
+    "title": "Frankenstein. Or The Modern Prometheus."
+   },
+   {
+    "date": "1927-01-01T00:00:00Z",
+    "identifier": "MN40176ucmf_6",
+    "language": "ger",
+    "openlibrary_work": "OL1576208W",
+    "title": "Franz Joseph Molitors Metaphysische Geschichtsphilosophie [microform].."
+   },
+   {
+    "date": "1870-01-01T00:00:00Z",
+    "identifier": "poeticalworksinc02sheluoft",
+    "language": "eng",
+    "openlibrary_work": "OL14853463W",
+    "possible-copyright-status": "NOT_IN_COPYRIGHT",
+    "title": "Poetical works: including various additional pieces from MS. and other sources. The text carefully revised, with notes and a memoir"
+   },
+   {
+    "date": "1845-01-01T00:00:00Z",
+    "identifier": "poeticalworksofp00shel",
+    "language": "eng",
+    "openlibrary_work": "OL14853463W",
+    "title": "The poetical works of Percy Bysshe Shelley : with some remarks on the poetical faculty and its influence on human destiny, embracing a biographical and critical notice"
+   },
+   {
+    "date": "1864-01-01T00:00:00Z",
+    "identifier": "americanartitsaw00fran",
+    "language": "eng",
+    "openlibrary_work": "OL15867721W",
+    "possible-copyright-status": "The Library of Congress is unaware of any copyright restrictions for this item.",
+    "title": "American art: its awful altitude"
+   },
+   {
+    "date": "1880-01-01T00:00:00Z",
+    "identifier": "poemsfromshelley00sheliala",
+    "language": "eng",
+    "openlibrary_work": "OL14853463W",
+    "possible-copyright-status": "NOT_IN_COPYRIGHT",
+    "title": "Poems from Shelley"
+   },
+   {
+    "date": "1857-01-01T00:00:00Z",
+    "identifier": "fortunesofperkin00shel",
+    "language": "eng",
+    "openlibrary_work": "OL449981W",
+    "title": "The fortunes of Perkin Warbeck : a romance"
+   },
+   {
+    "date": "1902-01-01T00:00:00Z",
+    "identifier": "poemsintrodbywal00sheluoft",
+    "language": "eng",
+    "openlibrary_work": "OL14853463W",
+    "possible-copyright-status": "NOT_IN_COPYRIGHT",
+    "title": "Poems. Introd. by Walter Raleigh; illus. by Robert Anning Bell"
+   },
+   {
+    "date": "1889-01-01T00:00:00Z",
+    "identifier": "lifeandworkspie00macggoog",
+    "language": "eng",
+    "openlibrary_work": "OL18097180W",
+    "possible-copyright-status": "NOT_IN_COPYRIGHT",
+    "title": "Life and works of Pierre Larivey .."
+   },
+   {
+    "date": "1882-01-01T00:00:00Z",
+    "identifier": "derkreuzigerdes00frangoog",
+    "language": "ger",
+    "openlibrary_work": "OL7838053W",
+    "possible-copyright-status": "NOT_IN_COPYRIGHT",
+    "title": "Der Kreuziger des Johannes von Frankenstein;"
+   },
+   {
+    "date": "1878-01-01T00:00:00Z",
+    "identifier": "completepoetica00shelgoog",
+    "language": "English",
+    "openlibrary_work": "OL14853463W",
+    "possible-copyright-status": "NOT_IN_COPYRIGHT",
+    "title": "The complete poetical works of Percy Bysshe Shelley"
+   },
+   {
+    "date": "1911-01-01T00:00:00Z",
+    "identifier": "agriculturalreci00grof",
+    "language": "eng",
+    "openlibrary_work": "OL14853463W",
+    "title": "Agricultural reciprocity"
+   },
+   {
+    "date": "1901-01-01T00:00:00Z",
+    "identifier": "completepoetical00shel",
+    "language": "eng",
+    "openlibrary_work": "OL14853463W",
+    "possible-copyright-status": "The Library of Congress is unaware of any copyright restrictions for this item.",
+    "title": "The complete poetical works of Percy Bysshe Shelley"
+   },
+   {
+    "date": "1880-01-01T00:00:00Z",
+    "identifier": "poemsfromshelle00conggoog",
+    "language": "eng",
+    "openlibrary_work": "OL14853463W",
+    "possible-copyright-status": "NOT_IN_COPYRIGHT",
+    "title": "Poems from Shelley"
+   },
+   {
+    "date": "1890-01-01T00:00:00Z",
+    "identifier": "worksofppoetical00shelrich",
+    "language": "eng",
+    "openlibrary_work": "OL14853463W",
+    "possible-copyright-status": "NOT_IN_COPYRIGHT",
+    "title": "The poetical works of Percy Bysshe Shelley"
+   },
+   {
+    "date": "1800-01-01T00:00:00Z",
+    "identifier": "poeticalworksrep00sheluoft",
+    "language": "eng",
+    "openlibrary_work": "OL14853463W",
+    "possible-copyright-status": "NOT_IN_COPYRIGHT",
+    "title": "Poetical works. Reprinted from the early editions, with memoir, explanatory notes, &c"
+   },
+   {
+    "date": "1857-01-01T00:00:00Z",
+    "identifier": "worksofpercybyss01shel",
+    "language": "eng",
+    "openlibrary_work": "OL14853463W",
+    "possible-copyright-status": "NOT_IN_COPYRIGHT",
+    "title": "The poetical works of Percy Bysshe Shelley"
+   },
+   {
+    "date": "1839-01-01T00:00:00Z",
+    "identifier": "poeticalworks01sheluoft",
+    "language": "eng",
+    "openlibrary_work": "OL14853463W",
+    "possible-copyright-status": "NOT_IN_COPYRIGHT",
+    "title": "Poetical works"
+   },
+   {
+    "date": "1830-01-01T00:00:00Z",
+    "identifier": "fortunesofperkin00sheluoft",
+    "language": "eng",
+    "openlibrary_work": "OL449981W",
+    "possible-copyright-status": "NOT_IN_COPYRIGHT",
+    "title": "The fortunes of Perkin Warbeck, a romance"
+   },
+   {
+    "date": "1847-01-01T00:00:00Z",
+    "identifier": "poeticalworksofp00shel4",
+    "language": "eng",
+    "openlibrary_work": "OL14853463W",
+    "possible-copyright-status": "The Library of Congress is unaware of any copyright restrictions for this item.",
+    "title": "The poetical works of Percy Bysshe Shelley"
+   },
+   {
+    "identifier": "poeticalworksofp00shelrich",
+    "language": "eng",
+    "openlibrary_work": "OL14853463W",
+    "possible-copyright-status": "NOT_IN_COPYRIGHT",
+    "title": "The poetical works of Percy Bysshe Shelley"
+   },
+   {
+    "date": "1853-01-01T00:00:00Z",
+    "identifier": "poeticalworksofp00sheluoft",
+    "language": "eng",
+    "openlibrary_work": "OL14853463W",
+    "possible-copyright-status": "NOT_IN_COPYRIGHT",
+    "title": "The poetical works of Percy Bysshe Shelley"
+   },
+   {
+    "date": "1870-01-01T00:00:00Z",
+    "identifier": "poeticalworkspe00unkngoog",
+    "language": "eng",
+    "openlibrary_work": "OL14853463W",
+    "possible-copyright-status": "NOT_IN_COPYRIGHT",
+    "title": "The poetical works of Percy Bysshe Shelley: including various additional pieces from ms. and other sources"
+   },
+   {
+    "date": "1892-01-01T00:00:00Z",
+    "identifier": "dieverhltnisse03vere",
+    "language": "ger",
+    "openlibrary_work": "OL15507324W",
+    "title": "Die Verhältnisse der Landarbeiter in Deutschland"
+   },
+   {
+    "date": "1901-01-01T00:00:00Z",
+    "identifier": "poeticalcomplete00shelrich",
+    "language": "eng",
+    "openlibrary_work": "OL14853463W",
+    "possible-copyright-status": "NOT_IN_COPYRIGHT",
+    "title": "The complete poetical works of Percy Bysshe Shelley"
+   },
+   {
+    "date": "1833-01-01T00:00:00Z",
+    "identifier": "lastma01shel",
+    "language": "eng",
+    "openlibrary_work": "OL450124W",
+    "title": "The last man"
+   },
+   {
+    "date": "1925-01-01T00:00:00Z",
+    "identifier": "completepoetical0000unse_l8y4",
+    "language": "eng",
+    "openlibrary_work": "OL14853463W",
+    "title": "The complete poetical works of Percy Bysshe Shelley"
+   },
+   {
+    "date": "1826-01-01T00:00:00Z",
+    "identifier": "lastman01shell",
+    "language": "eng",
+    "openlibrary_work": "OL450124W",
+    "title": "The last man"
+   },
+   {
+    "date": "1911-01-01T00:00:00Z",
+    "identifier": "nybc208887",
+    "language": "yid",
+    "openlibrary_work": "OL24156W",
+    "title": "Doḳṭor Dzsheyḳel un Mr. Hayd"
+   },
+   {
+    "date": "1892-01-01T00:00:00Z",
+    "identifier": "dieverhltnisse01vereuoft",
+    "language": "ger",
+    "openlibrary_work": "OL11907879W",
+    "title": "Die Verhältnisse der Landarbeiter in Deutschland"
+   },
+   {
+    "date": "1849-01-01T00:00:00Z",
+    "identifier": "poetic00alworksofpshelrich",
+    "language": "eng",
+    "openlibrary_work": "OL14853463W",
+    "possible-copyright-status": "NOT_IN_COPYRIGHT",
+    "title": "The poetical works of Percy Bysshe Shelley"
+   },
+   {
+    "date": "1840-01-01T00:00:00Z",
+    "identifier": "poeticalworksofp00sheliala",
+    "language": "eng",
+    "openlibrary_work": "OL14853463W",
+    "possible-copyright-status": "NOT_IN_COPYRIGHT",
+    "title": "The poetical works of Percy Bysshe Shelley"
+   },
+   {
+    "date": "1922-01-01T00:00:00Z",
+    "identifier": "adolfbartels00queh",
+    "language": "ger",
+    "openlibrary_work": "OL15434097W",
+    "title": "Adolf Bartels"
+   },
+   {
+    "date": "1920-01-01T00:00:00Z",
+    "identifier": "cu31924013650597",
+    "language": "eng",
+    "openlibrary_work": "OL15636608W",
+    "title": "The man who understood women, and other stories"
+   },
+   {
+    "date": "1716-01-01T00:00:00Z",
+    "identifier": "collectiodissert00grae",
+    "language": "lat",
+    "openlibrary_work": "OL17606021W",
+    "title": "Collectio dissertationum rarissimarum historico-philologicarum ... : prodiit hoc syntagme omnibus sacrarum & humaniorum literarum cultoribus utilissimum"
+   },
+   {
+    "date": "1891-01-01T00:00:00Z",
+    "identifier": "elcasoextraode01stev",
+    "language": "spa",
+    "openlibrary_work": "OL24156W",
+    "possible-copyright-status": "The Library of Congress is unaware of any copyright restrictions for this item.",
+    "title": "El caso extraño del Doctor Jekyll"
+   },
+   {
+    "date": "1925-01-01T00:00:00Z",
+    "identifier": "syncopatingsaxop002749mbp",
+    "language": "eng",
+    "openlibrary_work": "OL31100754W",
+    "title": "Syncopating Saxophones"
+   },
+   {
+    "date": "1914-01-01T00:00:00Z",
+    "identifier": "shelleytradottod00sheluoft",
+    "language": "eng",
+    "openlibrary_work": "OL14853463W",
+    "possible-copyright-status": "NOT_IN_COPYRIGHT",
+    "title": "Shelley. Tradotto da Antonio Calitri"
+   },
+   {
+    "date": "1982-01-01T00:00:00Z",
+    "identifier": "frankensteinorm00brangoog",
+    "language": "eng",
+    "openlibrary_work": "OL24218871W",
+    "possible-copyright-status": "NOT_IN_COPYRIGHT",
+    "title": "Frankenstein"
+   },
+   {
+    "date": "1840-01-01T00:00:00Z",
+    "identifier": "ppoeticalworksof00shelrich",
+    "language": "eng",
+    "openlibrary_work": "OL14853463W",
+    "possible-copyright-status": "NOT_IN_COPYRIGHT",
+    "title": "The poetical works of Percy Bysshe Shelley"
+   },
+   {
+    "date": "1894-01-01T00:00:00Z",
+    "identifier": "completepoetical01sheluoft",
+    "language": "eng",
+    "openlibrary_work": "OL14853463W",
+    "possible-copyright-status": "NOT_IN_COPYRIGHT",
+    "title": "The complete poetical works of Percy Bysshe Shelley. Text carefully rev., with notes and a memoir by William Michael Rossetti"
+   },
+   {
+    "date": "1892-01-01T00:00:00Z",
+    "identifier": "completepoetical42shel",
+    "language": "eng",
+    "openlibrary_work": "OL14853463W",
+    "title": "The complete poetical works of Percy Bysshe Shelley"
+   },
+   {
+    "date": "1901-01-01T00:00:00Z",
+    "identifier": "strangecaseofdrj00steviala",
+    "language": "eng",
+    "openlibrary_work": "OL24156W",
+    "possible-copyright-status": "NOT_IN_COPYRIGHT",
+    "title": "The strange case of Dr. Jekyll and Mr. Hyde, with other fables"
+   },
+   {
+    "date": "1896-01-01T00:00:00Z",
+    "identifier": "derarbeiterschut00franuoft",
+    "language": "ger",
+    "openlibrary_work": "OL11388431W",
+    "title": "Der Arbeiterschutz, eine Theorie und Politik"
+   },
+   {
+    "date": "1892-01-01T00:00:00Z",
+    "identifier": "dieverhltnisse02vere",
+    "language": "ger",
+    "openlibrary_work": "OL15492777W",
+    "title": "Die Verhältnisse der Landarbeiter in Deutschland"
+   },
+   {
+    "date": "1925-01-01T00:00:00Z",
+    "identifier": "drjekyllmrhydeme0000stev_t0q1",
+    "language": "eng",
+    "openlibrary_work": "OL24156W",
+    "title": "Dr. Jekyll and Mr. Hyde : the merry men and other tales"
+   },
+   {
+    "date": "1900-01-01T00:00:00Z",
+    "identifier": "poemsofshelleyse00sheluoft",
+    "language": "eng",
+    "openlibrary_work": "OL14853463W",
+    "possible-copyright-status": "NOT_IN_COPYRIGHT",
+    "title": "Poems of Shelley; selected and arranged by Stopford A. Brooke"
+   },
+   {
+    "date": "1880-01-01T00:00:00Z",
+    "identifier": "poeticalworksofp00shel9",
+    "language": "eng",
+    "openlibrary_work": "OL14853463W",
+    "possible-copyright-status": "The Library of Congress is unaware of any copyright restrictions for this item.",
+    "title": "The poetical works of Percy Bysshe Shelley"
+   },
+   {
+    "date": "1892-01-01T00:00:00Z",
+    "identifier": "poeticalworksedi01sheluoft",
+    "language": "eng",
+    "openlibrary_work": "OL14853463W",
+    "possible-copyright-status": "NOT_IN_COPYRIGHT",
+    "title": "Poetical works; edited with a memoir by H. Buxton Forman"
+   },
+   {
+    "date": "1816-01-01T00:00:00Z",
+    "identifier": "frankenstein0000mary_m2b8",
+    "language": "eng",
+    "openlibrary_work": "OL41706747W",
+    "title": "frankenstein"
+   },
+   {
+    "date": "1880-01-01T00:00:00Z",
+    "identifier": "poemsselectedwit00sheluoft",
+    "language": "eng",
+    "openlibrary_work": "OL14853463W",
+    "possible-copyright-status": "NOT_IN_COPYRIGHT",
+    "title": "Poems. Selected, with pref. by Richard Garnett"
+   },
+   {
+    "date": "1964-01-01T00:00:00Z",
+    "identifier": "esdailenotebookv00shel",
+    "language": "eng",
+    "openlibrary_work": "OL14853463W",
+    "possible-copyright-status": "The Library of Congress is unaware of any copyright restrictions for this item.",
+    "title": "The Esdaile notebook; a volume of early poems"
+   },
+   {
+    "date": "1907-01-01T00:00:00Z",
+    "identifier": "poemsshelley00shelrich",
+    "language": "eng",
+    "openlibrary_work": "OL14853463W",
+    "possible-copyright-status": "NOT_IN_COPYRIGHT",
+    "title": "Poems .."
+   },
+   {
+    "date": "1826-01-01T00:00:00Z",
+    "identifier": "lastmanshelley02shelrich",
+    "language": "eng",
+    "openlibrary_work": "OL450124W",
+    "possible-copyright-status": "NOT_IN_COPYRIGHT",
+    "title": "The last man"
+   },
+   {
+    "date": "1886-01-05T00:00:00Z",
+    "identifier": "isbn_9781640320345",
+    "language": "eng",
+    "openlibrary_work": "OL24156W",
+    "title": "The Strange Case of Dr. Jekyll and Mr. Hyde"
+   },
+   {
+    "date": "1851-01-01T00:00:00Z",
+    "identifier": "poeticalworksofp00shel2",
+    "language": "eng",
+    "openlibrary_work": "OL14853463W",
+    "possible-copyright-status": "The Library of Congress is unaware of any copyright restrictions for this item.",
+    "title": "The poetical works of Percy Bysshe Shelley"
+   },
+   {
+    "date": "1893-01-01T00:00:00Z",
+    "identifier": "vierteljahrssch00frangoog",
+    "language": "ger",
+    "openlibrary_work": "OL7842396W",
+    "possible-copyright-status": "NOT_IN_COPYRIGHT",
+    "title": "Vierteljahrsschrift für Staats-und Volkswirtschaft, für Litteratur und Geschichte der Staatswissenschaften aller Länder"
+   },
+   {
+    "date": "1917-01-01T00:00:00Z",
+    "identifier": "cu31924050015738",
+    "language": "eng",
+    "openlibrary_work": "OL14853463W",
+    "title": "The complete poetical works of Percy Bysshe Shelley : including materials never before printed in any edition of the poems"
+   },
+   {
+    "date": "1921-01-01T00:00:00Z",
+    "identifier": "frankenstein0000mary_d5f7",
+    "language": "eng",
+    "openlibrary_work": "OL43203415W",
+    "title": "frankenstein"
+   },
+   {
+    "date": "1900-01-01T00:00:00Z",
+    "identifier": "drjekyllmrhyde00stevuoft",
+    "language": "eng",
+    "openlibrary_work": "OL24156W",
+    "possible-copyright-status": "NOT_IN_COPYRIGHT",
+    "title": "Dr. Jekyll and Mr. Hyde"
+   },
+   {
+    "date": "1880-01-01T00:00:00Z",
+    "identifier": "poeticalworksofp00shel10",
+    "language": "eng",
+    "openlibrary_work": "OL14853463W",
+    "possible-copyright-status": "The Library of Congress is unaware of any copyright restrictions for this item.",
+    "title": "The poetical works of Percy Bysshe Shelley"
+   },
+   {
+    "date": "1911-01-01T00:00:00Z",
+    "identifier": "poemsofpercybyss02shelrich",
+    "language": "eng",
+    "openlibrary_work": "OL14853463W",
+    "possible-copyright-status": "NOT_IN_COPYRIGHT",
+    "title": "The poems of Percy Bysshe Shelley"
+   },
+   {
+    "date": "1853-01-01T00:00:00Z",
+    "identifier": "poeticalwksshell00sheliala",
+    "language": "eng",
+    "openlibrary_work": "OL14853463W",
+    "possible-copyright-status": "NOT_IN_COPYRIGHT",
+    "title": "The poetical works of Percy Bysshe Shelley"
+   },
+   {
+    "date": "1839-01-01T00:00:00Z",
+    "identifier": "poeticalworksofp01shelrich",
+    "language": "eng",
+    "openlibrary_work": "OL14853463W",
+    "possible-copyright-status": "NOT_IN_COPYRIGHT",
+    "title": "The poetical works of Percy Bysshe Shelley"
+   },
+   {
+    "date": "1861-01-01T00:00:00Z",
+    "identifier": "poeticalworksofpshel00rich",
+    "language": "eng",
+    "openlibrary_work": "OL14853463W",
+    "possible-copyright-status": "NOT_IN_COPYRIGHT",
+    "title": "The poetical works of Percy Bysshe Shelley"
+   },
+   {
+    "date": "1878-01-01T00:00:00Z",
+    "identifier": "poeticalworksofp02shel_0",
+    "language": "eng",
+    "openlibrary_work": "OL14853463W",
+    "title": "The poetical works of Percy Bysshe Shelley"
+   },
+   {
+    "date": "1889-01-01T00:00:00Z",
+    "identifier": "lifeworksofpierr00macguoft",
+    "language": "eng",
+    "openlibrary_work": "OL16760989W",
+    "possible-copyright-status": "NOT_IN_COPYRIGHT",
+    "title": "Life and works of Pierre Larivey"
+   },
+   {
+    "date": "1833-01-01T00:00:00Z",
+    "identifier": "lastman00shelgoog",
+    "language": "English",
+    "openlibrary_work": "OL450124W",
+    "possible-copyright-status": "NOT_IN_COPYRIGHT",
+    "title": "The Last Man"
+   },
+   {
+    "date": "1901-01-01T00:00:00Z",
+    "identifier": "completepoetica07woodgoog",
+    "language": "eng",
+    "openlibrary_work": "OL14853463W",
+    "possible-copyright-status": "NOT_IN_COPYRIGHT",
+    "title": "The complete poetical works of Percy Bysshe Shelley"
+   },
+   {
+    "date": "1900-01-01T00:00:00Z",
+    "identifier": "parsonageporchsex00gilm",
+    "language": "eng",
+    "openlibrary_work": "OL7716687W",
+    "possible-copyright-status": "NOT_IN_COPYRIGHT",
+    "title": "The parsonage porch; seven stories from a clergyman's note-book"
+   },
+   {
+    "date": "1913-01-01T00:00:00Z",
+    "identifier": "selectedpoemsofp00shel",
+    "language": "eng",
+    "openlibrary_work": "OL14853463W",
+    "possible-copyright-status": "NOT_IN_COPYRIGHT",
+    "title": "Selected poems of Percy Bysshe Shelley"
+   },
+   {
+    "date": "1845-01-01T00:00:00Z",
+    "identifier": "ofppoeticalworks00shelrich",
+    "language": "eng",
+    "openlibrary_work": "OL14853463W",
+    "possible-copyright-status": "NOT_IN_COPYRIGHT",
+    "title": "The poetical works of Percy Bysshe Shelley : with some remarks on the poetical faculty and its influence on human destiny, embracing a biographical and critical notice"
+   },
+   {
+    "date": "1895-01-01T00:00:00Z",
+    "identifier": "produktionundko00frangoog",
+    "language": "ger",
+    "openlibrary_work": "OL1550151W",
+    "possible-copyright-status": "NOT_IN_COPYRIGHT",
+    "title": "Produktion und Konsumtion in der Volkswirtschaft"
+   },
+   {
+    "date": "1912-01-01T00:00:00Z",
+    "identifier": "poemsincludingma00sheluoft",
+    "language": "eng",
+    "openlibrary_work": "OL14853463W",
+    "possible-copyright-status": "NOT_IN_COPYRIGHT",
+    "title": "Poems, including materials never before printed in any edition of the poems;"
+   },
+   {
+    "date": "1898-01-01T00:00:00Z",
+    "identifier": "bevlkerungsleh00firc",
+    "language": "ger",
+    "openlibrary_work": "OL1550920W",
+    "title": "Bevölkerungslehre und Bevölkerungspolitik"
+   },
+   {
+    "date": "1886-01-01T00:00:00Z",
+    "identifier": "strangecaseofdrj00stevrich",
+    "language": "eng",
+    "openlibrary_work": "OL24156W",
+    "possible-copyright-status": "NOT_IN_COPYRIGHT",
+    "title": "Strange case of Dr. Jekyll and Mr. Hyde"
+   },
+   {
+    "date": "1849-01-01T00:00:00Z",
+    "identifier": "ghostseer00schigoog",
+    "language": "English",
+    "openlibrary_work": "OL207626W",
+    "possible-copyright-status": "NOT_IN_COPYRIGHT",
+    "title": "The Ghost-seer!"
+   },
+   {
+    "date": "1901-01-01T00:00:00Z",
+    "identifier": "completepoetical00sheliala",
+    "language": "eng",
+    "openlibrary_work": "OL14853463W",
+    "possible-copyright-status": "NOT_IN_COPYRIGHT",
+    "title": "The complete poetical works of Percy Bysshe Shelley"
+   },
+   {
+    "date": "1897-01-01T00:00:00Z",
+    "identifier": "draculabr00stokuoft",
+    "language": "eng",
+    "openlibrary_work": "OL85892W",
+    "possible-copyright-status": "NOT_IN_COPYRIGHT",
+    "title": "Dracula"
+   },
+   {
+    "date": "1889-01-01T00:00:00Z",
+    "identifier": "versificationpo00meadgoog",
+    "language": "English",
+    "openlibrary_work": "OL15268669W",
+    "possible-copyright-status": "NOT_IN_COPYRIGHT",
+    "title": "The Versification of Pope in Its Relations to the Seventeenth Century ..."
+   },
+   {
+    "date": "1902-01-01T00:00:00Z",
+    "identifier": "worksofppoeticalshelrich",
+    "language": "eng",
+    "openlibrary_work": "OL14853463W",
+    "possible-copyright-status": "NOT_IN_COPYRIGHT",
+    "title": "The poetical works of Percy Bysshe Shelley : Reprinted from the early editions, with memoir, explanatory notes, &c"
+   },
+   {
+    "date": "1897-01-01T00:00:00Z",
+    "identifier": "dracula00stok",
+    "language": "eng",
+    "openlibrary_work": "OL85892W",
+    "title": "Dracula"
+   },
+   {
+    "date": "1893-01-01T00:00:00Z",
+    "identifier": "worksofp00shelpoeticalrich",
+    "language": "eng",
+    "openlibrary_work": "OL14853463W",
+    "possible-copyright-status": "NOT_IN_COPYRIGHT",
+    "title": "The poetical works of Percy Bysshe Shelley"
+   },
+   {
+    "date": "1873-01-01T00:00:00Z",
+    "identifier": "worksofp00poeticalshelrich",
+    "language": "eng",
+    "openlibrary_work": "OL14853463W",
+    "possible-copyright-status": "NOT_IN_COPYRIGHT",
+    "title": "The poetical works of Percy Bysshe Shelley"
+   },
+   {
+    "date": "1900-01-01T00:00:00Z",
+    "identifier": "strangecaseofd00stevuoft",
+    "language": "eng",
+    "openlibrary_work": "OL24156W",
+    "possible-copyright-status": "NOT_IN_COPYRIGHT",
+    "title": "Strange case of Dr. Jekyll and Mr. Hyde : with other fables and the misadventures of John Nicholson"
+   }
+  ]
+ }
+}

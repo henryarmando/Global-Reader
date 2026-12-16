@@ -1,0 +1,37 @@
+{
+  "https://en.wikisource.org/w/api.php?action=query&format=json&formatversion=2&maxlag=5&list=search&srsearch=yellow+wallpaper&srnamespace=0&srlimit=50&srprop=": {
+    "file": "search-yellow-wallpaper.json",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8"
+  },
+  "https://en.wikisource.org/w/api.php?action=query&format=json&formatversion=2&maxlag=5&titles=The+Yellow+Wall+Paper%7CPaul%27s+Case%7CThe+Last+of+the+Masters%7CRuffian%27s+Wife%7CThe+Heart+of+the+Dragon%7CQuality+Inns+Intl.%2C+Inc.+v.+McDonald%27s+Corp.&redirects=1&prop=revisions%7Ccategories%7Cpageprops%7Cinfo&rvprop=content%7Ctimestamp&rvslots=main&cllimit=max": {
+    "file": "works-yellow-wallpaper-search.json",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8"
+  },
+  "https://en.wikisource.org/w/api.php?action=query&format=json&formatversion=2&maxlag=5&titles=Index%3AThe+Yellow+Wall+Paper.djvu%7CIndex%3AQuality+Inns+v.+McDonald%27s.pdf%7CIndex%3AThe+Last+Of+The+Masters+By+Philip+Kindred+Dick.pdf&prop=categories&cllimit=max": {
+    "file": "indexes-yellow-wallpaper-search.json",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8"
+  },
+  "https://en.wikisource.org/w/api.php?action=query&format=json&formatversion=2&maxlag=5&titles=The+Yellow+Wall+Paper&redirects=1&prop=revisions%7Ccategories%7Cpageprops%7Cinfo&rvprop=content%7Ctimestamp&rvslots=main&cllimit=max": {
+    "file": "works-the-yellow-wall-paper.json",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8"
+  },
+  "https://en.wikisource.org/w/api.php?action=query&format=json&formatversion=2&maxlag=5&titles=Index%3AThe+Yellow+Wall+Paper.djvu&prop=categories&cllimit=max": {
+    "file": "indexes-the-yellow-wall-paper.json",
+    "status": 200,
+    "contentType": "application/json; charset=utf-8"
+  },
+  "https://ws-export.wmcloud.org/?lang=en&page=The+Yellow+Wall+Paper&format=epub-3": {
+    "file": "ws-export-the-yellow-wall-paper.epub",
+    "status": 200,
+    "contentType": "application/epub+zip"
+  },
+  "https://ws-export.wmcloud.org/?lang=en&page=No+Such+Work+000&format=epub-3": {
+    "file": "ws-export-no-such-work.html",
+    "status": 404,
+    "contentType": "text/html; charset=UTF-8"
+  }
+}

@@ -1,0 +1,850 @@
+{
+ "numFound": 43,
+ "start": 0,
+ "numFoundExact": true,
+ "num_found": 43,
+ "documentation_url": "https://openlibrary.org/dev/docs/api/search",
+ "q": "frankenstein ebook_access:public",
+ "offset": null,
+ "docs": [
+  {
+   "author_name": [
+    "Mary Shelley"
+   ],
+   "cover_i": 12356249,
+   "first_publish_year": 1818,
+   "key": "/works/OL450063W",
+   "title": "Frankenstein; or, The Modern Prometheus",
+   "subject": [
+    "Frankenstein (Fictitious character)",
+    "Frankenstein's monster (Fictitious character)",
+    "Fiction",
+    "Victor Frankenstein (Fictitious character)",
+    "Scientists",
+    "Monsters",
+    "Fiction, horror",
+    "Frankenstein (fictitious character), fiction",
+    "Physicians, fiction",
+    "British fiction (fictional works by one author)",
+    "Scientists, fiction",
+    "Geneva (Switzerland), fiction",
+    "Horror stories",
+    "Fiction, science fiction, general",
+    "Fiction, general",
+    "Horror tales",
+    "Frankenstein (Shelley, Mary Wollstonecraft)",
+    "English fiction",
+    "Fiction, gothic",
+    "Monsters, fiction",
+    "English literature",
+    "Shelley, Mary Wollstonecraft, 1797-1851",
+    "English fiction (collections), 19th century",
+    "Literature and fiction, horror and ghost stories",
+    "Readers",
+    "Science fiction, history and criticism",
+    "Horror tales, history and criticism",
+    "Monstrous",
+    "Novela",
+    "Horror fiction",
+    "British and irish fiction (fictional works by one author)",
+    "Fiction, historical, general",
+    "English Science fiction",
+    "English Horror tales",
+    "Scientists in literature",
+    "Monsters in literature",
+    "Science, experiments, fiction",
+    "Reincarnation",
+    "Fiction, science fiction, hard science fiction",
+    "Switzerland, fiction",
+    "Literature and fiction, women authors",
+    "Literature, history and criticism",
+    "Science fiction",
+    "Monstres",
+    "Classic science fiction",
+    "Horror and supernatural fiction",
+    "Classic fiction",
+    "Science in literature",
+    "Illustration",
+    "Gothic fiction",
+    "English language, juvenile literature",
+    "Frankenstein, Victor (Fictitious character) -- Fiction",
+    "Science & technology in literature",
+    "Literary styles & movements - fiction",
+    "English fiction & prose literature - general & miscellaneous - literary criticism",
+    "Horror literature - literary criticism",
+    "Shelley, mary wollstonecraft , 1797-1851",
+    "Classics",
+    "Horror",
+    "Gothic",
+    "Mary shelley",
+    "Mary wollstonecraft shelley",
+    "Women authors",
+    "Ya",
+    "Literature",
+    "Madness",
+    "Mad",
+    "Epistolary fiction",
+    "Drama (dramatic works by one author)",
+    "Gothic literature",
+    "Ghost",
+    "Young Adult",
+    "Juvenile fiction",
+    "Adaptations",
+    "Romans, nouvelles, etc. pour la jeunesse",
+    "Novela juvenil",
+    "Cient̕ficos",
+    "Monstruos",
+    "Ciencia-ficción"
+   ]
+  },
+  {
+   "author_name": [
+    "Mary Shelley"
+   ],
+   "cover_i": 7267770,
+   "first_publish_year": 1818,
+   "key": "/works/OL25595002W",
+   "title": "Mary Shelley's Frankenstein; or, the Modern Prometheus (1818 text)",
+   "subject": [
+    "Frankenstein, victor",
+    "Frankenstein's monster",
+    "Shelley, mary wollstonecraft , 1797-1851",
+    "Scientists",
+    "Scientists--fiction",
+    "Monsters",
+    "Monsters--fiction",
+    "Science in literature",
+    "Pr5397 .f7 2018d",
+    "823/.7",
+    "Frankestein (personaje ficticio)",
+    "Frankestein (personaje ficticio)--novela",
+    "Científicos",
+    "Científicos--novela",
+    "Monstruos",
+    "Monstruos--novela",
+    "Pr5397 .f7 2008e",
+    "Hl 4343",
+    "Women and literature--history",
+    "Women and literature--england--history--19th century",
+    "Horror tales, english--history and criticism",
+    "Monsters in literature",
+    "Pr5397.f73 m36 1996",
+    "Fiction, horror",
+    "Victor Frankenstein (Fictitious character)",
+    "Fiction",
+    "Frankenstein’s monster (Fictitious character)",
+    "Long Now Manual for Civilization",
+    "Women and literature",
+    "History",
+    "English Horror tales",
+    "History and criticism",
+    "Frankenstein (Shelley, Mary Wollstonecraft)",
+    "Medicine in Literature"
+   ]
+  },
+  {
+   "author_name": [
+    "Mary Shelley"
+   ],
+   "first_publish_year": 1816,
+   "key": "/works/OL41706747W",
+   "title": "Frankenstein"
+  },
+  {
+   "author_name": [
+    "Bram Stoker"
+   ],
+   "cover_i": 12216503,
+   "first_publish_year": 1897,
+   "key": "/works/OL85892W",
+   "title": "Dracula",
+   "subject": [
+    "English literature",
+    "Fiction",
+    "Horror",
+    "Horror stories",
+    "Horror tales",
+    "Monsters",
+    "Thriller",
+    "Vampires",
+    "Vampires in literature",
+    "Horror fiction",
+    "Irish authors",
+    "Epistolary novels",
+    "Romanians",
+    "British",
+    "Psychological fiction",
+    "Textbooks for foreign speakers",
+    "Readers for new literates",
+    "Romania, fiction",
+    "England, fiction",
+    "Vampires, fiction",
+    "Fiction, horror",
+    "Dracula, count (fictitious character), fiction",
+    "British and irish fiction (fictional works by one author)",
+    "Fiction, fantasy, general",
+    "Adaptations",
+    "Fiction, gothic",
+    "Dictionaries",
+    "French",
+    "German",
+    "Spanish",
+    "Literature",
+    "Stoker, bram, 1847-1912",
+    "Horror tales, history and criticism",
+    "Fiction, psychological",
+    "Fiction, historical, general",
+    "Film and video adaptations",
+    "English Horror tales",
+    "History and criticism",
+    "County Dracula (Fictitious character)",
+    "Vampiros",
+    "Novela",
+    "Dracula (Personaje literario)",
+    "18.05 English literature",
+    "Count Dracula (Fictional character)",
+    "Fiction, ghost",
+    "Literature, study and teaching",
+    "Irish fiction",
+    "Dracula (Stoker)",
+    "Dracula i litteraturen",
+    "Dracula (Stoker, Bram)",
+    "Literary criticism",
+    "Gothic literature",
+    "British and irish drama (dramatic works by one author)",
+    "Dracula, count (fictitious character), drama",
+    "English language, rhetoric",
+    "Fantasy, horror",
+    "Drama",
+    "Romans, nouvelles",
+    "Classics",
+    "Action & adventure",
+    "Temples",
+    "Legends",
+    "Religion",
+    "Long Now Manual for Civilization",
+    "Criticism and interpretation",
+    "Hypnotisme",
+    "Roman",
+    "Film adaptations",
+    "Sobrenatural",
+    "Gothic Art",
+    "Fiction, general",
+    "Gothic Horror",
+    "Treasure troves",
+    "Pirates",
+    "Adventure stories",
+    "Piratas",
+    "Aventuras",
+    "Relatos de aventura"
+   ]
+  },
+  {
+   "author_name": [
+    "Mary Wollstonecraft Shelley"
+   ],
+   "cover_i": 15288902,
+   "first_publish_year": 2008,
+   "key": "/works/OL45991980W",
+   "title": "Frankenstein"
+  },
+  {
+   "author_name": [
+    "Mary Shelley"
+   ],
+   "cover_i": 882662,
+   "first_publish_year": 1826,
+   "key": "/works/OL450124W",
+   "title": "The Last Man",
+   "subject": [
+    "Fiction",
+    "Plague",
+    "Twenty-first century",
+    "End of the world",
+    "British and irish fiction (fictional works by one author)",
+    "Fiction, fantasy, general",
+    "Fiction, science fiction, general",
+    "English literature",
+    "Twenty-first century -- Fiction",
+    "End of the world -- Fiction",
+    "Plague -- Fiction",
+    "Long Now Manual for Civilization",
+    "Fiction, general",
+    "Science fiction",
+    "Epidemics -- Fiction"
+   ]
+  },
+  {
+   "author_name": [
+    "Alfred V. Frankenstein"
+   ],
+   "first_publish_year": 1925,
+   "key": "/works/OL31100754W",
+   "title": "Syncopating Saxophones"
+  },
+  {
+   "author_name": [
+    "Kuno Frankenstein"
+   ],
+   "cover_i": 6487055,
+   "first_publish_year": 1896,
+   "key": "/works/OL11388431W",
+   "title": "Der Arbeiterschutz",
+   "subject": [
+    "Labor and laboring classes"
+   ]
+  },
+  {
+   "author_name": [
+    "Johannes von Frankenstein"
+   ],
+   "cover_i": 5858677,
+   "first_publish_year": 1882,
+   "key": "/works/OL7838053W",
+   "title": "Der Kreuziger des Johannes von Frankenstein"
+  },
+  {
+   "author_name": [
+    "Kuno Frankenstein"
+   ],
+   "cover_i": 6176901,
+   "first_publish_year": 1894,
+   "key": "/works/OL7842396W",
+   "title": "Vierteljahrsschrift für Staats-und Volkswirtschaft für Litteratur und .."
+  },
+  {
+   "author_name": [
+    "John Frankenstein"
+   ],
+   "cover_i": 6830263,
+   "first_publish_year": 1864,
+   "key": "/works/OL15867721W",
+   "title": "American art: its awful altitude",
+   "subject": [
+    "American Art"
+   ]
+  },
+  {
+   "author_name": [
+    "John Frankenstein"
+   ],
+   "cover_i": 6884050,
+   "first_publish_year": 1864,
+   "key": "/works/OL16073657W",
+   "title": "American art: its awful altitude",
+   "subject": [
+    "American Art"
+   ]
+  },
+  {
+   "author_name": [
+    "John Frankenstein"
+   ],
+   "cover_i": 6879559,
+   "first_publish_year": 1864,
+   "key": "/works/OL16047626W",
+   "title": "American art: its awful altitude",
+   "subject": [
+    "American Art"
+   ]
+  },
+  {
+   "author_name": [
+    "John Frankenstein"
+   ],
+   "cover_i": 6853638,
+   "first_publish_year": 1864,
+   "key": "/works/OL15924450W",
+   "title": "American art: its awful altitude",
+   "subject": [
+    "American Art"
+   ]
+  },
+  {
+   "author_name": [
+    "Carl Frankenstein"
+   ],
+   "cover_i": 9656169,
+   "first_publish_year": 1927,
+   "key": "/works/OL1576208W",
+   "title": "Franz Joseph Molitors Metaphysische Geschichtsphilosophie"
+  },
+  {
+   "author_name": [
+    "Mary Shelley"
+   ],
+   "first_publish_year": 1921,
+   "key": "/works/OL43203415W",
+   "title": "frankenstein"
+  },
+  {
+   "author_name": [
+    "Mary Shelley"
+   ],
+   "cover_i": 6011616,
+   "first_publish_year": 1823,
+   "key": "/works/OL24218871W",
+   "title": "Frankenstein - 2/2"
+  },
+  {
+   "author_name": [
+    "Mrs Shelley"
+   ],
+   "cover_i": 14964606,
+   "first_publish_year": 1888,
+   "key": "/works/OL35323911W",
+   "title": "Frankenstein. Or The Modern Prometheus."
+  },
+  {
+   "author_name": [
+    "Mary Wollstonecraft Shelley"
+   ],
+   "key": "/works/OL46170599W",
+   "title": "Frankenstein, ou le Prométhée moderne Volume 1 (of 3)"
+  },
+  {
+   "author_name": [
+    "Mary Wollstonecraft Shelley"
+   ],
+   "cover_i": 15722179,
+   "key": "/works/OL47073201W",
+   "title": "Frankenstein, ou le Prométhée moderne Volume 3 (of 3)"
+  },
+  {
+   "author_name": [
+    "Mary Wollstonecraft Shelley"
+   ],
+   "cover_i": 15720614,
+   "key": "/works/OL47072183W",
+   "title": "Frankenstein, ou le Prométhée moderne Volume 2 (of 3)"
+  },
+  {
+   "author_name": [
+    "Robert Louis Stevenson"
+   ],
+   "cover_i": 295773,
+   "first_publish_year": 1875,
+   "key": "/works/OL24156W",
+   "title": "The Strange Case of Dr. Jekyll and Mr. Hyde",
+   "subject": [
+    "Fiction",
+    "Physicians",
+    "Physicians in fiction",
+    "Multiple personality in fiction",
+    "Multiple personality",
+    "Self-experimentation in medicine in fiction",
+    "Self-experimentation in medicine",
+    "Ficción",
+    "Médicos",
+    "Novela de terror",
+    "Personalidad múltiple",
+    "Supernatural in fiction",
+    "Supernatural",
+    "Horror stories",
+    "Horror fiction",
+    "Conduct of life",
+    "London (England)",
+    "Science Fiction & Fantasy",
+    "England in fiction",
+    "Scottish Horror tales",
+    "Mystery and detective stories",
+    "Horror",
+    "Classic Literature",
+    "Open Library Staff Picks",
+    "open_syllabus_project",
+    "Conduct of life in fiction",
+    "Juvenile fiction",
+    "History and criticism",
+    "Horror tales",
+    "English fiction",
+    "Social conditions",
+    "Good and evil",
+    "Strange case of Dr. Jekyll and Mr. Hyde (Stevenson, Robert Louis)",
+    "Paranormal fiction",
+    "Allegories",
+    "British and irish fiction (fictional works by one author)",
+    "Jekyll, doctor (fictitious character), fiction",
+    "Physicians, fiction",
+    "England, fiction",
+    "London (england), fiction",
+    "Fiction, horror",
+    "Fiction, psychological",
+    "Fiction, short stories (single author)",
+    "Children's fiction",
+    "Supernatural, fiction",
+    "Good and evil, fiction",
+    "English literature",
+    "Military, medieval",
+    "History",
+    "Frankenstein (fictitious character), fiction",
+    "Geneva (switzerland), fiction",
+    "Scientists, fiction",
+    "English Horror tales",
+    "Short stories",
+    "Children: Grades 4-6",
+    "Bien y mal",
+    "Novela",
+    "Graphic novels",
+    "Comic books, strips, etc.",
+    "Psychological fiction",
+    "Monsters",
+    "Science fiction",
+    "Inglés (Lengua)",
+    "Lecturas adaptadas",
+    "Textos para extranjeros",
+    "English",
+    "Modern Literature",
+    "Medicine, fiction",
+    "British and irish drama (dramatic works by one author)",
+    "Adaptations",
+    "Comic books, strips",
+    "Comics & graphic novels, horror",
+    "Comics & graphic novels, literary",
+    "Russian language materials",
+    "Poésie française",
+    "Anthologies",
+    "Gothic fiction (Literary genre), English",
+    "Médecins",
+    "Romans, nouvelles",
+    "Personnalité multiple",
+    "Récits d'horreur",
+    "Murderers",
+    "Spanish language materials",
+    "Asesinos",
+    "Novela juvenil",
+    "Cuentos de terror",
+    "Self-experiment in medicine",
+    "Long Now Manual for Civilization",
+    "London (England) -- Fiction",
+    "Physicians -- Fiction",
+    "Self-experimentation in medicine -- Fiction",
+    "Multiple personality -- Fiction",
+    "Fiction, thrillers, suspense"
+   ]
+  },
+  {
+   "author_name": [
+    "Percy Bysshe Shelley"
+   ],
+   "cover_i": 8231548,
+   "first_publish_year": 1800,
+   "key": "/works/OL14853463W",
+   "title": "Poems",
+   "subject": [
+    "Children's poetry, English",
+    "English Manuscripts",
+    "English poetry",
+    "Facsimiles",
+    "German poetry",
+    "Manuscripts",
+    "Notebooks, sketchbooks",
+    "Poetry",
+    "Textual Criticism",
+    "Translations into Chinese",
+    "Agriculture",
+    "Gedichten",
+    "Engels",
+    "English Poets",
+    "Cultural studies",
+    "Poetry & poets: 19th century",
+    "Social history",
+    "Works by individual poets: 19th century",
+    "c 1800 to c 1900",
+    "Shelley, Percy Bysshe, 1792-1822",
+    "English",
+    "Literature: Classics",
+    "United Kingdom, Great Britain",
+    "English, Irish, Scottish, Welsh",
+    "General",
+    "Literary Criticism & Collections / General",
+    "Texts",
+    "Poetry (poetic works by one author)",
+    "Shelley, percy bysshe, 1792-1822, manuscripts",
+    "Manuscripts, facsimiles",
+    "Shelley, mary wollstonecraft, 1797-1851",
+    "British and irish fiction (fictional works by one author)",
+    "Littérature",
+    "Critique et interprétation",
+    "Histoire et critique",
+    "English Horror tales",
+    "Fiction",
+    "Scientists",
+    "English Science fiction",
+    "Monsters",
+    "Operas, librettos",
+    "English literature",
+    "Natural history",
+    "Outdoor books",
+    "Criticism and interpretation",
+    "Poésie anglaise",
+    "Library",
+    "Autographs",
+    "Shelley-Rolls, John Courton Edward, Sir, Bart, 1871-",
+    "Cats",
+    "Portraits"
+   ]
+  },
+  {
+   "author_name": [
+    "Jamie Rix"
+   ],
+   "cover_i": 11308437,
+   "first_publish_year": 1996,
+   "key": "/works/OL6037333W",
+   "title": "Fearsome Tales for Fiendish Kids",
+   "subject": [
+    "brain surgery",
+    "trolls",
+    "wolf",
+    "trumpet",
+    "lightning",
+    "Luftwaffe",
+    "shoe",
+    "witch doctor",
+    "cleats",
+    "thumb",
+    "Mafia",
+    "theft",
+    "supernova",
+    "giant",
+    "God",
+    "Son of God",
+    "moribund",
+    "cat",
+    "con artist",
+    "picnic",
+    "scrumping",
+    "shotgun",
+    "cider",
+    "butterfly",
+    "bedtime",
+    "chocolate",
+    "sewing",
+    "matchstick",
+    "bedroom",
+    "jack in a box",
+    "joke shop",
+    "Short stories",
+    "Horror stories",
+    "Children's fiction",
+    "Royalty",
+    "Sun",
+    "Ghost",
+    "Drawing",
+    "Magic"
+   ]
+  },
+  {
+   "author_name": [
+    "Friedrich Schiller"
+   ],
+   "cover_i": 14355673,
+   "first_publish_year": 1795,
+   "key": "/works/OL207626W",
+   "title": "Geisterseher",
+   "subject": [
+    "Continental european fiction (fictional works by one author)",
+    "Paranormal fiction"
+   ]
+  },
+  {
+   "author_name": [
+    "Mary Shelley"
+   ],
+   "cover_i": 1802492,
+   "first_publish_year": 1830,
+   "key": "/works/OL449981W",
+   "title": "The Fortunes Of Perkin Warbeck A Romance",
+   "subject": [
+    "Great britain, fiction",
+    "Fiction, historical, general",
+    "Fiction",
+    "Pretenders to the throne",
+    "Impostors and imposture",
+    "History",
+    "Romans, nouvelles",
+    "Histoire",
+    "Prétendants au trône"
+   ]
+  },
+  {
+   "author_name": [
+    "Friedrich Quehl"
+   ],
+   "cover_i": 6662517,
+   "first_publish_year": 1922,
+   "key": "/works/OL15434097W",
+   "title": "Adolf Bartels"
+  },
+  {
+   "author_name": [
+    "American Film Institute"
+   ],
+   "cover_i": 7884139,
+   "first_publish_year": 1975,
+   "key": "/works/OL17597290W",
+   "title": "American Film",
+   "subject": [
+    "Films",
+    "Movies",
+    "History",
+    "Journal",
+    "Periodicals",
+    "Movie Magazines",
+    "Magazines",
+    "Motion pictures"
+   ]
+  },
+  {
+   "author_name": [
+    "Dawn Morpurgo"
+   ],
+   "cover_i": 10881488,
+   "first_publish_year": 1997,
+   "key": "/works/OL22670145W",
+   "title": "Siren's Silence",
+   "subject": [
+    "poetry",
+    "art",
+    "poetry journals",
+    "poetry periodicals",
+    "multi-media",
+    "Experimental poetry",
+    "Photography"
+   ]
+  },
+  {
+   "author_name": [
+    "John Macgillivray"
+   ],
+   "cover_i": 8304379,
+   "first_publish_year": 1889,
+   "key": "/works/OL18097180W",
+   "title": "Life and works of Pierre Larivey ..."
+  },
+  {
+   "author_name": [
+    "MacGillivray, John"
+   ],
+   "cover_i": 7203451,
+   "first_publish_year": 1889,
+   "key": "/works/OL16760989W",
+   "title": "Life and works of Pierre Larivey"
+  },
+  {
+   "author_name": [
+    "Julius Lehr"
+   ],
+   "cover_i": 9496731,
+   "first_publish_year": 1895,
+   "key": "/works/OL1550151W",
+   "title": "Produktion und Konsumtion",
+   "subject": [
+    "Economics",
+    "Bibliography",
+    "Consumption (Economics)"
+   ]
+  },
+  {
+   "author_name": [
+    "William Edward Mead"
+   ],
+   "cover_i": 6233462,
+   "first_publish_year": 1889,
+   "key": "/works/OL15268669W",
+   "title": "The Versification of Pope in Its Relations to the Seventeenth Century ..",
+   "subject": [
+    "Versification"
+   ]
+  },
+  {
+   "author_name": [
+    "Bradley Gilman"
+   ],
+   "cover_i": 2518879,
+   "first_publish_year": 1900,
+   "key": "/works/OL7716687W",
+   "title": "The Parsonage Porch",
+   "subject": [
+    "Clergy in fiction",
+    "Clergy",
+    "Fiction"
+   ]
+  },
+  {
+   "author_name": [
+    "Fircks, Arthur Richard Guido Hans Theodor Frieherr von."
+   ],
+   "cover_i": 7066897,
+   "first_publish_year": 1898,
+   "key": "/works/OL1550920W",
+   "title": "Bevölkerungslehre und Bevölkerungspolitik",
+   "subject": [
+    "Population",
+    "Bibliography"
+   ]
+  },
+  {
+   "author_name": [
+    "Verein für Sozialpolitik."
+   ],
+   "cover_i": 6488543,
+   "first_publish_year": 1892,
+   "key": "/works/OL11907879W",
+   "title": "Die Verhältnisse der Landarbeiter in Deutschland",
+   "subject": [
+    "Agricultural laborers",
+    "Statistics"
+   ]
+  },
+  {
+   "author_name": [
+    "Joannes Georgius Graevius"
+   ],
+   "cover_i": 7890797,
+   "first_publish_year": 1716,
+   "key": "/works/OL17606021W",
+   "title": "Collectio dissertationum rarissimarum historico-philologicarum ...",
+   "subject": [
+    "Ancient History",
+    "Philology",
+    "Classical philology"
+   ]
+  },
+  {
+   "author_name": [
+    "Verein für Sozialpolitik"
+   ],
+   "cover_i": 7187591,
+   "first_publish_year": 1892,
+   "key": "/works/OL15507324W",
+   "title": "Die Verhältnisse der Landarbeiter in Deutschland",
+   "subject": [
+    "Statistics",
+    "Agricultural laborers"
+   ]
+  },
+  {
+   "author_name": [
+    "Verein für Sozialpolitik"
+   ],
+   "cover_i": 7187588,
+   "first_publish_year": 1892,
+   "key": "/works/OL15492777W",
+   "title": "Die Verhältnisse der Landarbeiter in Deutschland",
+   "subject": [
+    "Statistics",
+    "Agricultural laborers"
+   ]
+  },
+  {
+   "author_name": [
+    "Merrick, Leonard"
+   ],
+   "cover_i": 9946984,
+   "first_publish_year": 1920,
+   "key": "/works/OL15636608W",
+   "title": "The man who understood women, and other stories"
+  }
+ ]
+}
