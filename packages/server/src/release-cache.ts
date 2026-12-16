@@ -2,7 +2,9 @@
 // languages, Scanlation Group or sort filters what the server already has
 // instead of asking the Source again. A Source like MangaDex needs several
 // paged feed requests per Listing, and asking on every filter change ran into
-// its rate limit and timeouts.
+// its rate limit and timeouts. Past the fresh window the kept Releases still
+// answer at once while fresh ones are asked for in the background, so an old
+// Chapter List shows immediately and the next look shows the new one.
 import type { Release } from "@global-reader/domain";
 import { ListingNotFoundError, type Connector } from "./connectors/connector";
 import { systemClock, type Clock } from "./connectors/rate-limiter";
@@ -10,7 +12,10 @@ import { systemClock, type Clock } from "./connectors/rate-limiter";
 export interface ReleaseCacheTiming {
   /** How long Releases are used without asking the Source again. */
   freshForMs: number;
-  /** How long old Releases stand in when asking again fails. */
+  /**
+   * How long old Releases answer at once while fresh ones are asked for in the
+   * background, and stand in when asking again fails. Older ones are waited past.
+   */
   keepForMs: number;
 }
 
@@ -27,15 +32,26 @@ export class ReleaseCache {
   ) {}
 
   /**
-   * A Listing's Releases: kept ones while fresh, else asked for (once, however
-   * many callers wait). When asking fails, Releases kept from before are used
-   * rather than none; with none kept, the failure is the caller's.
+   * A Listing's Releases: kept ones while fresh; kept ones past that, while fresh
+   * ones are asked for in the background; else asked for and waited on. A
+   * Source is asked once however many callers wait. When asking fails,
+   * Releases kept from before are used rather than none; with none kept, the
+   * failure is the caller's.
    */
   releases(connector: Connector, listingId: string): Promise<Release[]> {
     const key = `${connector.source.id}\u0000${listingId}`;
-    const now = this.clock.now();
+    const age = (kept: { fetchedAt: number }) => this.clock.now() - kept.fetchedAt;
     const kept = this.#kept.get(key);
-    if (kept && now - kept.fetchedAt < this.timing.freshForMs) return Promise.resolve(kept.releases);
+    if (kept && age(kept) < this.timing.freshForMs) return Promise.resolve(kept.releases);
+    if (kept && age(kept) < this.timing.keepForMs) {
+      // Old but usable: answer now; the refresh's failure keeps these.
+      this.#ask(connector, listingId, key).catch(() => {});
+      return Promise.resolve(kept.releases);
+    }
+    return this.#ask(connector, listingId, key);
+  }
+
+  #ask(connector: Connector, listingId: string, key: string): Promise<Release[]> {
     const asking = this.#asking.get(key);
     if (asking) return asking;
 
@@ -49,8 +65,11 @@ export class ReleaseCache {
       .catch((error: unknown) => {
         const old = this.#kept.get(key);
         // A Listing the Source no longer has is gone, not just slow to answer.
-        const gone = error instanceof ListingNotFoundError;
-        if (old && !gone && this.clock.now() - old.fetchedAt < this.timing.keepForMs) return old.releases;
+        if (error instanceof ListingNotFoundError) {
+          this.#kept.delete(key);
+          throw error;
+        }
+        if (old && this.clock.now() - old.fetchedAt < this.timing.keepForMs) return old.releases;
         throw error;
       })
       .finally(() => this.#asking.delete(key));

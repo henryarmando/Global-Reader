@@ -81,12 +81,15 @@ export function NextChapter({
   titleId,
   next,
   unsure,
+  finding,
   onRetry,
 }: {
   titleId: Title["id"];
   next?: ChapterListRow;
   /** No next Chapter was found while a Source wasn't answering. */
   unsure?: boolean;
+  /** The Chapter List hasn't answered yet, so the next Chapter isn't known. */
+  finding?: boolean;
   onRetry?: () => void;
 }) {
   if (next && isExternal(next.chosen)) {
@@ -104,6 +107,7 @@ export function NextChapter({
       </a>
     );
   }
+  if (finding) return <>Looking for the next Chapter…</>;
   if (!unsure) return <>This is the last Chapter so far.</>;
   return (
     <>

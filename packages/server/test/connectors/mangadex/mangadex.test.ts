@@ -123,6 +123,63 @@ describe("MangaDex Releases", () => {
   });
 });
 
+describe("MangaDex Chapter List speed", () => {
+  /** The saved English feed of The Ancient Magus' Bride, as if MangaDex had `total` chapters over several pages. */
+  function longFeed(total: number) {
+    const feedOf = (url: string) => new URL(url).searchParams;
+    const saved = replayFetch();
+    return async (url: string): Promise<{ offset: number; body: { data: { id: string }[] } & Record<string, unknown> }> => {
+      const offset = Number(feedOf(url).get("offset"));
+      const first = (await (await saved.fetch(url.replace(/offset=\d+/, "offset=0"))).json()) as {
+        data: { id: string }[];
+      };
+      // Each later page holds one saved chapter, so the order the pages are put together in shows.
+      const data = offset === 0 ? first.data : [first.data[offset / 500]!];
+      return { offset, body: { ...first, data, offset, total } };
+    };
+  }
+
+  it("asks for the remaining feed pages together once the first page gives the total, keeping their order", async () => {
+    const page = longFeed(1500);
+    const events: string[] = [];
+    let thirdStarted!: () => void;
+    const third = new Promise<void>((resolve) => (thirdStarted = resolve));
+    const connector = createMangaDexConnector({
+      clock: fakeClock(),
+      fetch: async (url) => {
+        const { offset, body } = await page(url);
+        events.push(`start ${offset}`);
+        if (offset === 1000) thirdStarted();
+        // The second page is slow: it answers only once the third has been asked for.
+        if (offset === 500) await Promise.race([third, new Promise((resolve) => setTimeout(resolve, 200))]);
+        events.push(`finish ${offset}`);
+        return Response.json(body);
+      },
+    });
+    const releases = await connector.getReleases(MAGUS_BRIDE, { languages: ["en"] });
+    expect(events).toEqual(["start 0", "finish 0", "start 500", "start 1000", "finish 1000", "finish 500"]);
+    // The first page's Releases, then the second page's chapter, then the third's.
+    expect(releases).toHaveLength(129);
+    expect(releases.slice(-2).map((r) => r.id)).toEqual([releases[1]!.id, releases[2]!.id]);
+  });
+
+  it("keeps the feed pages within 5 requests a second", async () => {
+    const page = longFeed(4000);
+    const clock = fakeClock();
+    const started: number[] = [];
+    const connector = createMangaDexConnector({
+      clock,
+      fetch: async (url) => {
+        started.push(clock.now());
+        return Response.json((await page(url)).body);
+      },
+    });
+    await connector.getReleases(MAGUS_BRIDE, { languages: ["en"] });
+    expect(started).toHaveLength(8);
+    for (let i = 5; i < started.length; i++) expect(started[i]! - started[i - 5]!).toBeGreaterThanOrEqual(1000);
+  });
+});
+
 describe("MangaDex External Releases", () => {
   // Chainsaw Man's first English Chapter on MangaDex: a link to MANGA Plus, and one to VIZ.
   const MANGA_PLUS_CHAPTER = "a59b7d15-50f0-4534-b7e1-e8f1e0db8695";
@@ -224,6 +281,31 @@ describe("MangaDex Release content through MangaDex@Home", () => {
     await connector.getReleaseContent(FIRST_EN_CHAPTER);
     await connector.getReleaseContent(FIRST_EN_CHAPTER);
     expect(requests.filter((r) => r.url.includes("/at-home/server/"))).toHaveLength(1);
+  });
+
+  it("asks for a Chapter's node once when its pages are asked for together", async () => {
+    const { connector, requests } = connect();
+    await Promise.all([connector.getReleaseContent(FIRST_EN_CHAPTER), connector.getReleaseContent(FIRST_EN_CHAPTER)]);
+    expect(requests.filter((r) => r.url.includes("/at-home/server/"))).toHaveLength(1);
+  });
+
+  it("asks for a fresh node once when several pages fail on the same node together", async () => {
+    const tried = new Set<string>();
+    const { connector, requests } = connect({
+      override: (r) => {
+        if (!r.url.startsWith(NODE)) return undefined;
+        // Each page fails on its first try; the saved first page stands in for every page after that.
+        if (!tried.has(r.url)) {
+          tried.add(r.url);
+          return new Response("Bad Gateway", { status: 502 });
+        }
+        return r.url === FIRST_PAGE ? undefined : new Response(new Uint8Array([0xff, 0xd8, 0xff]), { headers: { "content-type": "image/jpeg" } });
+      },
+    });
+    const content = await connector.getReleaseContent(FIRST_EN_CHAPTER);
+    if (content.kind !== "image") throw new Error("expected image pages");
+    await Promise.all(content.pages.slice(0, 3).map((page) => connector.fetchImage!(page.url)));
+    expect(requests.filter((r) => r.url.includes("/at-home/server/"))).toHaveLength(2);
   });
 
   it("refuses to fetch images from anywhere but MangaDex's image hosts", async () => {

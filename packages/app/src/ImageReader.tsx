@@ -43,7 +43,8 @@ const DOUBLE_TAP_ZOOM = 2;
 
 /** What the image reader needs about the Chapter it shows. */
 export interface ImageChapter {
-  mediaType: MediaType;
+  /** The Title's Media Type, once its details have answered; it sets the default page order. */
+  mediaType?: MediaType;
   pages: ImageChapterContent["pages"];
   /** The Chapter List row this Release is in, when the Chapter List shows it. */
   row?: ChapterListRow;
@@ -51,6 +52,8 @@ export interface ImageChapter {
   next?: ChapterListRow;
   /** No next Chapter was found while a Source wasn't answering. */
   nextUnsure?: boolean;
+  /** The Chapter List hasn't answered yet. */
+  findingNext?: boolean;
   /** Asks again for the next Chapter. */
   findNext?: () => void;
   sources: Map<string, Source>;
@@ -177,7 +180,10 @@ function Pages({
   const landscape = useLandscapeTouch();
   const layout: ImageLayout =
     settings.imageLayout === "single" && settings.spreadInLandscape && landscape ? "spread" : settings.imageLayout;
-  const direction = readingDirectionFor({ id: titleId, mediaType: chapter.mediaType }, settings.readingDirections);
+  // Until the Title's details answer, a page order I chose for it still holds; otherwise left to right.
+  const direction = chapter.mediaType
+    ? readingDirectionFor({ id: titleId, mediaType: chapter.mediaType }, settings.readingDirections)
+    : (settings.readingDirections[titleId] ?? "ltr");
 
   const [page, setPage] = useState(chapter.startPage);
   useEffect(() => onPageChange?.(page), [page]);
@@ -373,7 +379,13 @@ function Pages({
       )}
       {(atEnd || layout === "scroll") && (
         <p className="chapter-end">
-          <NextChapter titleId={titleId} next={next} unsure={chapter.nextUnsure} onRetry={chapter.findNext} />
+          <NextChapter
+            titleId={titleId}
+            next={next}
+            unsure={chapter.nextUnsure}
+            finding={chapter.findingNext}
+            onRetry={chapter.findNext}
+          />
         </p>
       )}
       {layout === "scroll" && carryOnTo && next && (
