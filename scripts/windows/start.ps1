@@ -1,16 +1,19 @@
 # Starts the Global Reader server if it isn't running, then opens the app in
 # its own window. The "Global Reader" desktop shortcut runs this.
+# The server is the prebuilt bundle (packages\server\dist\main.mjs), so
+# nothing is compiled at start. Updates are fetched in the background after
+# the app is open and applied at the next start (see common.ps1).
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'common.ps1')
 
 try {
   if (-not (Test-ServerUp)) {
-    if (-not (Test-Path $PassphraseFile) -or -not (Test-Path (Join-Path $RepoRoot 'packages\app\dist\index.html'))) {
-      Show-Message "Global Reader isn't set up yet. Run setup.cmd in $PSScriptRoot first."
+    $bundle = Join-Path $RepoRoot 'packages\server\dist\main.mjs'
+    $built = (Test-Path (Join-Path $RepoRoot 'packages\app\dist\index.html')) -and (Test-Path $bundle)
+    if (-not (Test-Path $PassphraseFile) -or -not $built) {
+      Show-Message "Global Reader isn't set up (or built) yet. Run setup.cmd in $PSScriptRoot first."
       exit 1
     }
-    # Only while the server is stopped, so a running server is never swapped out underneath you.
-    [void](Update-FromGitHub)
     $node = Get-Command node -ErrorAction SilentlyContinue
     if (-not $node) {
       Update-PathFromRegistry
@@ -21,16 +24,16 @@ try {
       exit 1
     }
 
+    # Only while the server is stopped, so a running server is never swapped out underneath you.
+    [void](Install-FetchedUpdate $node.Source)
+
     $secure = Get-Content -Path $PassphraseFile | ConvertTo-SecureString
     $passphrase = [Runtime.InteropServices.Marshal]::PtrToStringBSTR([Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure))
-
-    $tsx = Join-Path $RepoRoot 'node_modules\tsx\dist\cli.mjs'
-    $main = Join-Path $RepoRoot 'packages\server\src\main.ts'
 
     # cmd.exe runs node with its output appended to the log; /s keeps the quoting intact.
     $info = New-Object System.Diagnostics.ProcessStartInfo
     $info.FileName = Join-Path $env:SystemRoot 'System32\cmd.exe'
-    $info.Arguments = "/d /s /c `"`"$($node.Source)`" `"$tsx`" `"$main`" 1>>`"$LogFile`" 2>&1`""
+    $info.Arguments = "/d /s /c `"`"$($node.Source)`" --enable-source-maps `"$bundle`" 1>>`"$LogFile`" 2>&1`""
     $info.WorkingDirectory = Join-Path $RepoRoot 'packages\server'  # as `npm start` does
     $info.UseShellExecute = $false
     $info.CreateNoWindow = $true
@@ -65,4 +68,12 @@ try {
 } catch {
   Show-Message "Global Reader couldn't start: $($_.Exception.Message)"
   exit 1
+}
+
+# Only now, with the app open: fetch updates in the background for the next
+# start. A failed check never spoils a start; it is only logged.
+try {
+  Start-UpdateFetch
+} catch {
+  try { Write-UpdateLog "Could not check for updates: $($_.Exception.Message)" } catch { }
 }
