@@ -43,6 +43,7 @@ Server settings (environment variables):
 | `GLOBAL_READER_STAND_IN` | on | Set to `0` to drop the made-up stand-in Source. |
 | `GLOBAL_READER_MANGADEX` | on | Set to `0` to drop MangaDex. |
 | `GLOBAL_READER_MANGADEX_EXCLUDED_GROUPS` | (none) | Comma-separated MangaDex Scanlation Group ids whose Releases are hidden. MangaDex's usage rules require honouring Scanlation Groups' removal requests ([docs/sources/mangadex.md](docs/sources/mangadex.md)); this is how. |
+| `GLOBAL_READER_INTERNET_ARCHIVE_COMICS` | on | Set to `0` to drop the Internet Archive public-domain comics. |
 
 
 For development with live reload, run the server and the app's dev server side by side; the dev server forwards `/api` to the server:
@@ -103,6 +104,7 @@ Each browser test starts a server of its own (`e2e/support/own-server.ts`: the b
 | Standard Ebooks (`standard-ebooks`) | Its open search page and book pages, not its catalogue feed, which is for Patrons Circle members only (ADR 0004). Findings and rules: [docs/sources/standard-ebooks.md](docs/sources/standard-ebooks.md). Saved responses: `packages/server/test/connectors/standard-ebooks/`. |
 | Project Gutenberg (`gutenberg`) | Its weekly machine-readable catalogue (`pg_catalog.csv.gz`), downloaded once a week and searched locally, because Gutenberg's robots.txt asks automated tools not to use its search; when a Listing is opened, that book's RDF record for its summary and cover. Books come as the EPUB 3 with images from `/cache/epub/`. One request every 2 s, with a generic User-Agent. Saved responses: `packages/server/test/connectors/gutenberg/` (re-record with its `record.ts`). |
 | MangaDex (`mangadex`) | Its official public API, following the usage rules checked and written down in [docs/sources/mangadex.md](docs/sources/mangadex.md): crediting MangaDex and each Scanlation Group, 5 requests per second and 40 @Home lookups per minute, pages from MangaDex@Home with the required reports. Saved responses: `packages/server/test/connectors/mangadex/saved/`. |
+| Internet Archive comics (`internet-archive-comics`) | archive.org's search and metadata APIs, restricted to a reviewed allowlist of public-domain comics (`connectors/internet-archive/comics-allowlist.json`), because its open comics collection holds pirated and mislabelled uploads; nothing off the list is ever shown. Each item is one Chapter, read from its CBZ or else its PDF. One request a second, generic User-Agent. Review rule and how to edit the list: [docs/sources/internet-archive.md](docs/sources/internet-archive.md). The archive.org API access in `connectors/internet-archive/client.ts` is shared with other Internet Archive Connectors. Saved responses: `packages/server/test/connectors/internet-archive/responses/` (re-record with its `record.ts`). |
 
 ## Search, Titles and reading: rules beyond the spec
 
