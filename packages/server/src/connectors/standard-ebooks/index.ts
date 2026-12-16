@@ -168,9 +168,12 @@ export function createStandardEbooksConnector(options: StandardEbooksOptions = {
       return { kind: "text", format: "epub", url: new URL(target, BASE).href };
     },
 
-    // The EPUB comes through the same throttled, plainly named fetch as the pages.
+    // The EPUB (under /ebooks/) and the covers (under /images/) come through the
+    // same throttled, plainly named fetch as the pages.
     fetchFile(url, signal) {
-      if (!url.startsWith(`${BASE}/ebooks/`)) throw new Error(`not a Standard Ebooks file URL: ${url}`);
+      if (!url.startsWith(`${BASE}/ebooks/`) && !url.startsWith(`${BASE}/images/`)) {
+        throw new Error(`not a Standard Ebooks file URL: ${url}`);
+      }
       return fetch(url, { headers: { "user-agent": USER_AGENT }, signal });
     },
   };

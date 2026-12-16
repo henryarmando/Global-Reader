@@ -3,7 +3,9 @@
 // build) only when something that goes into the build changed. Most updates touch
 // neither, so the next start stays quick.
 //
-// start.ps1 pipes `git diff --name-only <old> <new>` into this script, which prints
+// Get-UpdateSteps in common.ps1 (called by Install-FetchedUpdate when the start shortcut
+// moves to a newer version) pipes
+// `git diff --name-only <old> <new>` into this script, which prints
 // "install" and/or "build", one per line. Kept in plain JavaScript so Node runs it
 // with nothing to compile, and ASCII-only like the PowerShell scripts beside it.
 

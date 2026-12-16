@@ -30,6 +30,14 @@ export class ExternalReleaseError extends Error {
   }
 }
 
+/** The Release's edition has no file that may be read here; another edition may have one. */
+export class NoOpenFileError extends Error {
+  constructor() {
+    super("This edition has no open file to read.");
+    this.name = "NoOpenFileError";
+  }
+}
+
 export class UnauthorizedError extends Error {
   constructor() {
     super("This device needs to be unlocked with the passphrase.");
@@ -80,6 +88,10 @@ async function send(path: string, init: RequestInit = {}): Promise<Response> {
   if (res.status === 409) {
     const body = (await res.json().catch(() => ({}))) as { external?: ExternalLink };
     if (body.external) throw new ExternalReleaseError(body.external);
+  }
+  if (res.status === 404) {
+    const body = (await res.clone().json().catch(() => ({}))) as { noOpenFile?: boolean };
+    if (body.noOpenFile) throw new NoOpenFileError();
   }
   if (!res.ok) throw new Error(`The server answered ${res.status}.`);
   return res;
@@ -240,7 +252,15 @@ export function getReleaseContent(sourceId: Release["sourceId"], releaseId: Rele
 
 /** Where I am in a Title, synced across my devices; null before I read it. */
 export async function getReadingPosition(titleId: Title["id"]): Promise<ReadingPosition | null> {
-  return (await call<{ position: ReadingPosition | null }>(`${titlePath(titleId)}/reading-position`)).position;
+  return (await getReadingStart(titleId)).position;
+}
+
+/**
+ * Where I am in a Title, with its Media Type, which the server knows without asking a
+ * Source: what the reader needs to turn pages the right way before the details answer.
+ */
+export function getReadingStart(titleId: Title["id"]): Promise<{ position: ReadingPosition | null; mediaType?: MediaType }> {
+  return call(`${titlePath(titleId)}/reading-position`);
 }
 
 /** Saves where I am now. Answers with the position that stands: a newer one from another device wins. */

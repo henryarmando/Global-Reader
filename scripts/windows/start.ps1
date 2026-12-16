@@ -33,7 +33,7 @@ try {
     # cmd.exe runs node with its output appended to the log; /s keeps the quoting intact.
     $info = New-Object System.Diagnostics.ProcessStartInfo
     $info.FileName = Join-Path $env:SystemRoot 'System32\cmd.exe'
-    $info.Arguments = "/d /s /c `"`"$($node.Source)`" --enable-source-maps `"$bundle`" 1>>`"$LogFile`" 2>&1`""
+    $info.Arguments = "/d /s /c `"`"$($node.Source)`" `"$bundle`" 1>>`"$LogFile`" 2>&1`""
     $info.WorkingDirectory = Join-Path $RepoRoot 'packages\server'  # as `npm start` does
     $info.UseShellExecute = $false
     $info.CreateNoWindow = $true

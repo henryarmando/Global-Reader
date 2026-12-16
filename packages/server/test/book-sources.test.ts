@@ -34,4 +34,13 @@ describe("Book Sources together", () => {
       expect.arrayContaining(["standard-ebooks:mary-shelley/frankenstein", "gutenberg:84"]),
     );
   });
+
+  it("shows Standard Ebooks' cover for Dracula", async () => {
+    const token = await bookSources();
+    const titles = await searchTitles(server!, token, "dracula");
+    const dracula = titles.find((t) => t.listings.some((l) => l.sourceId === "standard-ebooks"));
+    const res = await server!.fetch(dracula!.coverUrl!);
+    expect(res.status).toBe(200);
+    expect(res.headers.get("content-type")).toBe("image/jpeg");
+  });
 });

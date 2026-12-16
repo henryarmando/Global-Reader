@@ -15,6 +15,7 @@ import type { FileUrls } from "./file-urls";
 import { ReadingPositions } from "./reading-position";
 import type { KnownTitles } from "./known-titles";
 import type { DetailsCache } from "./details-cache";
+import type { ReleaseCache } from "./release-cache";
 import { answer, mergeTitleDetails, TitleSources } from "./title-page";
 
 interface Row {
@@ -78,13 +79,20 @@ const isMediaType = (v: unknown): v is MediaType => (MEDIA_TYPES as readonly unk
 
 export async function registerLibraryRoutes(
   api: FastifyInstance,
-  deps: { registry: ConnectorRegistry; db: DatabaseSync; fileUrls: FileUrls; titles: KnownTitles; detailsCache: DetailsCache },
+  deps: {
+    registry: ConnectorRegistry;
+    db: DatabaseSync;
+    fileUrls: FileUrls;
+    titles: KnownTitles;
+    releaseCache: ReleaseCache;
+    detailsCache: DetailsCache;
+  },
 ): Promise<void> {
   const library = new Library(deps.db);
   deps.titles.onJoin((from, into) => library.join(from, into));
   const positions = new ReadingPositions(deps.db);
   // The Title page's kept details, so adding a Title I just looked at asks no Source.
-  const sources = new TitleSources(deps.registry, deps.titles, undefined, deps.detailsCache);
+  const sources = new TitleSources(deps.registry, deps.titles, deps);
   const withPosition = (item: Omit<LibraryItem, "position">): LibraryItem => ({
     ...item,
     position: positions.get(deps.titles.listingsOf(item.titleId) ?? []) ?? null,

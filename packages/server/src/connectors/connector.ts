@@ -113,6 +113,19 @@ export class ReleaseNotFoundError extends Error {
 }
 
 /**
+ * Thrown by `getReleaseContent` for a Release its Source offers but has no file for
+ * that may be read here (such as an Open Library scan whose files are all private or
+ * encrypted): another edition, under Other Releases, may have one.
+ */
+export class NoOpenFileError extends ReleaseNotFoundError {
+  constructor(sourceId: string, releaseId: string) {
+    super(sourceId, releaseId);
+    this.message = `${sourceId} Release ${releaseId} has no open file to read`;
+    this.name = "NoOpenFileError";
+  }
+}
+
+/**
  * Thrown by `getReleaseContent` for an External Release: its content lives
  * only on an official platform, so there is nothing to fetch here.
  */

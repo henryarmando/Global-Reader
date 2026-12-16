@@ -11,6 +11,7 @@ import { DEFAULT_FILE_LIMITS } from "../../file-safety";
 import { searchWords } from "../../text/normalize";
 import {
   ListingNotFoundError,
+  NoOpenFileError,
   ReleaseNotFoundError,
   searchListing,
   type Connector,
@@ -26,7 +27,7 @@ import {
   type ArchiveFile,
   type ArchiveItem,
 } from "../internet-archive/client";
-import { throttledFetch, type Clock } from "../rate-limiter";
+import { systemClock, throttledFetch, type Clock } from "../rate-limiter";
 
 /** A generic, honest User-Agent: names the app, never the person running it. */
 export const OPEN_LIBRARY_USER_AGENT = "GlobalReader/0.1 (personal reading app)";
@@ -73,6 +74,14 @@ const RATE_LIMIT = { requests: 1, perMs: 1000 };
 
 const WORK_ID = /^OL\d+W$/;
 const SCAN_FIELDS = ["identifier", "openlibrary_work", "title", "date", "language", "possible-copyright-status"] as const;
+/** Scans asked for per archive.org search; an answer this long may have been cut short. */
+const SCAN_ROWS = 200;
+/**
+ * How long what a search found (each work's Open Library record and its archive.org scans)
+ * is used again, so a Title page opened from the search asks for neither. Short: a work's
+ * record or scans rarely change, but a new scan still shows up the same hour.
+ */
+const FOUND_KEEP_MS = 10 * 60_000;
 /** Lending-library and Gutenberg-mirror collections: never a Release here. */
 const EXCLUDED_COLLECTIONS = ["inlibrary", "printdisabled", "lendinglibrary", "gutenberg"];
 
@@ -112,28 +121,73 @@ export function createOpenLibraryConnector(options: OpenLibraryOptions = {}): Co
     return year !== undefined && year <= cutoffYear();
   };
 
-  /** archive.org's open scans of these works, by work. */
+  // What searches and scan lookups found, kept a few minutes by work (see FOUND_KEEP_MS).
+  const clock = options.clock ?? systemClock;
+  const foundWorks = new Map<string, { at: number; doc: SearchDoc }>();
+  const foundScans = new Map<string, { at: number; scans: ArchiveDoc[] }>();
+  const recent = <T extends { at: number }>(kept: T | undefined): T | undefined =>
+    kept && clock.now() - kept.at < FOUND_KEEP_MS ? kept : undefined;
+  const forgetOld = (kept: Map<string, { at: number }>) => {
+    for (const [id, entry] of kept) if (!recent(entry)) kept.delete(id);
+  };
+  const keepWork = (doc: SearchDoc) => {
+    forgetOld(foundWorks);
+    foundWorks.set(doc.key.replace(/^\/works\//, ""), { at: clock.now(), doc });
+  };
+
+  /**
+   * archive.org's open scans of these works, by work, in one search. Kept for each work when
+   * the answer is whole; `complete` is false when it may have been cut short.
+   */
   const scansOf = async (workIds: string[], signal?: AbortSignal) => {
     const byWork = new Map<string, ArchiveDoc[]>();
-    if (workIds.length === 0) return byWork;
+    if (workIds.length === 0) return { byWork, complete: true };
     const query =
       `openlibrary_work:(${workIds.map(lucenePhrase).join(" OR ")}) AND mediatype:texts` +
       ` AND -access-restricted-item:true AND -collection:(${EXCLUDED_COLLECTIONS.join(" OR ")})`;
-    const docs = await archive.search(query, { fields: SCAN_FIELDS, rows: 200 }, signal);
+    const docs = await archive.search(query, { fields: SCAN_FIELDS, rows: SCAN_ROWS }, signal);
     for (const doc of docs.filter(isOpenScan)) {
       for (const work of values(doc.openlibrary_work)) {
         if (workIds.includes(work)) byWork.set(work, [...(byWork.get(work) ?? []), doc]);
       }
     }
-    return byWork;
+    const complete = docs.length < SCAN_ROWS;
+    if (complete) {
+      forgetOld(foundScans);
+      for (const work of workIds) foundScans.set(work, { at: clock.now(), scans: byWork.get(work) ?? [] });
+    }
+    return { byWork, complete };
   };
 
-  /** The open file a scan is read from, or undefined when it may not be offered. */
+  // Releases asked for together (a Title's Open Library Listings, when its Chapter List opens)
+  // share one archive.org search, rather than queueing one a second each.
+  let together: { works: string[]; answer: Promise<Map<string, ArchiveDoc[]>> } | undefined;
+  const scansTogether = (workId: string): Promise<ArchiveDoc[]> => {
+    if (!together) {
+      const works: string[] = [];
+      const answer = Promise.resolve().then(async () => {
+        together = undefined;
+        const { byWork, complete } = await scansOf(works);
+        if (complete || works.length === 1) return byWork;
+        // Cut short: some work's scans may be missing, so each is asked for on its own.
+        return new Map(await Promise.all(works.map(async (w) => [w, (await scansOf([w])).byWork.get(w) ?? []] as const)));
+      });
+      together = { works, answer };
+    }
+    if (!together.works.includes(workId)) together.works.push(workId);
+    return together.answer.then((byWork) => byWork.get(workId) ?? []);
+  };
+
+  /**
+   * The open file a scan is read from. Throws ReleaseNotFoundError when the scan may not be
+   * offered, and NoOpenFileError when it may but none of its files may be read here.
+   */
   const readableFileOf = async (id: string, signal?: AbortSignal) => {
     const item = await archive.item(id, signal);
-    if (!item || !isOpenScan(item.metadata)) return undefined;
+    if (!item || !isOpenScan(item.metadata)) throw new ReleaseNotFoundError(SOURCE.id, id);
     const file = readableFile(id, item.files);
-    return file && { item, file };
+    if (!file) throw new NoOpenFileError(SOURCE.id, id);
+    return { item, file };
   };
 
   const toListing = (doc: SearchDoc): ListingDetails => {
@@ -154,11 +208,15 @@ export function createOpenLibraryConnector(options: OpenLibraryOptions = {}): Co
     };
   };
 
-  /** A public work old enough to be public domain, or undefined. */
+  /** A public work old enough to be public domain, or undefined; one a search just found is not asked for again. */
   const findWork = async (workId: string, signal?: AbortSignal) => {
     if (!WORK_ID.test(workId)) return undefined;
+    const found = recent(foundWorks.get(workId));
+    if (found) return found.doc;
     const { docs = [] } = await getJson<{ docs?: SearchDoc[] }>(openLibraryUrls.searchWork(workId), signal);
-    return docs.find((d) => d.key === `/works/${workId}` && isOldEnough(d));
+    const doc = docs.find((d) => d.key === `/works/${workId}` && isOldEnough(d));
+    if (doc) keepWork(doc);
+    return doc;
   };
 
   const isOldEnough = (doc: SearchDoc) => doc.first_publish_year !== undefined && doc.first_publish_year <= cutoffYear();
@@ -173,7 +231,9 @@ export function createOpenLibraryConnector(options: OpenLibraryOptions = {}): Co
       if (searchWords(text).length === 0) return [];
       const { docs = [] } = await getJson<{ docs?: SearchDoc[] }>(openLibraryUrls.search(text), signal);
       const works = docs.filter((d) => d.key?.startsWith("/works/") && isOldEnough(d));
-      const scans = await scansOf(works.map((d) => d.key.replace(/^\/works\//, "")), signal);
+      const { byWork: scans } = await scansOf(works.map((d) => d.key.replace(/^\/works\//, "")), signal);
+      // Kept, so opening one of these works asks neither site for what the search just told.
+      for (const work of works) keepWork(work);
       return works.map(toListing).filter((l) => scans.has(l.id)).map(searchListing);
     },
 
@@ -190,7 +250,8 @@ export function createOpenLibraryConnector(options: OpenLibraryOptions = {}): Co
     async getReleases(listingId, { languages } = {}, signal) {
       if (!WORK_ID.test(listingId)) return [];
       // Built from the scan search alone: each scan's file is chosen and checked when it is opened (getReleaseContent).
-      return ((await scansOf([listingId], signal)).get(listingId) ?? [])
+      const scans = recent(foundScans.get(listingId))?.scans ?? (await scansTogether(listingId));
+      return scans
         .filter((doc) => !languages || languages.includes(languageOf(values(doc.language)[0])))
         // A Release is dated by its year of publication; a scan with no year is left out.
         .filter((doc) => yearOf(doc.date) !== undefined)
@@ -207,7 +268,6 @@ export function createOpenLibraryConnector(options: OpenLibraryOptions = {}): Co
 
     async getReleaseContent(releaseId, signal): Promise<SourceReleaseContent> {
       const found = await readableFileOf(releaseId, signal);
-      if (!found) throw new ReleaseNotFoundError(SOURCE.id, releaseId);
       const url = archiveUrls.download(releaseId, found.file.name);
       return { kind: "text", format: found.file.kind, url };
     },

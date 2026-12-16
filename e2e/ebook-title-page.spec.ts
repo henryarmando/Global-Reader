@@ -73,6 +73,20 @@ test("a whole-book Release has one Read button, editions to choose from and no C
   await expect(page.getByText("Downloaded", { exact: true })).toBeVisible();
 });
 
+test("an edition with no open file to read says so and leads back to choose another edition", async ({ page }) => {
+  await openTitle(page, "quiet meridian", "The Quiet Meridian");
+  // The server's answer for an edition whose files are all private or encrypted (as some Open Library scans are).
+  await page.route(/\/api\/sources\/stand-in\/releases\/meridian-1-en\/content$/, (route) =>
+    route.fulfill({ status: 404, json: { error: "This edition has no open file to read.", noOpenFile: true } }),
+  );
+  await page.getByRole("radiogroup", { name: "Edition" }).getByRole("radio", { name: /Stand-in Library/ }).check();
+  await readButton(page).click();
+  await expect(page.getByRole("alert")).toContainText("This edition has no open file to read.");
+  await expect(page.getByText("This Chapter couldn't be loaded.")).toHaveCount(0);
+  await page.getByRole("link", { name: "Choose another edition" }).click();
+  await expect(page.getByRole("radiogroup", { name: "Edition" })).toBeVisible();
+});
+
 test("many editions are told apart, newest first, with the rest under More editions", async ({ page }) => {
   await openTitle(page, "salt ledger", "The Salt Ledger");
   const editions = page.getByRole("radiogroup", { name: "Edition" });

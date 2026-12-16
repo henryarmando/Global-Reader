@@ -9,9 +9,11 @@
 // marked readable only from kept Releases.
 //
 // Readability only breaks ties: a Title never moves past another Source's Title
-// (Sources' answers follow each other as they arrive) or past a better match by
-// name, so the order search streams in stays the order relevance gives.
+// (Sources' answers follow each other as they arrive) or past a Title whose name
+// matches the search differently (see matchTier), so the order search streams in
+// stays the order relevance gives.
 import { inLanguages, readableIn, type Listing, type Release, type Title } from "@global-reader/domain";
+import { sourceKey } from "../kept-answers";
 import { normalizeName } from "../text/normalize";
 
 export interface ReadableContext {
@@ -25,8 +27,8 @@ export interface ReadableContext {
 
 /**
  * The Titles of a search, each marked with whether it has anything readable in my
- * languages, and within each run of equally good matches from one Source the Titles
- * with nothing readable last. `titles` come in relevance order, as combined from
+ * languages, and within each run of next-to-each-other Titles from one Source that
+ * match the search alike (the same matchTier) the Titles with nothing readable last. `titles` come in relevance order, as combined from
  * `listings` (every Source's answer so far, in the order they came).
  */
 export function readableFirst(titles: Title[], listings: Listing[], query: string, context: ReadableContext): Title[] {
@@ -36,7 +38,7 @@ export function readableFirst(titles: Title[], listings: Listing[], query: strin
   // The Source whose answer placed the Title: the one of its Listing that came first.
   const leadSource = (title: Title) =>
     title.listings.reduce((lead, l) => ((position.get(refOf(l)) ?? Infinity) < (position.get(refOf(lead)) ?? Infinity) ? l : lead)).sourceId;
-  const runKey = (title: Title) => `${leadSource(title)}\u0000${exactMatch(title, wanted)}`;
+  const runKey = (title: Title) => `${leadSource(title)}\u0000${matchTier(title, wanted)}`;
 
   const ordered: Title[] = [];
   for (let start = 0; start < marked.length; ) {
@@ -63,10 +65,22 @@ function listingReadable(listing: Listing, { languages, showExternal, kept }: Re
   return undefined;
 }
 
-function exactMatch(title: Title, wanted: string): boolean {
-  return title.listings.some((l) => [l.title, ...(l.alternateTitles ?? [])].some((name) => normalizeName(name) === wanted));
+/**
+ * How a Title's best name matches the search, best first: 0 the name itself, 1 a name
+ * beginning with the words asked for, 2 a name with them together inside, 3 anything
+ * else the Source matched (the words apart, or an author's name).
+ */
+function matchTier(title: Title, wanted: string): number {
+  const names = title.listings.flatMap((l) => [l.title, ...(l.alternateTitles ?? [])]).map(normalizeName);
+  const tier = (name: string) => {
+    if (name === wanted) return 0;
+    if (name.startsWith(`${wanted} `)) return 1;
+    if (` ${name} `.includes(` ${wanted} `)) return 2;
+    return 3;
+  };
+  return Math.min(...names.map(tier));
 }
 
 function refOf(listing: Listing): string {
-  return `${listing.sourceId}\u0000${listing.id}`;
+  return sourceKey(listing.sourceId, listing.id);
 }

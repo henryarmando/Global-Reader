@@ -1,7 +1,7 @@
 import type { ReleaseContent } from "@global-reader/domain";
 import { strToU8, zipSync } from "fflate";
 import { afterEach, describe, expect, it } from "vitest";
-import { defaultConnectors, ListingNotFoundError, ReleaseNotFoundError } from "../../src/index";
+import { defaultConnectors, ListingNotFoundError, NoOpenFileError, ReleaseNotFoundError } from "../../src/index";
 import { createOpenLibraryConnector } from "../../src/connectors/open-library";
 import { fakeClock, timedFetch } from "../support/fake-clock";
 import { startTestServer, type TestServer } from "../support/test-server";
@@ -142,6 +142,18 @@ describe("Open Library Connector", () => {
     await expect(connector(replayFetch(unmarked)).getReleaseContent(BORROW_ONLY_SCAN)).rejects.toBeInstanceOf(ReleaseNotFoundError);
   });
 
+  it("says an open scan with no file it may read has no open file, so another edition can be chosen", async () => {
+    const unmarked = variantOf(BORROW_ONLY_SCAN, (item) => {
+      delete item.metadata["access-restricted-item"];
+      item.metadata.collection = ["internetarchivebooks"];
+      item.metadata.openlibrary_work = "OL85892W";
+      item.metadata.date = "1897";
+    });
+    await expect(connector(replayFetch(unmarked)).getReleaseContent(BORROW_ONLY_SCAN)).rejects.toBeInstanceOf(NoOpenFileError);
+    // A lent scan is simply not a Release here.
+    await expect(connector().getReleaseContent(BORROW_ONLY_SCAN)).rejects.not.toBeInstanceOf(NoOpenFileError);
+  });
+
   it("never offers a scan published too recently to be in the public domain", async () => {
     const recent = variantOf(TORONTO_SCAN, (item) => {
       item.metadata.date = "1931";
@@ -207,6 +219,40 @@ describe("Open Library Connector", () => {
     const fetch = replayFetch({ [cover]: { body: new Uint8Array([0xff, 0xd8, 0xff]), contentType: "image/jpeg" } });
     expect((await connector(fetch).fetchFile!(cover)).ok).toBe(true);
     expect(() => connector(fetch).fetchFile!("https://example.org/file.epub")).toThrow();
+  });
+
+  it("opens a work a search just found asking Open Library only for its description, and archive.org nothing", async () => {
+    const fetch = replayFetch();
+    const c = connector(fetch);
+    await c.search({ text: "dracula" });
+    const searched = fetch.requests.length;
+    const details = await c.getListingDetails("OL85892W");
+    const releases = [...(await c.getReleases("OL85892W")), ...(await c.getReleases("OL46717222W"))];
+    expect(fetch.requests.slice(searched).map((r) => r.url)).toEqual(["https://openlibrary.org/works/OL85892W.json"]);
+    // The same as asking afresh.
+    expect(details).toEqual(await connector().getListingDetails("OL85892W"));
+    const fresh = connector();
+    expect(releases).toEqual([...(await fresh.getReleases("OL85892W")), ...(await fresh.getReleases("OL46717222W"))]);
+  });
+
+  it("asks again once what a search found is ten minutes old", async () => {
+    const fetch = replayFetch();
+    const clock = fakeClock();
+    const c = createOpenLibraryConnector({ fetch, clock, now: () => RECORDED_ON });
+    await c.search({ text: "dracula" });
+    await clock.sleep(10 * 60_000);
+    const searched = fetch.requests.length;
+    await c.getReleases("OL85892W");
+    expect(fetch.requests.slice(searched).map((r) => new URL(r.url).pathname)).toEqual(["/advancedsearch.php"]);
+  });
+
+  it("asks archive.org once for the scans of works whose Releases are asked for together, as a Title's Listings are", async () => {
+    const fetch = replayFetch();
+    const c = connector(fetch);
+    const [stoker, other] = await Promise.all([c.getReleases("OL85892W"), c.getReleases("OL46717222W")]);
+    expect(fetch.requests.map((r) => new URL(r.url).pathname)).toEqual(["/advancedsearch.php"]);
+    expect(stoker).toEqual(await connector().getReleases("OL85892W"));
+    expect(other).toEqual(await connector().getReleases("OL46717222W"));
   });
 
   it("is registered by default and can be switched off", () => {

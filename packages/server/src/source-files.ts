@@ -8,6 +8,7 @@ import type { ComicArchives, Download } from "./comic-archives";
 import {
   ExternalReleaseError,
   ImageNotAllowedError,
+  NoOpenFileError,
   ReleaseNotFoundError,
   type Connector,
   type SourceReleaseContent,
@@ -30,6 +31,7 @@ async function loadContent(
 ): Promise<
   | { connector: Connector; content: SourceReleaseContent; fresh: boolean; external: undefined }
   | { external: ExternalLink; content: undefined }
+  | { noOpenFile: true; content: undefined; external: undefined }
   | undefined
 > {
   const connector = registry.get(params.sourceId);
@@ -37,6 +39,7 @@ async function loadContent(
   try {
     return { connector, ...(await contents.get(connector, params.releaseId)), external: undefined };
   } catch (err) {
+    if (err instanceof NoOpenFileError) return { noOpenFile: true, content: undefined, external: undefined };
     if (err instanceof ReleaseNotFoundError) return undefined;
     if (err instanceof ExternalReleaseError) return { external: err.external, content: undefined };
     throw err;
@@ -62,6 +65,7 @@ export function releaseContentRoute(
       const found = await loadContent(registry, contents, req.params);
       if (!found) return reply.code(404).send({ error: "No such Release" });
       if (found.external) return externalAnswer(reply, found.external);
+      if (found.content === undefined) return reply.code(404).send({ error: "This edition has no open file to read.", noOpenFile: true });
       let content: ReleaseContent;
       if (found.content.kind === "archive") {
         // A comic book archive reaches the app as ordinary pages.
@@ -96,6 +100,7 @@ export function sourceFileRoutes(
         const found = await loadContent(registry, contents, req.params);
         if (!found) return reply.code(404).send({ error: "No such Release" });
         if (found.external) return externalAnswer(reply, found.external);
+        if (found.content === undefined) return reply.code(404).send({ error: "This edition has no open file to read." });
         const { connector, content } = found;
         if (content.kind === "archive") {
           const page = await comics.page(connector, releaseId, content.url, index);

@@ -6,7 +6,7 @@ import { serverLaunch } from "./server-launch";
 describe("serverLaunch", () => {
   it("starts the prebuilt bundle by default, the way `npm start` does", () => {
     expect(serverLaunch("bundle")).toEqual({
-      args: ["--enable-source-maps", "packages/server/dist/main.mjs"],
+      args: ["packages/server/dist/main.mjs"],
       description: "Real server (prebuilt bundle `packages/server/dist/main.mjs`, as `npm start`)",
     });
   });

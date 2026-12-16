@@ -140,4 +140,24 @@ describe("Search results readable in my languages", () => {
       answerB();
     }
   });
+
+  it("never puts a readable Title before a better match by name that has nothing readable", async () => {
+    const a = source(
+      "a",
+      // In the order Source A ranks them.
+      [manga("bell", "Tide Song Bell"), manga("call", "Tide Song Call"), manga("echo", "Echo of the Tide Song"), manga("drift", "Song of the Drifting Tide")],
+      [rel("bell", 1, "vi"), rel("call", 1, "en"), rel("echo", 1, "en"), rel("drift", 1, "en")],
+    );
+    server = await startTestServer({ connectors: [a.connector] });
+    const token = await server.logIn();
+    const titles = await (async () => {
+      const res = await server!.fetch(`/api/search?q=${encodeURIComponent("tide song")}`, { token });
+      return (await readSearch(res).final()).titles;
+    })();
+    expect(marks(titles)).toMatchObject({ "Tide Song Bell": false, "Echo of the Tide Song": undefined });
+    // "Tide Song Bell" and "Tide Song Call" begin with the words asked for, "Echo of the Tide Song" only
+    // has them inside, and "Song of the Drifting Tide" not even together: only "Tide Song Call", as good
+    // a match, goes before the unreadable "Tide Song Bell"; the worse matches stay behind it.
+    expect(names(titles)).toEqual(["Tide Song Call", "Tide Song Bell", "Echo of the Tide Song", "Song of the Drifting Tide"]);
+  });
 });

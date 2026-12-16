@@ -10,8 +10,8 @@ import type { PreferenceStore } from "./preferences";
 import { Library, librarySnapshot } from "./library";
 import { isAtEnd, parseUpdate, ReadChapters, ReadingPositions } from "./reading-position";
 import type { KnownTitles, ListingRef } from "./known-titles";
-import { ReleaseCache } from "./release-cache";
-import { DetailsCache } from "./details-cache";
+import type { ReleaseCache } from "./release-cache";
+import type { DetailsCache } from "./details-cache";
 
 export class TitleNotFoundError extends Error {
   constructor(message: string) {
@@ -22,12 +22,18 @@ export class TitleNotFoundError extends Error {
 
 /** Reaches the Sources of one Title's Listings. */
 export class TitleSources {
+  readonly #releaseCache: ReleaseCache;
+  readonly #detailsCache: DetailsCache;
+
+  /** `caches` are the server's own, shared by every route, so whatever one route asked for, the others reuse. */
   constructor(
     private readonly registry: ConnectorRegistry,
     private readonly titles: KnownTitles,
-    private readonly releaseCache: ReleaseCache = new ReleaseCache(),
-    private readonly detailsCache: DetailsCache = new DetailsCache(),
-  ) {}
+    caches: { releaseCache: ReleaseCache; detailsCache: DetailsCache },
+  ) {
+    this.#releaseCache = caches.releaseCache;
+    this.#detailsCache = caches.detailsCache;
+  }
 
   /** The Listings of a Title; throws TitleNotFoundError for an id search never gave out. */
   refs(titleId: string): ListingRef[] {
@@ -41,7 +47,7 @@ export class TitleSources {
     refs: ListingRef[],
     fileUrls: FileUrls,
   ): Promise<{ found: { source: Source; listing: ListingDetails }[]; unavailable: Source[] }> {
-    const { answers, unavailable } = await this.fromEach(refs, (connector, ref) => this.detailsCache.details(connector, ref.listingId));
+    const { answers, unavailable } = await this.fromEach(refs, (connector, ref) => this.#detailsCache.details(connector, ref.listingId));
     return {
       found: answers.map(({ connector, value }) => ({ source: connector.source, listing: fileUrls.listing(connector, value) })),
       unavailable,
@@ -53,7 +59,7 @@ export class TitleSources {
    * are kept for a while (see ReleaseCache), so filtering them asks no Source.
    */
   async releases(refs: ListingRef[]): Promise<{ sources: Source[]; releases: Release[]; unavailable: Source[] }> {
-    const { answers, unavailable } = await this.fromEach(refs, (connector, ref) => this.releaseCache.releases(connector, ref.listingId));
+    const { answers, unavailable } = await this.fromEach(refs, (connector, ref) => this.#releaseCache.releases(connector, ref.listingId));
     const sources = [...new Map(answers.map((a) => [a.connector.source.id, a.connector.source])).values()];
     // Every Source's way of writing a language becomes one (see languageCode), so my languages match them all.
     const releases = answers.flatMap((a) => a.value.map((r) => ({ ...r, language: languageCode(r.language) })));
@@ -185,7 +191,7 @@ export async function registerTitleRoutes(
     detailsCache: DetailsCache;
   },
 ): Promise<void> {
-  const sources = new TitleSources(deps.registry, deps.titles, deps.releaseCache, deps.detailsCache);
+  const sources = new TitleSources(deps.registry, deps.titles, deps);
   const refsOf = (titleId: string) => sources.refs(titleId);
   const preferredGroups = new PreferredGroups(deps.db);
   const positions = new ReadingPositions(deps.db);
@@ -230,7 +236,8 @@ export async function registerTitleRoutes(
       // External Releases are hidden unless I ask for official links (ADR 0007).
       const showExternal = preferences.showOfficialLinks;
       const releases = showExternal ? all : all.filter((r) => !isExternal(r));
-      const chapters = buildChapterList(releases, {
+      // Given every Release, so a Gap only on an official platform can say so.
+      const chapters = buildChapterList(all, {
         showExternal,
         languages,
         preferredGroupId: preferredGroups.get(refs),
@@ -281,7 +288,11 @@ export async function registerTitleRoutes(
   }
 
   api.get<{ Params: { titleId: string } }>("/titles/:titleId/reading-position", async (req, reply) =>
-    answer(reply, async () => ({ position: positions.get(refsOf(req.params.titleId)) ?? null })),
+    answer(reply, async () => ({
+      position: positions.get(refsOf(req.params.titleId)) ?? null,
+      // So a reader opened cold turns pages the right way before the Title's details answer.
+      mediaType: deps.titles.mediaTypeOf(req.params.titleId),
+    })),
   );
 
   /** Saves where I am. The newest update wins when devices disagree; the answer is the position that stands. */

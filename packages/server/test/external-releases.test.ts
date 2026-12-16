@@ -81,7 +81,7 @@ describe("External Releases", () => {
     expect(refused.status).toBe(400);
   });
 
-  it("are hidden by default: a Chapter only on an official platform is a Gap, and the platform's group isn't offered", async () => {
+  it("are hidden by default: a Chapter only on an official platform is a Gap marked official only, and the platform's group isn't offered", async () => {
     const { token, path } = await start([
       release("f1", 1, "Fans", 1),
       release("x1", 1, "MangaPlus", 5, { external: MANGA_PLUS }),
@@ -92,6 +92,8 @@ describe("External Releases", () => {
     const answer = (await res.json()) as { chapters: (ChapterListRow | Gap)[]; scanlationGroups: { id: string }[] };
     expect(answer.chapters.map((c) => (c.kind === "gap" ? `gap ${c.number}` : c.chosen.id))).toEqual(["f1", "gap 2", "f3"]);
     expect((answer.chapters[0] as ChapterListRow).alternatives).toEqual([]);
+    // Not missing everywhere: the Gap says it is only on an official platform, naming none.
+    expect(answer.chapters[1]).toEqual({ kind: "gap", number: 2, officialOnly: true });
     expect(answer.scanlationGroups.map((g) => g.id)).toEqual(["Fans"]);
   });
 

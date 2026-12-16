@@ -21,6 +21,11 @@ matches when every search word is a word of its title, cartoonist (`creator`) or
 archive.org request at all. Any other id counts as unknown without asking archive.org. **Anything not on the list
 never appears.**
 
+Until spec #26 a search asked archive.org (an `advancedsearch.php` query limited to the allowlist), which also
+matched words of an item's subjects, description and date. Those words no longer find it: a search for "humor" or
+"1918" finds a comic only if that word is in its title, cartoonist or publisher. The item's subjects still give its
+Genres and its description still shows on the Title page.
+
 ## The review rule
 
 An item goes on the list only when all of these hold:

@@ -153,7 +153,7 @@ describe("MangaDex Chapter List speed", () => {
         events.push(`start ${offset}`);
         if (offset === 1000) thirdStarted();
         // The second page is slow: it answers only once the third has been asked for.
-        if (offset === 500) await Promise.race([third, new Promise((resolve) => setTimeout(resolve, 200))]);
+        if (offset === 500) await third;
         events.push(`finish ${offset}`);
         return Response.json(body);
       },

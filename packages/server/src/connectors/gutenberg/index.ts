@@ -66,14 +66,21 @@ export function createGutenbergConnector(options: GutenbergOptions = {}): Connec
   let refreshing: Promise<void> | undefined;
   let nextRefresh = 0;
 
-  /** Downloads the catalogue (kept on disk when there is a data directory) and reads it. */
+  /**
+   * Downloads the catalogue and reads it as it arrives, keeping a copy on disk when there is a
+   * data directory. A copy that can't be saved (a data directory that can't be written to)
+   * only means the next start downloads it again: the catalogue still answers from memory.
+   */
   const download = async (): Promise<Catalogue> => {
     const downloadedAt = clock.now();
     // Not the caller's signal: one download serves every request waiting for it.
     const response = await get(gutenbergUrls.catalogue);
     if (!response.ok || !response.body) throw new Error(`Project Gutenberg catalogue: HTTP ${response.status}`);
-    const body = Readable.fromWeb(response.body as WebReadableStream<Uint8Array>);
-    const catalogue = store ? await store.save(body, downloadedAt).then(store.read) : await readCatalogue(body);
+    const fromWeb = (body: ReadableStream<Uint8Array>) => Readable.fromWeb(body as WebReadableStream<Uint8Array>);
+    const [toRead, toKeep] = store ? response.body.tee() : [response.body];
+    const kept = toKeep && store!.save(fromWeb(toKeep), downloadedAt).catch(() => undefined);
+    const catalogue = await readCatalogue(fromWeb(toRead));
+    await kept;
     current = { catalogue, downloadedAt };
     return catalogue;
   };

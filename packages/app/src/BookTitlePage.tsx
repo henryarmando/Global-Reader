@@ -16,10 +16,19 @@ import {
 } from "@global-reader/domain";
 import { useId, useState, type ReactNode } from "react";
 import type { ChapterListAnswer } from "./api";
-import { chapterName, OnlyInLanguages, ReleaseLink, shortChapterName, UnavailableSources } from "./chapter-display";
+import {
+  chapterName,
+  entryKey,
+  gapLabel,
+  hasReadableChapter,
+  OnlyInLanguages,
+  ReleaseLink,
+  shortChapterName,
+  UnavailableSources,
+} from "./chapter-display";
 import { ChapterDownload, TitleDownloads } from "./downloads/DownloadControls";
 import { useDownloads, type DownloadRecord, type TitleSnapshot } from "./downloads/downloads";
-import { LanguageFilter, languageName } from "./language-filter";
+import { addingLanguage, LanguageFilter, languageName } from "./language-filter";
 import { NothingReadable } from "./nothing-readable";
 import { positionLabel } from "./library-controls";
 import { followLink, readerHref } from "./router";
@@ -315,7 +324,7 @@ function Contents({
   const chooseGroup = offered.groups.length > 1;
   const rows = answer.chapters.filter((e): e is ChapterListRow => e.kind === "chapter");
   const read = rows.filter((r) => r.read).length;
-  const addLanguage = (language: string) => onLanguagesChange([...languages, language]);
+  const addLanguage = addingLanguage(languages, onLanguagesChange);
 
   return (
     <section className="contents" aria-labelledby="contents-heading">
@@ -344,12 +353,17 @@ function Contents({
               </select>
             </label>
           )}
-          {rows.length > 0 && <TitleDownloads snapshot={snapshot} />}
+          <TitleDownloads snapshot={snapshot} />
         </div>
       </details>
 
-      {!answer.chapters.some((c) => c.kind === "chapter") && (
-        <NothingReadable languages={languages} byLanguage={answer.chaptersByLanguage} onAddLanguage={addLanguage} />
+      {!hasReadableChapter(answer.chapters) && (
+        <NothingReadable
+          languages={languages}
+          byLanguage={answer.chaptersByLanguage}
+          group={offered.groups.find((g) => g.id === groupId)?.name}
+          onAddLanguage={addLanguage}
+        />
       )}
       {answer.chapters.length > 0 && (
         <ul className="chapter-list contents-list" aria-label="Chapter List">
@@ -363,18 +377,18 @@ function Contents({
                 </li>
               ),
               entry.kind === "gap" ? (
-                <li key={`gap-${entry.number}`} className="contents-row gap">
+                <li key={entryKey(entry, i)} className="contents-row gap">
                   <span className="chapter-name">Chapter {entry.number}</span>
-                  <span className="status">No Source has this Chapter</span>
+                  <span className="status">{gapLabel(entry)}</span>
                 </li>
               ) : entry.kind === "other-language" ? (
-                <li key={`other-${entry.chapter.number ?? entry.chapter.title}`} className="contents-row gap other-language">
+                <li key={entryKey(entry, i)} className="contents-row gap other-language">
                   <span className="chapter-name">{chapterName(entry)}</span>
                   <OnlyInLanguages entry={entry} className="status" onAddLanguage={addLanguage} />
                 </li>
               ) : (
                 <ContentsRow
-                  key={`row-${entry.chosen.sourceId}-${entry.chosen.id}`}
+                  key={entryKey(entry, i)}
                   titleId={titleId}
                   row={entry}
                   here={!!position && [entry.chosen, ...entry.alternatives].some((r) => sameRelease(r, positionRelease(position)))}

@@ -2,7 +2,9 @@
 // not part of the app's offline install: about 4 MB that most readers never need.
 // The service worker keeps each one the first time the PDF reader asks for it
 // (vite.config.ts), and downloading a PDF Chapter keeps all of them, so it opens
-// with no connection whatever is in it.
+// with no connection whatever is in it. The app also keeps them as it starts while
+// a PDF Chapter is downloaded (keepPdfReaderDataForDownloads), for PDFs downloaded
+// before it did, or after the browser dropped them.
 
 /** Where the data files are served from; see vite.config.ts and pdf-document.ts. */
 export const PDF_READER_DATA_PATH = "/pdfjs/";

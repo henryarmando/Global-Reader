@@ -11,7 +11,7 @@ export function serverLaunch(mode: ServerMode): ServerLaunch {
   return mode === "tsx"
     ? { args: ["--import", "tsx", "packages/server/src/main.ts"], description: "Real server (`packages/server/src/main.ts` via tsx)" }
     : {
-        args: ["--enable-source-maps", "packages/server/dist/main.mjs"],
+        args: ["packages/server/dist/main.mjs"],
         description: "Real server (prebuilt bundle `packages/server/dist/main.mjs`, as `npm start`)",
       };
 }
