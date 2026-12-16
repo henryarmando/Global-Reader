@@ -6,6 +6,7 @@ import {
   type LibraryTitle,
   type MediaType,
   type ReadingStatus,
+  type TitleDetails,
 } from "@global-reader/domain";
 import type { DatabaseSync } from "node:sqlite";
 import type { FastifyInstance } from "fastify";
@@ -42,6 +43,11 @@ export class Library {
       .run(titleId, status, new Date().toISOString(), JSON.stringify(title));
   }
 
+  /** Brings an item's snapshot up to date with what the Title page shows; nothing for a Title not in the Library. */
+  refresh(titleId: string, title: LibraryTitle): void {
+    this.db.prepare("UPDATE library SET title = ? WHERE title_id = ?").run(JSON.stringify(title), titleId);
+  }
+
   setStatus(titleId: string, status: ReadingStatus): void {
     this.db.prepare("UPDATE library SET status = ? WHERE title_id = ?").run(status, titleId);
   }
@@ -55,6 +61,11 @@ export class Library {
     if (this.get(into)) this.remove(from);
     else this.db.prepare("UPDATE library SET title_id = ? WHERE title_id = ?").run(into, from);
   }
+}
+
+/** What the Library keeps of a Title, as its Title page shows it. */
+export function librarySnapshot({ title, mediaType, authors, coverUrl }: TitleDetails): LibraryTitle {
+  return { title, mediaType, authors, coverUrl };
 }
 
 function toItem(row: Row): Omit<LibraryItem, "position"> {
@@ -115,8 +126,7 @@ export async function registerLibraryRoutes(
           if (status) library.setStatus(titleId, status);
         } else {
           const details = mergeTitleDetails(await sources.details(sources.refs(titleId), deps.fileUrls));
-          const { title, mediaType, authors, coverUrl } = details;
-          library.add(titleId, { title, mediaType, authors, coverUrl }, status ?? "Plan to Read");
+          library.add(titleId, librarySnapshot(details), status ?? "Plan to Read");
         }
         return { item: withPosition(library.get(titleId)!) };
       }),

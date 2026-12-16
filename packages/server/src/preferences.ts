@@ -13,6 +13,7 @@ import {
   TEXT_READER_LIMITS,
   TEXT_READER_MODES,
   TEXT_READER_THEMES,
+  languageCode,
   type Preferences,
   type SwiftReadingSettings,
   type TextReaderSettings,
@@ -36,6 +37,7 @@ const VALID: { [K in keyof Preferences]: (value: unknown) => value is Preference
   carryOnToNextChapter: (v): v is boolean => typeof v === "boolean",
   textReader: isTextReaderSettings,
   swiftReading: isSwiftReadingSettings,
+  showOfficialLinks: (v): v is boolean => typeof v === "boolean",
   autoDownloadNext: (v): v is number => Number.isInteger(v) && (v as number) >= 0 && (v as number) <= AUTO_DOWNLOAD_MAX,
 };
 
@@ -86,7 +88,9 @@ export class PreferenceStore {
     const stored = Object.fromEntries(
       rows.filter((r) => r.key in VALID).map((r) => [r.key, JSON.parse(r.value) as unknown]),
     );
-    return { ...DEFAULT_PREFERENCES, ...stored };
+    const preferences: Preferences = { ...DEFAULT_PREFERENCES, ...stored };
+    // My languages are written as Releases' are (see languageCode), however they were saved.
+    return { ...preferences, languages: [...new Set(preferences.languages.map(languageCode))] };
   }
 
   /** Changes the given preferences, leaving the rest; all or nothing. */

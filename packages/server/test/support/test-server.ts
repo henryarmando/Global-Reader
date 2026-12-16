@@ -15,6 +15,8 @@ export interface TestServerOptions {
   comicCacheBytes?: number;
   /** The server's clock (how long it keeps a Listing's Releases); defaults to the system clock. */
   clock?: Clock;
+  /** A data directory the test owns (and removes), e.g. to start on a database left by an older version. */
+  dataDir?: string;
 }
 
 export interface FetchOptions {
@@ -34,6 +36,7 @@ export interface TestServer {
 }
 
 export async function startTestServer(options: TestServerOptions = {}): Promise<TestServer> {
+  if (options.dataDir) return start(options.dataDir, options, false);
   const dataDir = mkdtempSync(join(tmpdir(), "global-reader-test-"));
   return start(dataDir, options, true);
 }

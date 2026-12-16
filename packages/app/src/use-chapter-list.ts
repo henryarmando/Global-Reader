@@ -23,7 +23,18 @@ export interface LoadedChapterList {
 
 export function useChapterList(
   titleId: Title["id"],
-  { languages, groupId, sort }: { languages: string[]; groupId: string; sort: ChapterSort },
+  {
+    languages,
+    groupId,
+    sort,
+    showOfficialLinks,
+  }: {
+    languages: string[];
+    groupId: string;
+    sort: ChapterSort;
+    /** Asks again when this changes: the server leaves External Releases out while it is off. */
+    showOfficialLinks?: boolean;
+  },
   onFail: (e: unknown) => void,
 ): LoadedChapterList {
   const [list, setList] = useState<Load<ChapterListAnswer>>({ kind: "loading" });
@@ -56,7 +67,7 @@ export function useChapterList(
       live = false;
     };
     // onFail is left out on purpose: a new callback is no reason to ask again.
-  }, [titleId, languages, groupId, sort, reloads]);
+  }, [titleId, languages, groupId, sort, showOfficialLinks, reloads]);
 
   return { list, refreshFailed, offered, reload: () => setReloads((n) => n + 1) };
 }

@@ -1,12 +1,13 @@
 // The Title page API: a Title's merged details and its Chapter List.
 // A Title is addressed by the id search gave it (see known-titles.ts).
-import { buildChapterList, chapterKey, type ListingDetails, type ReadingPosition, type Release, type Source, type TitleDetails } from "@global-reader/domain";
+import { buildChapterList, chapterKey, isExternal, languageCode, type ListingDetails, type ReadingPosition, type Release, type Source, type TitleDetails } from "@global-reader/domain";
 import type { DatabaseSync } from "node:sqlite";
 import type { FastifyInstance, FastifyReply } from "fastify";
 import { ListingNotFoundError, type Connector } from "./connectors/connector";
 import type { ConnectorRegistry } from "./connectors/registry";
 import type { FileUrls } from "./file-urls";
 import type { PreferenceStore } from "./preferences";
+import { Library, librarySnapshot } from "./library";
 import { isAtEnd, parseUpdate, ReadChapters, ReadingPositions } from "./reading-position";
 import type { KnownTitles, ListingRef } from "./known-titles";
 import { ReleaseCache } from "./release-cache";
@@ -52,7 +53,9 @@ export class TitleSources {
   async releases(refs: ListingRef[]): Promise<{ sources: Source[]; releases: Release[]; unavailable: Source[] }> {
     const { answers, unavailable } = await this.fromEach(refs, (connector, ref) => this.releaseCache.releases(connector, ref.listingId));
     const sources = [...new Map(answers.map((a) => [a.connector.source.id, a.connector.source])).values()];
-    return { sources, releases: answers.flatMap((a) => a.value), unavailable };
+    // Every Source's way of writing a language becomes one (see languageCode), so my languages match them all.
+    const releases = answers.flatMap((a) => a.value.map((r) => ({ ...r, language: languageCode(r.language) })));
+    return { sources, releases, unavailable };
   }
 
   /**
@@ -184,6 +187,7 @@ export async function registerTitleRoutes(
   const preferredGroups = new PreferredGroups(deps.db);
   const positions = new ReadingPositions(deps.db);
   const readChapters = new ReadChapters(deps.db);
+  const library = new Library(deps.db);
 
   /**
    * The id each given Title id names now (ADR 0005): itself, or the Title it joined; null for an
@@ -195,7 +199,15 @@ export async function registerTitleRoutes(
   });
 
   api.get<{ Params: { titleId: string } }>("/titles/:titleId", async (req, reply) =>
-    answer(reply, async () => mergeTitleDetails(await sources.details(refsOf(req.params.titleId), deps.fileUrls))),
+    answer(reply, async () => {
+      const details = mergeTitleDetails(await sources.details(refsOf(req.params.titleId), deps.fileUrls));
+      // A Library item shows the Title as its page does, even if the Title changed since it was added;
+      // not from a partial answer, which may lack the cover or the leading Listing.
+      if (details.unavailableSources.length === 0) {
+        library.refresh(deps.titles.resolve(req.params.titleId)!, librarySnapshot(details));
+      }
+      return details;
+    }),
   );
 
   api.get<{
@@ -209,9 +221,14 @@ export async function registerTitleRoutes(
     answer(reply, async () => {
       const { query } = req;
       const refs = refsOf(req.params.titleId);
-      const { sources: credited, releases, unavailable } = await sources.releases(refs);
-      const languages = query.language === undefined ? deps.preferences.get().languages : [query.language].flat();
+      const { sources: credited, releases: all, unavailable } = await sources.releases(refs);
+      const preferences = deps.preferences.get();
+      const languages = query.language === undefined ? preferences.languages : [query.language].flat();
+      // External Releases are hidden unless I ask for official links (ADR 0007).
+      const showExternal = preferences.showOfficialLinks;
+      const releases = showExternal ? all : all.filter((r) => !isExternal(r));
       const chapters = buildChapterList(releases, {
+        showExternal,
         languages,
         preferredGroupId: preferredGroups.get(refs),
         scanlationGroupId: query.scanlationGroup || undefined,
@@ -275,7 +292,7 @@ export async function registerTitleRoutes(
       if (current && current.updatedAt > position.updatedAt) return { position: current };
       positions.set(refs, position);
       // The preferred group follows the last Release I read, until I pick one myself.
-      if (read?.scanlationGroup) preferredGroups.followReading(refs, read.scanlationGroup.id);
+      if (read?.scanlationGroup && !isExternal(read)) preferredGroups.followReading(refs, read.scanlationGroup.id);
       return { position };
     }),
   );
