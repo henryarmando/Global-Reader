@@ -13,6 +13,7 @@ Notes:
 - The first search after the start is Moby-Dick's cold search; memory is the server's resident set size.
 - Preferences are the defaults except showing adult content (Chainsaw Man is Suggestive on MangaDex), so languages are English only and official links are hidden.
 - Title page and reader times run from the page being asked for until the answer arrives or the content is on screen, so they include loading the app shell.
+- Taken from the same cloud sandbox as the baseline, whose egress proxy blocks MangaDex@Home image servers and archive.org storage nodes (the hosts page images and item files are downloaded from). Page-image and file downloads from them can't be timed here: those reader cells show the error instead of a time. Measure them on a PC that can reach those hosts.
 - After: app and server code are the spec #26 integration tip b201518 plus this ticket's two commits: the benchmark starts the prebuilt server bundle (as `npm start`; `--server tsx` starts it from source like the baseline), and Internet Archive comics look an item's metadata up once for a Title page and a read.
 
 ## Search
@@ -84,3 +85,12 @@ Times from opening the reader: the Release content answer, and the first content
 ## Titles not measured in full
 
 - RuriDragon: nothing to read on the Title page
+
+## Reading this run (added by hand)
+
+- Compared with the baseline in [comparison.md](comparison.md), with each regression looked into.
+- RuriDragon: every English Chapter on MangaDex is still an External Release, so with the default preferences (English, official links hidden) there is nothing to read; the Title page now says so and offers the languages it can be read in (#28), which this benchmark doesn't time.
+- Chainsaw Man's page images (MangaDex@Home, 502) and Buster Brown's comic file (archive.org storage node, "could not be reached") are blocked by this sandbox's network, as in the baseline.
+- Warm search for Wikisource answers from its 10-minute cache; the warm "All Sources done" is set by Open Library, whose one-request-a-second limit the warm search, sent straight after the cold one, now waits for.
+- Server start and memory are for the prebuilt bundle run with `--enable-source-maps`, as `npm start` runs it; the baseline ran the sources through tsx. See comparison.md for like-for-like start times.
+- This is the second of two full runs. The first, before Internet Archive comics shared their metadata lookup, measured the same within noise except Buster Brown's cold Title page (details 15.0 s, archive.org slow that once).
