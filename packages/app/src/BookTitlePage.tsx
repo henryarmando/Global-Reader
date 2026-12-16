@@ -22,6 +22,7 @@ import { useDownloads, type DownloadRecord, type TitleSnapshot } from "./downloa
 import { LanguageFilter, languageName } from "./language-filter";
 import { positionLabel } from "./library-controls";
 import { followLink, readerHref } from "./router";
+import { EDITIONS_SHOWN, orderEditions } from "./editions";
 import { downloadSnapshot, useChapterList, type LoadedChapterList } from "./use-chapter-list";
 
 /** The Release a Reading Position was read in. */
@@ -177,6 +178,13 @@ function progressInChapter(position: ReadingPosition): string | undefined {
   return location.progress === undefined ? undefined : `${Math.round(location.progress * 100)}%`;
 }
 
+/** Whether a Reading Position is still at the start of its Chapter. */
+function atStart({ location }: ReadingPosition): boolean {
+  if (location.kind === "page") return location.index === 0;
+  if (location.atEnd) return false;
+  return location.progress !== undefined ? Math.round(location.progress * 100) === 0 : location.locator === "0:0";
+}
+
 /** The one primary action: Read from the start, or Continue reading from my Reading Position. */
 function ReadButton({
   titleId,
@@ -196,7 +204,9 @@ function ReadButton({
   if (single) {
     if (!edition) return null;
     href = readerHref(titleId, edition);
-    const here = position && sameRelease(positionRelease(position), edition) ? position : undefined;
+    // A position still at the very start is nothing to continue from: opening the book and leaving it.
+    const here =
+      position && sameRelease(positionRelease(position), edition) && !atStart(position) ? position : undefined;
     const progress = here && progressInChapter(here);
     label = here ? (progress ? `Continue reading · ${progress}` : "Continue reading") : "Read";
   } else if (position) {
@@ -228,16 +238,7 @@ function ReadButton({
   );
 }
 
-/** Where a Release comes from, in words: "Stand-in Press · English · 2019". */
-function editionName(release: Release, sources: Source[]): string {
-  const source = sources.find((s) => s.id === release.sourceId)?.name ?? release.sourceId;
-  const year = new Date(release.publishedAt).getUTCFullYear();
-  return [source, release.scanlationGroup?.name, languageName(release.language), Number.isNaN(year) ? undefined : String(year)]
-    .filter(Boolean)
-    .join(" · ");
-}
-
-/** The same Book from more than one Source or edition, as a small choice. */
+/** The same Book from more than one Source or edition, as a small choice; past a few, the rest on request. */
 function Editions({
   editions,
   chosen,
@@ -250,12 +251,18 @@ function Editions({
   onChoose: (release: Release) => void;
 }) {
   const id = useId();
+  const [showAll, setShowAll] = useState(false);
+  const ordered = orderEditions(editions, sources);
+  const shown = showAll
+    ? ordered
+    : ordered.filter((e, i) => i < EDITIONS_SHOWN || sameRelease(e.release, chosen));
+  const hidden = ordered.length - shown.length;
   return (
     <div className="editions" role="radiogroup" aria-labelledby={`${id}-label`}>
       <span id={`${id}-label`} className="control-label">
         Edition
       </span>
-      {editions.map((release) => (
+      {shown.map(({ release, label }) => (
         <label key={`${release.sourceId}/${release.id}`} className="edition">
           <input
             type="radio"
@@ -263,9 +270,14 @@ function Editions({
             checked={sameRelease(release, chosen)}
             onChange={() => onChoose(release)}
           />
-          <span>{editionName(release, sources)}</span>
+          <span>{label}</span>
         </label>
       ))}
+      {hidden > 0 && (
+        <button type="button" className="quiet more-editions" onClick={() => setShowAll(true)}>
+          More editions ({hidden})
+        </button>
+      )}
     </div>
   );
 }

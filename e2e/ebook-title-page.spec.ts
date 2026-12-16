@@ -3,7 +3,8 @@
 // Stand-in Titles reserved for these tests: the Book "The Quiet Meridian" (one
 // whole-book Release on the stand-in Library and another on the stand-in Press)
 // and the Light Novel "The Glass Archive" (five Chapters in two Volumes, no
-// cover, Chapter 1 also in Spanish).
+// cover, Chapter 1 also in Spanish), and the Book "The Salt Ledger" (six editions on
+// the stand-in Press, two from 1851 and two from 2001).
 import type { Page } from "@playwright/test";
 import { expect, test } from "./support/own-server";
 import { E2E_PASSPHRASE } from "./support/passphrase";
@@ -70,6 +71,38 @@ test("a whole-book Release has one Read button, editions to choose from and no C
   // Download takes the edition chosen.
   await page.getByRole("button", { name: "Download this book" }).click();
   await expect(page.getByText("Downloaded", { exact: true })).toBeVisible();
+});
+
+test("many editions are told apart, newest first, with the rest under More editions", async ({ page }) => {
+  await openTitle(page, "salt ledger", "The Salt Ledger");
+  const editions = page.getByRole("radiogroup", { name: "Edition" });
+  // Same Source, language and year: the edition's own title, else a number, tells them apart.
+  await expect(editions.getByRole("radio")).toHaveCount(4);
+  await expect(editions.locator("label")).toHaveText([
+    "Stand-in Press · The Salt Ledger · English · 2001",
+    "Stand-in Press · The Salt Ledger; or, The Tally · English · 2001",
+    "Stand-in Press · English · 1991",
+    "Stand-in Press · English · 1892",
+  ]);
+  await expect(editions.getByRole("radio", { checked: true })).toHaveAccessibleName(/The Salt Ledger · English · 2001/);
+  await page.getByRole("button", { name: "More editions (2)" }).click();
+  await expect(editions.locator("label")).toHaveText([
+    "Stand-in Press · The Salt Ledger · English · 2001",
+    "Stand-in Press · The Salt Ledger; or, The Tally · English · 2001",
+    "Stand-in Press · English · 1991",
+    "Stand-in Press · English · 1892",
+    "Stand-in Press · English · 1851 (1)",
+    "Stand-in Press · English · 1851 (2)",
+  ]);
+
+  // Opening the book and coming straight back is no progress to continue from.
+  await expect(readButton(page)).toHaveText("Read");
+  const saved = page.waitForResponse((r) => r.url().includes("/reading-position") && r.request().method() === "PUT");
+  await readButton(page).click();
+  await saved;
+  await page.goBack();
+  await expect(page.getByRole("heading", { level: 2, name: "The Salt Ledger" })).toBeVisible();
+  await expect(readButton(page)).toHaveText("Read");
 });
 
 test("a multi-Chapter Light Novel shows its Contents by Volume, with read marks and options tucked away", async ({ page }) => {

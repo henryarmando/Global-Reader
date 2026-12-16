@@ -1,23 +1,230 @@
 {
-  "source": { "id": "stand-in-press", "name": "Stand-in Press", "homepage": "https://example.org/stand-in-press" },
-  "mediaTypes": ["Book"],
+  "source": {
+    "id": "stand-in-press",
+    "name": "Stand-in Press",
+    "homepage": "https://example.org/stand-in-press"
+  },
+  "mediaTypes": [
+    "Book"
+  ],
   "listings": [
     {
       "id": "quiet-meridian-press",
       "title": "The Quiet Meridian",
       "alternateTitles": [],
       "mediaType": "Book",
-      "authors": ["Elsa Brandt"],
+      "authors": [
+        "Elsa Brandt"
+      ],
       "contentRating": "Safe",
       "description": "A made-up second edition of a stand-in Library Book, so its Title page offers two editions.",
-      "genres": ["Literary Fiction"],
+      "genres": [
+        "Literary Fiction"
+      ],
+      "status": "Completed"
+    },
+    {
+      "id": "salt-ledger-a",
+      "title": "The Salt Ledger",
+      "alternateTitles": [],
+      "mediaType": "Book",
+      "authors": [
+        "Ada Wren"
+      ],
+      "contentRating": "Safe",
+      "description": "A made-up Book with six editions on the stand-in Press, two of them from the same year, for the Edition choice.",
+      "genres": [
+        "Literary Fiction"
+      ],
+      "status": "Completed"
+    },
+    {
+      "id": "salt-ledger-b",
+      "title": "The Salt Ledger",
+      "alternateTitles": [],
+      "mediaType": "Book",
+      "authors": [
+        "Ada Wren"
+      ],
+      "contentRating": "Safe",
+      "description": "A made-up Book with six editions on the stand-in Press, two of them from the same year, for the Edition choice.",
+      "genres": [
+        "Literary Fiction"
+      ],
+      "status": "Completed"
+    },
+    {
+      "id": "salt-ledger-c",
+      "title": "The Salt Ledger",
+      "alternateTitles": [],
+      "mediaType": "Book",
+      "authors": [
+        "Ada Wren"
+      ],
+      "contentRating": "Safe",
+      "description": "A made-up Book with six editions on the stand-in Press, two of them from the same year, for the Edition choice.",
+      "genres": [
+        "Literary Fiction"
+      ],
+      "status": "Completed"
+    },
+    {
+      "id": "salt-ledger-d",
+      "title": "The Salt Ledger",
+      "alternateTitles": [],
+      "mediaType": "Book",
+      "authors": [
+        "Ada Wren"
+      ],
+      "contentRating": "Safe",
+      "description": "A made-up Book with six editions on the stand-in Press, two of them from the same year, for the Edition choice.",
+      "genres": [
+        "Literary Fiction"
+      ],
+      "status": "Completed"
+    },
+    {
+      "id": "salt-ledger-e",
+      "title": "The Salt Ledger",
+      "alternateTitles": [],
+      "mediaType": "Book",
+      "authors": [
+        "Ada Wren"
+      ],
+      "contentRating": "Safe",
+      "description": "A made-up Book with six editions on the stand-in Press, two of them from the same year, for the Edition choice.",
+      "genres": [
+        "Literary Fiction"
+      ],
+      "status": "Completed"
+    },
+    {
+      "id": "salt-ledger-f",
+      "title": "The Salt Ledger",
+      "alternateTitles": [],
+      "mediaType": "Book",
+      "authors": [
+        "Ada Wren"
+      ],
+      "contentRating": "Safe",
+      "description": "A made-up Book with six editions on the stand-in Press, two of them from the same year, for the Edition choice.",
+      "genres": [
+        "Literary Fiction"
+      ],
       "status": "Completed"
     }
   ],
   "releases": [
-    { "id": "meridian-press-1-en", "listingId": "quiet-meridian-press", "chapter": { "number": 1 }, "language": "en", "publishedAt": "2019-09-01T00:00:00Z" }
+    {
+      "id": "meridian-press-1-en",
+      "listingId": "quiet-meridian-press",
+      "chapter": {
+        "number": 1
+      },
+      "language": "en",
+      "publishedAt": "2019-09-01T00:00:00Z"
+    },
+    {
+      "id": "salt-ledger-a-1",
+      "listingId": "salt-ledger-a",
+      "chapter": {
+        "number": 1,
+        "title": "The Salt Ledger"
+      },
+      "language": "en",
+      "publishedAt": "2001-07-01T00:00:00Z"
+    },
+    {
+      "id": "salt-ledger-b-1",
+      "listingId": "salt-ledger-b",
+      "chapter": {
+        "number": 1,
+        "title": "The Salt Ledger; or, The Tally"
+      },
+      "language": "en",
+      "publishedAt": "2001-01-01T00:00:00Z"
+    },
+    {
+      "id": "salt-ledger-c-1",
+      "listingId": "salt-ledger-c",
+      "chapter": {
+        "number": 1,
+        "title": "The Salt Ledger"
+      },
+      "language": "en",
+      "publishedAt": "1991-05-01T00:00:00Z"
+    },
+    {
+      "id": "salt-ledger-d-1",
+      "listingId": "salt-ledger-d",
+      "chapter": {
+        "number": 1,
+        "title": "The Salt Ledger"
+      },
+      "language": "en",
+      "publishedAt": "1851-01-01T00:00:00Z"
+    },
+    {
+      "id": "salt-ledger-e-1",
+      "listingId": "salt-ledger-e",
+      "chapter": {
+        "number": 1,
+        "title": "The Salt Ledger"
+      },
+      "language": "en",
+      "publishedAt": "1851-06-01T00:00:00Z"
+    },
+    {
+      "id": "salt-ledger-f-1",
+      "listingId": "salt-ledger-f",
+      "chapter": {
+        "number": 1,
+        "title": "The Salt Ledger"
+      },
+      "language": "en",
+      "publishedAt": "1892-01-01T00:00:00Z"
+    }
   ],
   "contents": {
-    "meridian-press-1-en": { "kind": "text", "format": "text", "url": "stand-in-press:meridian-press-1-en.txt" }
+    "meridian-press-1-en": {
+      "kind": "text",
+      "format": "text",
+      "url": "stand-in-press:meridian-press-1-en.txt"
+    },
+    "salt-ledger-a-1": {
+      "kind": "text",
+      "format": "text",
+      "url": "stand-in-press:salt-ledger-a-1.txt"
+    },
+    "salt-ledger-b-1": {
+      "kind": "text",
+      "format": "text",
+      "url": "stand-in-press:salt-ledger-b-1.txt"
+    },
+    "salt-ledger-c-1": {
+      "kind": "text",
+      "format": "text",
+      "url": "stand-in-press:salt-ledger-c-1.txt"
+    },
+    "salt-ledger-d-1": {
+      "kind": "text",
+      "format": "text",
+      "url": "stand-in-press:salt-ledger-d-1.txt"
+    },
+    "salt-ledger-e-1": {
+      "kind": "text",
+      "format": "text",
+      "url": "stand-in-press:salt-ledger-e-1.txt"
+    },
+    "salt-ledger-f-1": {
+      "kind": "text",
+      "format": "text",
+      "url": "stand-in-press:salt-ledger-f-1.txt"
+    }
+  },
+  "files": {
+    "stand-in-press:salt-ledger-a-1.txt": {
+      "text": "THE SALT LEDGER\n\n[1] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[2] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[3] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[4] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[5] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[6] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[7] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[8] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[9] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[10] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[11] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[12] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[13] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[14] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[15] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[16] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[17] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[18] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[19] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[20] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[21] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[22] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[23] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[24] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[25] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[26] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[27] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[28] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[29] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[30] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[31] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[32] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[33] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[34] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[35] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[36] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[37] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[38] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[39] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[40] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[41] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[42] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[43] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[44] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[45] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[46] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[47] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[48] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[49] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[50] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[51] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[52] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[53] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[54] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[55] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[56] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[57] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[58] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[59] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[60] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[61] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[62] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[63] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[64] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[65] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[66] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[67] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[68] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[69] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[70] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[71] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[72] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[73] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[74] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[75] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[76] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[77] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[78] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[79] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[80] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[81] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[82] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[83] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[84] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[85] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[86] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[87] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[88] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[89] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[90] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[91] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[92] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[93] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[94] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[95] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[96] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[97] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[98] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[99] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[100] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[101] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[102] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[103] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[104] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[105] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[106] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[107] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[108] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[109] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[110] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[111] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[112] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[113] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[114] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[115] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[116] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[117] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[118] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[119] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n\n[120] The ledger kept the salt, the salt kept the town, and the town kept its counsel through another grey season.\n"
+    }
   }
 }
