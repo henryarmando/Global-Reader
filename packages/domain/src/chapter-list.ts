@@ -44,7 +44,7 @@ export interface ChapterListOptions {
 export function buildChapterList(releases: Release[], options: ChapterListOptions = {}): ChapterList {
   const { languages, scanlationGroupId, preferredGroupId, sort = "oldest" } = options;
   const read = new Set(options.readChapters);
-  const known = options.showExternal ? releases : releases.filter((r) => !isExternal(r));
+  const known = releases.filter((r) => listed(r, options));
   const mine = (r: Release) => !languages || inLanguages(languages, r.language);
 
   const chapters = new Map<string, Release[]>();
@@ -106,7 +106,7 @@ export function chaptersByLanguage(releases: Release[], options: { showExternal?
     const language = languages.get(code) ?? { chapters: new Set(), platforms: new Set() };
     languages.set(code, language);
     if (isExternal(release)) language.platforms.add(release.external.platform);
-    if (!isExternal(release) || options.showExternal) language.chapters.add(chapterKey(release));
+    if (listed(release, options)) language.chapters.add(chapterKey(release));
   }
   return [...languages]
     .map(([language, { chapters, platforms }]) => ({
@@ -122,7 +122,12 @@ export function chaptersByLanguage(releases: Release[], options: { showExternal?
  * External Releases count only while official links are shown.
  */
 export function readableIn(releases: Release[], languages: readonly string[], options: { showExternal?: boolean } = {}): boolean {
-  return releases.some((r) => (!isExternal(r) || options.showExternal === true) && inLanguages(languages, r.language));
+  return releases.some((r) => listed(r, options) && inLanguages(languages, r.language));
+}
+
+/** Whether the Chapter List shows a Release at all: an External Release only while official links are shown (ADR 0007). */
+function listed(release: Release, options: { showExternal?: boolean }): boolean {
+  return !isExternal(release) || options.showExternal === true;
 }
 
 /**
