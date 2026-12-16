@@ -35,6 +35,12 @@ export interface FetchOptions {
 export interface TestServer {
   url: string;
   fetch(path: string, options?: FetchOptions): Promise<Response>;
+  /**
+   * Settles once the server has begun handling `count` more requests from now (each one's route
+   * handler has run as far as it can without waiting on anything outside), so a test can hold a
+   * Source's answer until requests sent together have all arrived.
+   */
+  arrivals(count: number): Promise<void>;
   /** Logs in with the server's passphrase and returns the device token. */
   logIn(): Promise<string>;
   /** Stops the server and starts a new one on the same data directory. */
@@ -67,6 +73,16 @@ async function start(
     comicCacheBytes: options.comicCacheBytes,
     appDir: options.appDir,
   });
+  let handled = 0;
+  const waiting: { count: number; resolve: () => void }[] = [];
+  app.addHook("preHandler", async () => {
+    handled++;
+    for (const w of waiting.filter((w) => handled >= w.count)) {
+      waiting.splice(waiting.indexOf(w), 1);
+      // Once the handler has run as far as it can without waiting on anything outside.
+      setImmediate(w.resolve);
+    }
+  });
   const url = await app.listen({ host: "127.0.0.1", port: 0 });
 
   const server: TestServer = {
@@ -80,6 +96,9 @@ async function start(
         headers,
         body: json === undefined ? undefined : JSON.stringify(json),
       });
+    },
+    arrivals(count) {
+      return new Promise((resolve) => waiting.push({ count: handled + count, resolve }));
     },
     async logIn() {
       const res = await server.fetch("/api/session", { method: "POST", json: { passphrase } });

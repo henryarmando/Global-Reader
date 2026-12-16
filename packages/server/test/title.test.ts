@@ -451,8 +451,7 @@ describe("asking Sources for a Title's Releases", () => {
       ...a,
       getReleases: (id: string, options?: { languages?: string[] }, signal?: AbortSignal) => {
         calls.count++;
-        // Answers a little later, as a Source over the network does.
-        const answer = calls.held ?? new Promise((resolve) => setTimeout(resolve, 20));
+        const answer = calls.held ?? Promise.resolve();
         const releases = answer.then(() =>
           calls.fail ? Promise.reject(new Error("MangaDex took too long")) : a.getReleases(id, options, signal),
         );
@@ -543,10 +542,16 @@ describe("asking Sources for a Title's Releases", () => {
     server = await startTestServer({ connectors: [connector] });
     const path = await titlePath();
     const token = await server.logIn();
-    const answers = await Promise.all(
+    let answer!: () => void;
+    calls.held = new Promise((resolve) => (answer = resolve));
+    const arrived = server.arrivals(3);
+    const answers = Promise.all(
       ["language=en", "language=en&sort=newest", "language=en&scanlationGroup=x"].map((q) => server!.fetch(`${path}/chapters?${q}`, { token })),
     );
-    expect(answers.map((a) => a.status)).toEqual([200, 200, 200]);
+    await arrived;
+    expect(calls.count).toBe(1);
+    answer();
+    expect((await answers).map((a) => a.status)).toEqual([200, 200, 200]);
     expect(calls.count).toBe(1);
   });
 });
@@ -555,13 +560,17 @@ describe("asking Sources for a Title's details", () => {
   /** Source "a" with listing "hl", counting its details requests; `fail` makes the next ones throw. */
   function counted(listing: Listing = manga("hl")) {
     const a = source("a", [listing]);
-    const calls = { count: 0, fail: false };
+    const calls = {
+      count: 0,
+      fail: false,
+      /** While set, the Source answers only once it resolves. */
+      held: undefined as Promise<void> | undefined,
+    };
     const connector = {
       ...a,
       getListingDetails: (id: string, signal?: AbortSignal) => {
         calls.count++;
-        // Answers a little later, as a Source over the network does.
-        const answer = new Promise((resolve) => setTimeout(resolve, 20));
+        const answer = calls.held ?? Promise.resolve();
         return answer.then(() => (calls.fail ? Promise.reject(new Error("MangaDex took too long")) : a.getListingDetails(id, signal)));
       },
     };
@@ -596,8 +605,14 @@ describe("asking Sources for a Title's details", () => {
     server = await startTestServer({ connectors: [connector] });
     const path = await titlePath();
     const token = await server.logIn();
-    const answers = await Promise.all([1, 2, 3].map(() => server!.fetch(path, { token })));
-    expect(answers.map((a) => a.status)).toEqual([200, 200, 200]);
+    let answer!: () => void;
+    calls.held = new Promise((resolve) => (answer = resolve));
+    const arrived = server.arrivals(3);
+    const answers = Promise.all([1, 2, 3].map(() => server!.fetch(path, { token })));
+    await arrived;
+    expect(calls.count).toBe(1);
+    answer();
+    expect((await answers).map((a) => a.status)).toEqual([200, 200, 200]);
     expect(calls.count).toBe(1);
   });
 
