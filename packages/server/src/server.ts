@@ -1,5 +1,6 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
+import fastifyCompress from "@fastify/compress";
 import fastifyStatic from "@fastify/static";
 import { PassThrough } from "node:stream";
 import {
@@ -76,6 +77,13 @@ export async function createServer(options: ServerOptions): Promise<FastifyInsta
 
   const app = Fastify({ logger: options.logger ?? false });
   app.addHook("onClose", async () => db.close());
+  // The app shell and JSON answers go compressed to clients that accept it. The streamed
+  // search is compressed too, and flushed each time a snapshot is written, so each Source's
+  // results still reach the reader as soon as it answers.
+  await app.register(fastifyCompress, {
+    flushOnIdle: true,
+    customTypes: /^application\/x-ndjson/,
+  });
 
   await app.register(
     async (api) => {

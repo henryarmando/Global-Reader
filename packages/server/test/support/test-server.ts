@@ -17,12 +17,16 @@ export interface TestServerOptions {
   clock?: Clock;
   /** A data directory the test owns (and removes), e.g. to start on a database left by an older version. */
   dataDir?: string;
+  /** A built app to serve at "/"; none by default. */
+  appDir?: string;
 }
 
 export interface FetchOptions {
   method?: string;
   token?: string;
   json?: unknown;
+  /** Extra request headers, e.g. accept-encoding. */
+  headers?: Record<string, string>;
 }
 
 export interface TestServer {
@@ -55,13 +59,14 @@ async function start(
     search: { stillSearchingAfterMs: options.stillSearchingAfterMs },
     clock: options.clock,
     comicCacheBytes: options.comicCacheBytes,
+    appDir: options.appDir,
   });
   const url = await app.listen({ host: "127.0.0.1", port: 0 });
 
   const server: TestServer = {
     url,
-    fetch(path, { method = "GET", token, json } = {}) {
-      const headers: Record<string, string> = {};
+    fetch(path, { method = "GET", token, json, headers: extra } = {}) {
+      const headers: Record<string, string> = { ...extra };
       if (token) headers.authorization = `Bearer ${token}`;
       if (json !== undefined) headers["content-type"] = "application/json";
       return fetch(url + path, {
