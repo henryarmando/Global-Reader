@@ -10,3 +10,8 @@ export { createGutenbergConnector, type GutenbergOptions } from "./connectors/gu
 export { createStandardEbooksConnector, type StandardEbooksOptions } from "./connectors/standard-ebooks";
 export type { ListingRef } from "./known-titles";
 export { createMangaDexConnector, type MangaDexOptions } from "./connectors/mangadex";
+export {
+  createWikisourceConnector,
+  WikisourceUnavailableError,
+  type WikisourceOptions,
+} from "./connectors/wikisource";
