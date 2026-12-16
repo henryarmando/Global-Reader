@@ -2,7 +2,7 @@
 // No key is needed. Search is advancedsearch.php (Lucene query, JSON out); an item's
 // metadata and file list is /metadata/<id>; files are /download/<id>/<name>, which
 // redirects to a storage node; /services/img/<id> is the item's thumbnail.
-import { throttledFetch, type Clock } from "../rate-limiter";
+import { RateLimiter, systemClock, type Clock } from "../rate-limiter";
 
 /** A generic, honest User-Agent: names the app, never the person running it. */
 export const ARCHIVE_USER_AGENT = "GlobalReader/0.1 (personal reading app)";
@@ -49,7 +49,15 @@ export interface ArchiveClientOptions {
   fetch?: typeof fetch;
   /** The clock the rate limit runs on; tests pass one that doesn't wait. */
   clock?: Clock;
+  /** The User-Agent to send; defaults to ARCHIVE_USER_AGENT. */
+  userAgent?: string;
 }
+
+/**
+ * One rate limit for archive.org across every Internet Archive Connector, so together they
+ * stay at one request a second. A client given its own clock (tests) gets its own limiter.
+ */
+let sharedLimiter: RateLimiter | undefined;
 
 export interface ArchiveClient {
   /** Runs an advancedsearch query and returns its hits, at most `rows` of them. */
@@ -61,9 +69,13 @@ export interface ArchiveClient {
 }
 
 export function createArchiveClient(options: ArchiveClientOptions = {}): ArchiveClient {
-  const fetchFn = throttledFetch(options.fetch ?? fetch, RATE_LIMIT, options.clock);
-  const get = (url: string, signal?: AbortSignal) =>
-    fetchFn(url, { headers: { "User-Agent": ARCHIVE_USER_AGENT }, signal });
+  const fetchFn = options.fetch ?? fetch;
+  const limiter = options.clock ? new RateLimiter(RATE_LIMIT, options.clock) : (sharedLimiter ??= new RateLimiter(RATE_LIMIT, systemClock));
+  const userAgent = options.userAgent ?? ARCHIVE_USER_AGENT;
+  const get = async (url: string, signal?: AbortSignal) => {
+    await limiter.acquire();
+    return fetchFn(url, { headers: { "User-Agent": userAgent }, signal });
+  };
 
   return {
     async search(query, { fields, rows }, signal) {
