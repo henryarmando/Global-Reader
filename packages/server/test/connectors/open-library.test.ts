@@ -109,6 +109,12 @@ describe("Open Library Connector", () => {
     expect(await connector().getReleases("OL85892W", { languages: ["fr"] })).toEqual([]);
   });
 
+  it("lists a work's Releases from one archive.org search, without looking up each scan's files", async () => {
+    const fetch = replayFetch();
+    expect(await connector(fetch).getReleases("OL85892W")).toHaveLength(2);
+    expect(fetch.requests.map((r) => new URL(r.url).pathname)).toEqual(["/advancedsearch.php"]);
+  });
+
   it("reads a scan from its EPUB first", async () => {
     expect(await connector().getReleaseContent(TORONTO_SCAN)).toEqual({
       kind: "text",
@@ -170,7 +176,7 @@ describe("Open Library Connector", () => {
     for (const { userAgent } of withContact.requests) expect(userAgent).toBe("GlobalReader/0.1 (personal reading app; https://example.org/me)");
   });
 
-  it("makes at most one request a second to each site", async () => {
+  it("makes at most one request a second to openlibrary.org and to archive.org", async () => {
     // One site at a time: the fake clock is shared, so another site's wait would move it too.
     const gaps = async (calls: (c: ReturnType<typeof connector>) => Promise<unknown>[]) => {
       const clock = fakeClock();
@@ -180,7 +186,20 @@ describe("Open Library Connector", () => {
       for (let i = 1; i < fetch.started.length; i++) expect(fetch.started[i]! - fetch.started[i - 1]!).toBeGreaterThanOrEqual(1000);
     };
     await gaps((c) => [c.getListingDetails("OL85892W"), c.getListingDetails("OL46717222W")]); // openlibrary.org
-    await gaps((c) => [c.getReleases("OL85892W"), c.getReleases("OL46717222W")]); // archive.org
+    // archive.org: listing Releases and opening them.
+    await gaps((c) => [c.getReleases("OL85892W"), c.getReleaseContent(TORONTO_SCAN), c.getReleases("OL46717222W"), c.getReleaseContent(LCP_SCAN)]);
+  });
+
+  it("fetches covers by id at once, not queued behind the one-a-second limit (Open Library doesn't limit them)", async () => {
+    const covers = [12216503, 12216504, 12216505].map((id) => `https://covers.openlibrary.org/b/id/${id}-M.jpg`);
+    const jpeg = { body: new Uint8Array([0xff, 0xd8, 0xff]), contentType: "image/jpeg" };
+    const clock = fakeClock();
+    const fetch = timedFetch(clock, replayFetch(Object.fromEntries(covers.map((url) => [url, jpeg]))));
+    const c = createOpenLibraryConnector({ fetch, clock, now: () => RECORDED_ON });
+    const answers = await Promise.all(covers.map((url) => c.fetchFile!(url)));
+    expect(answers.every((r) => r.ok)).toBe(true);
+    expect(new Set(fetch.started).size).toBe(1);
+    expect(clock.sleeps).toEqual([]);
   });
 
   it("fetches only its own covers and archive.org files", async () => {
@@ -223,9 +242,12 @@ describe("Open Library books through the server", () => {
       ),
       "OEBPS/content.opf": strToU8('<?xml version="1.0"?><package xmlns="http://www.idpf.org/2007/opf" version="3.0"></package>'),
     });
-    const file = await serve(replayFetch({ [downloadUrl(TORONTO_SCAN, `${TORONTO_SCAN}.epub`)]: { body: epub, contentType: "application/epub+zip" } }));
+    const fetch = replayFetch({ [downloadUrl(TORONTO_SCAN, `${TORONTO_SCAN}.epub`)]: { body: epub, contentType: "application/epub+zip" } });
+    const file = await serve(fetch);
     expect(file.status).toBe(200);
     expect(file.headers.get("content-type")).toBe("application/epub+zip");
+    // The file is chosen and checked once per open: the content and file routes share one /metadata lookup.
+    expect(fetch.requests.map((r) => r.url)).toEqual([metadataUrl(TORONTO_SCAN), downloadUrl(TORONTO_SCAN, `${TORONTO_SCAN}.epub`)]);
   });
 
   it("serves a scan's PDF, and says plainly when it is too big for the file safety gate", async () => {
