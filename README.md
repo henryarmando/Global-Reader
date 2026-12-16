@@ -100,6 +100,25 @@ The three test points (see the spec, issue #1):
 
 Each browser test starts a server of its own (`e2e/support/own-server.ts`: the built app, stand-in Connectors and an empty data directory) on a free port, so it begins with nothing read, saved or set, and no browser storage, however often it runs (e.g. `--repeat-each`) and whatever ran before it. Import `test` and `expect` from `./support/own-server`, not `@playwright/test`. Since every test picks a free port, several e2e runs can share a machine.
 
+## Speed benchmark
+
+A hand-run benchmark times Global Reader against the live Sources. It is never run by `npm test` or CI.
+
+```sh
+npm run benchmark                          # build the app, run, write docs/benchmarks/<date>-<commit>.md
+npm run benchmark -- --no-build            # reuse packages/app/dist as it is
+npm run benchmark -- --only Dracula        # some Titles only (repeatable)
+npm run benchmark -- --out my-run.md --note "on my PC, home Wi-Fi"
+```
+
+It starts the real server (real Connectors, no stand-in, an empty data directory) on a free port and, for Moby-Dick, Dracula, Chainsaw Man, Buster Brown and RuriDragon, times cold (first ask after the start) and warm (asked again straight after):
+
+- search, per Source: first result and answer, and when all Sources are done; plus the server's start time and memory before and after the first search;
+- the Title page in headless Chromium: the details and Chapter List answers, and the Read button (or first Chapter link) on screen;
+- the reader: the Release content answer and the first content on screen (text laid out, or the first page image shown).
+
+It prints the table and writes it as Markdown. It sends little: one search and one repeat per Title, each Title page and one Chapter twice, through the Connectors' own rate limits and generic User-Agent (`GLOBAL_READER_CONTACT` is not passed on). The baseline taken on main 3c75821, before the speed work of spec #26, is [docs/benchmarks/baseline-3c75821.md](docs/benchmarks/baseline-3c75821.md); compare a new run with it. Code: `scripts/benchmark/` (`run.ts` measures, `report.ts` makes the table and is unit-tested).
+
 ## Sources
 
 | Source | How the Connector reaches it |
