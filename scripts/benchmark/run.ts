@@ -7,6 +7,8 @@
 //   npm run benchmark -- --no-build        reuse packages/app/dist as it is
 //   npm run benchmark -- --only Dracula    measure some Titles only (repeatable)
 //   npm run benchmark -- --note "..."      add a line to the table's notes (repeatable)
+//   npm run benchmark -- --server tsx      start the server from source through tsx (as the
+//                                          baseline did) instead of the prebuilt bundle
 //
 // Request volume is small on purpose: one server, one search per Title and one repeat, each Title
 // page and one Chapter opened twice. The server's Connectors keep their own rate limits and
@@ -31,6 +33,7 @@ import {
   type TitlePageTimes,
   type TitleRun,
 } from "./report";
+import { serverLaunch, type ServerMode } from "./server-launch";
 
 interface BenchmarkTitle {
   name: string;
@@ -58,8 +61,12 @@ const { values: args } = parseArgs({
     "no-build": { type: "boolean", default: false },
     only: { type: "string", multiple: true },
     note: { type: "string", multiple: true },
+    server: { type: "string", default: "bundle" },
   },
 });
+
+if (args.server !== "bundle" && args.server !== "tsx") throw new Error(`--server is bundle or tsx, not ${args.server}`);
+const launch = serverLaunch(args.server as ServerMode);
 
 const commit = git("rev-parse", "--short", "HEAD");
 const date = new Date().toISOString().slice(0, 10);
@@ -67,7 +74,7 @@ const out = resolve(args.out ?? join(repoRoot, "docs/benchmarks", `${date}-${com
 const titles = args.only?.length ? TITLES.filter((t) => args.only!.some((o) => o.toLowerCase() === t.name.toLowerCase())) : TITLES;
 
 if (!args["no-build"]) {
-  console.log("Building the app…");
+  console.log("Building the app and the server bundle…");
   execFileSync("npm", ["run", "build"], { cwd: repoRoot, stdio: "inherit" });
 }
 
@@ -98,7 +105,7 @@ try {
     environment: [
       `Node ${process.version}, ${platform()} ${release()} ${arch()}, ${cpus().length} CPUs, ${Math.round(totalmem() / 2 ** 30)} GB`,
       `Chromium ${browser.version()} (headless, Playwright)`,
-      "Real server (`packages/server/src/main.ts` via tsx) with the real Connectors, stand-in off, empty data directory",
+      `${launch.description} with the real Connectors, stand-in off, empty data directory`,
     ],
     notes: [
       "Cold: the first time this server process is asked (fresh process and data directory). Warm: asked again straight after, on the same server. Every page opens in a fresh browser context, so the browser's own cache never helps.",
@@ -280,7 +287,7 @@ async function startServer(dataDir: string): Promise<{ url: string; process: Chi
   const port = await freePort();
   const { GLOBAL_READER_CONTACT: _contact, ...env } = process.env;
   const start = performance.now();
-  const child = spawn(process.execPath, ["--import", "tsx", "packages/server/src/main.ts"], {
+  const child = spawn(process.execPath, launch.args, {
     cwd: repoRoot,
     env: {
       ...env,

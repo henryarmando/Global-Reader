@@ -120,15 +120,16 @@ npm run benchmark                          # build the app, run, write docs/benc
 npm run benchmark -- --no-build            # reuse packages/app/dist as it is
 npm run benchmark -- --only Dracula        # some Titles only (repeatable)
 npm run benchmark -- --out my-run.md --note "on my PC, home Wi-Fi"
+npm run benchmark -- --server tsx          # start the server from source via tsx, as the baseline did
 ```
 
-It starts the real server (real Connectors, no stand-in, an empty data directory) on a free port and, for Moby-Dick, Dracula, Chainsaw Man, Buster Brown and RuriDragon, times cold (first ask after the start) and warm (asked again straight after):
+It starts the real server (the prebuilt bundle that `npm start` runs, real Connectors, no stand-in, an empty data directory) on a free port and, for Moby-Dick, Dracula, Chainsaw Man, Buster Brown and RuriDragon, times cold (first ask after the start) and warm (asked again straight after):
 
 - search, per Source: first result and answer, and when all Sources are done; plus the server's start time and memory before and after the first search;
 - the Title page in headless Chromium: the details and Chapter List answers, and the Read button (or first Chapter link) on screen;
 - the reader: the Release content answer and the first content on screen (text laid out, or the first page image shown).
 
-It prints the table and writes it as Markdown. It sends little: one search and one repeat per Title, each Title page and one Chapter twice, through the Connectors' own rate limits and generic User-Agent (`GLOBAL_READER_CONTACT` is not passed on). The baseline taken on main 3c75821, before the speed work of spec #26, is [docs/benchmarks/baseline-3c75821.md](docs/benchmarks/baseline-3c75821.md); compare a new run with it. Code: `scripts/benchmark/` (`run.ts` measures, `report.ts` makes the table and is unit-tested).
+It prints the table and writes it as Markdown. It sends little: one search and one repeat per Title, each Title page and one Chapter twice, through the Connectors' own rate limits and generic User-Agent (`GLOBAL_READER_CONTACT` is not passed on). The baseline taken on main 3c75821, before the speed work of spec #26, is [docs/benchmarks/baseline-3c75821.md](docs/benchmarks/baseline-3c75821.md); compare a new run with it (the baseline started the server through tsx; use `--server tsx` to compare start times like-for-like). The run after that speed work and a before/after summary are in [docs/benchmarks/comparison.md](docs/benchmarks/comparison.md). Code: `scripts/benchmark/` (`run.ts` measures, `report.ts` makes the table and `server-launch.ts` says how the server starts; both are unit-tested).
 
 ## Sources
 
