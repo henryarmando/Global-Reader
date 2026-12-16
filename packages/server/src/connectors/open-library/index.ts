@@ -11,6 +11,7 @@ import { DEFAULT_FILE_LIMITS } from "../../file-safety";
 import { searchWords } from "../../text/normalize";
 import {
   ListingNotFoundError,
+  NoOpenFileError,
   ReleaseNotFoundError,
   searchListing,
   type Connector,
@@ -128,12 +129,16 @@ export function createOpenLibraryConnector(options: OpenLibraryOptions = {}): Co
     return byWork;
   };
 
-  /** The open file a scan is read from, or undefined when it may not be offered. */
+  /**
+   * The open file a scan is read from. Throws ReleaseNotFoundError when the scan may not be
+   * offered, and NoOpenFileError when it may but none of its files may be read here.
+   */
   const readableFileOf = async (id: string, signal?: AbortSignal) => {
     const item = await archive.item(id, signal);
-    if (!item || !isOpenScan(item.metadata)) return undefined;
+    if (!item || !isOpenScan(item.metadata)) throw new ReleaseNotFoundError(SOURCE.id, id);
     const file = readableFile(id, item.files);
-    return file && { item, file };
+    if (!file) throw new NoOpenFileError(SOURCE.id, id);
+    return { item, file };
   };
 
   const toListing = (doc: SearchDoc): ListingDetails => {
@@ -207,7 +212,6 @@ export function createOpenLibraryConnector(options: OpenLibraryOptions = {}): Co
 
     async getReleaseContent(releaseId, signal): Promise<SourceReleaseContent> {
       const found = await readableFileOf(releaseId, signal);
-      if (!found) throw new ReleaseNotFoundError(SOURCE.id, releaseId);
       const url = archiveUrls.download(releaseId, found.file.name);
       return { kind: "text", format: found.file.kind, url };
     },

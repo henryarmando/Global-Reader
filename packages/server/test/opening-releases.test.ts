@@ -5,7 +5,7 @@
 import { readFileSync } from "node:fs";
 import type { ChapterListRow, ReleaseContent } from "@global-reader/domain";
 import { afterEach, describe, expect, it } from "vitest";
-import { createStandardEbooksConnector, createStandInConnector, type Connector } from "../src/index";
+import { createStandardEbooksConnector, createStandInConnector, NoOpenFileError, type Connector } from "../src/index";
 import { fakeClock } from "./support/fake-clock";
 import { searchTitles } from "./support/titles";
 import { startTestServer, type TestServer } from "./support/test-server";
@@ -152,5 +152,22 @@ describe("Opening any Release", () => {
     const files = await Promise.all(content.pages.map((p) => server!.fetch(p.url)));
     expect(files.map((f) => f.status)).toEqual([200, 200, 200]);
     expect(asked).toBe(1);
+  });
+});
+
+describe("opening a Release whose edition has no open file", () => {
+  it("answers 404 saying so, so the reader can point to another edition", async () => {
+    const standIn = createStandInConnector();
+    const connector: Connector = {
+      ...standIn,
+      getReleaseContent: async (releaseId) => {
+        throw new NoOpenFileError(standIn.source.id, releaseId);
+      },
+    };
+    server = await startTestServer({ connectors: [connector] });
+    const token = await server.logIn();
+    const res = await server.fetch("/api/sources/stand-in/releases/meridian-1-en/content", { token });
+    expect(res.status).toBe(404);
+    expect(await res.json()).toEqual({ error: "This edition has no open file to read.", noOpenFile: true });
   });
 });

@@ -1,7 +1,7 @@
 import type { ReleaseContent } from "@global-reader/domain";
 import { strToU8, zipSync } from "fflate";
 import { afterEach, describe, expect, it } from "vitest";
-import { defaultConnectors, ListingNotFoundError, ReleaseNotFoundError } from "../../src/index";
+import { defaultConnectors, ListingNotFoundError, NoOpenFileError, ReleaseNotFoundError } from "../../src/index";
 import { createOpenLibraryConnector } from "../../src/connectors/open-library";
 import { fakeClock, timedFetch } from "../support/fake-clock";
 import { startTestServer, type TestServer } from "../support/test-server";
@@ -140,6 +140,18 @@ describe("Open Library Connector", () => {
       item.metadata.date = "1897";
     });
     await expect(connector(replayFetch(unmarked)).getReleaseContent(BORROW_ONLY_SCAN)).rejects.toBeInstanceOf(ReleaseNotFoundError);
+  });
+
+  it("says an open scan with no file it may read has no open file, so another edition can be chosen", async () => {
+    const unmarked = variantOf(BORROW_ONLY_SCAN, (item) => {
+      delete item.metadata["access-restricted-item"];
+      item.metadata.collection = ["internetarchivebooks"];
+      item.metadata.openlibrary_work = "OL85892W";
+      item.metadata.date = "1897";
+    });
+    await expect(connector(replayFetch(unmarked)).getReleaseContent(BORROW_ONLY_SCAN)).rejects.toBeInstanceOf(NoOpenFileError);
+    // A lent scan is simply not a Release here.
+    await expect(connector().getReleaseContent(BORROW_ONLY_SCAN)).rejects.not.toBeInstanceOf(NoOpenFileError);
   });
 
   it("never offers a scan published too recently to be in the public domain", async () => {

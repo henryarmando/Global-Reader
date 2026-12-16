@@ -26,6 +26,7 @@ import {
   getTitle,
   keptPosition,
   knownTitle,
+  NoOpenFileError,
   UnauthorizedError,
 } from "./api";
 import { autoDownloadAfter, openDownload, type OpenedDownload } from "./downloads/downloads";
@@ -65,6 +66,8 @@ interface Loaded {
 type State =
   | { kind: "loading" }
   | { kind: "failed"; message: string }
+  /** The edition opened has no file that may be read here: another edition may. */
+  | { kind: "no-open-file" }
   /** An External Release: read only on its official platform. */
   | { kind: "external"; external: ExternalLink }
   | { kind: "ready"; value: Loaded };
@@ -240,6 +243,7 @@ export function ReaderPage({
     const failed = (e: unknown) => {
       locked(e);
       if (live && e instanceof ExternalReleaseError) setState({ kind: "external", external: e.external });
+      else if (live && e instanceof NoOpenFileError) setState({ kind: "no-open-file" });
       else if (live) setState({ kind: "failed", message: "This Chapter couldn't be loaded." });
     };
     open(titleId, release).then(({ first, title, list }) => {
@@ -307,6 +311,14 @@ export function ReaderPage({
       {state.kind === "failed" && (
         <p role="alert" className="error">
           {state.message}
+        </p>
+      )}
+      {state.kind === "no-open-file" && (
+        <p role="alert" className="error">
+          This edition has no open file to read.{" "}
+          <a href={titleHref(titleId)} onClick={followLink}>
+            Choose another edition
+          </a>
         </p>
       )}
       {state.kind === "external" && (
