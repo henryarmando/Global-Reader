@@ -1,6 +1,6 @@
 // Loads a Title's Chapter List for the Title page, whichever way the page shows it.
 import type { ChapterListRow, ScanlationGroup, Title, TitleDetails } from "@global-reader/domain";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { getChapterList, type ChapterListAnswer } from "./api";
 import type { TitleSnapshot } from "./downloads/downloads";
 
@@ -28,12 +28,18 @@ export function useChapterList(
     groupId,
     sort,
     showOfficialLinks,
+    first,
   }: {
     languages: string[];
     groupId: string;
     sort: ChapterSort;
     /** Asks again when this changes: the server leaves External Releases out while it is off. */
     showOfficialLinks?: boolean;
+    /**
+     * The Chapter List as first shown (my languages, all groups, oldest first), already asked
+     * for while the Title's details load, so the page doesn't ask for one after the other.
+     */
+    first?: Promise<ChapterListAnswer>;
   },
   onFail: (e: unknown) => void,
 ): LoadedChapterList {
@@ -41,10 +47,17 @@ export function useChapterList(
   const [refreshFailed, setRefreshFailed] = useState(false);
   const [offered, setOffered] = useState<LoadedChapterList["offered"]>({ languages: [], groups: [] });
   const [reloads, setReloads] = useState(0);
+  const firstAsked = useRef({ answer: first, languages, showOfficialLinks });
 
   useEffect(() => {
     let live = true;
-    getChapterList(titleId, { languages, scanlationGroupId: groupId || undefined, sort }).then(
+    const asked = firstAsked.current;
+    const isFirst =
+      reloads === 0 && groupId === "" && sort === "oldest" && languages === asked.languages && showOfficialLinks === asked.showOfficialLinks;
+    // Once the filters change, the first answer is out of date for good.
+    if (!isFirst) asked.answer = undefined;
+    const answer = (isFirst && asked.answer) || getChapterList(titleId, { languages, scanlationGroupId: groupId || undefined, sort });
+    answer.then(
       (value) => {
         if (!live) return;
         setList({ kind: "ready", value });

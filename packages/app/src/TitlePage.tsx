@@ -12,6 +12,8 @@ import {
 } from "@global-reader/domain";
 import { useCallback, useEffect, useState } from "react";
 import {
+  getChapterList,
+  type ChapterListAnswer,
   getLibraryItem,
   getPreferences,
   getReadingPosition,
@@ -82,6 +84,9 @@ function OnlineTitlePage({
   const [position, setPosition] = useState<ReadingPosition | null>(null);
   /** My Library item for this Title: null when it isn't in my Library, undefined until known. */
   const [item, setItem] = useState<LibraryItem | null | undefined>(undefined);
+  /** The Chapter List, asked for alongside the details rather than after them. */
+  const [firstChapters, setFirstChapters] = useState<{ titleId: Title["id"]; answer: Promise<ChapterListAnswer> }>();
+  const firstChapterList = firstChapters?.titleId === titleId ? firstChapters.answer : undefined;
 
   const fail = useCallback(
     (e: unknown, message: string) => {
@@ -93,6 +98,11 @@ function OnlineTitlePage({
 
   useEffect(() => {
     let live = true;
+    // With no languages given, the server answers in my languages: the same Chapter List the page shows first.
+    const chapters = getChapterList(titleId, { sort: "oldest" });
+    // Its failure is reported where it is shown; a page that never shows it has nothing to report.
+    chapters.catch(() => {});
+    setFirstChapters({ titleId, answer: chapters });
     getTitle(titleId).then(
       (value) => live && setTitle({ kind: "ready", value }),
       (e) => {
@@ -181,6 +191,7 @@ function OnlineTitlePage({
             languages={languages}
             onLanguagesChange={changeLanguages}
             position={position}
+            firstChapterList={firstChapterList}
             library={library}
             onFail={(e) => fail(e, "")}
           />
@@ -204,6 +215,7 @@ function OnlineTitlePage({
               showOfficialLinks={showOfficialLinks}
               listedOfficialLinks={savedOfficialLinks}
               onShowOfficialLinksChange={changeShowOfficialLinks}
+              firstChapterList={firstChapterList}
               onFail={(e) => fail(e, "")}
             />
           )}
@@ -278,6 +290,7 @@ function ChapterListSection({
   showOfficialLinks,
   listedOfficialLinks,
   onShowOfficialLinksChange,
+  firstChapterList,
   onFail,
 }: {
   titleId: Title["id"];
@@ -289,13 +302,15 @@ function ChapterListSection({
   /** The saved setting: the Chapter List is asked for again when it changes. */
   listedOfficialLinks: boolean;
   onShowOfficialLinksChange: (show: boolean) => void;
+  /** The Chapter List as first shown, already asked for. */
+  firstChapterList?: Promise<ChapterListAnswer>;
   onFail: (e: unknown) => void;
 }) {
   const [sort, setSort] = useState<ChapterSort>("oldest");
   const [groupId, setGroupId] = useState("");
   const { list, refreshFailed, offered, reload } = useChapterList(
     titleId,
-    { languages, groupId, sort, showOfficialLinks: listedOfficialLinks },
+    { languages, groupId, sort, showOfficialLinks: listedOfficialLinks, first: firstChapterList },
     onFail,
   );
 
