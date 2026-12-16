@@ -97,9 +97,13 @@ test("a multi-Chapter Light Novel shows its Contents by Volume, with read marks 
   await expect(page.getByRole("button", { name: "Download unread" })).toBeVisible();
 
   // Read opens Chapter 1; once read it is marked, and Continue reading names it.
+  // The heading shows before the Chapter's text has loaded; the Reading Position
+  // is saved only once the text is laid out, so wait for that save before leaving.
   await expect(readButton(page)).toHaveText("Read");
+  const saved = page.waitForResponse((r) => r.url().includes("/reading-position") && r.request().method() === "PUT");
   await readButton(page).click();
   await expect(page.getByRole("heading", { name: /Chapter 1/ })).toBeVisible();
+  await saved;
   await page.goBack();
   const first = chapterRows(page).first();
   await expect(first.getByText("Read", { exact: true })).toBeVisible();
