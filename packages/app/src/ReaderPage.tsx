@@ -99,6 +99,7 @@ async function load(titleId: Title["id"], release: ReleaseRef): Promise<Loaded |
           unavailableSources: [],
           languages: [],
           scanlationGroups: [],
+          chaptersByLanguage: [],
         })
       : getChapterList(titleId, { sort: "oldest" }),
     kept ? orKept(getReadingPosition(titleId), keptPositionIn(titleId, kept.row)) : getReadingPosition(titleId),

@@ -1,6 +1,6 @@
 # External Releases are hidden by default
 
-Amends ADR 0006. At my request, the app is for reading here, not for links to official websites: on licensed MangaDex series (Ruri Dragon), the Chapter List chose "Read on VIZ ↗" and "Read on MANGA Plus ↗" Releases, with Download disabled, for Chapters that had readable scanlation Releases too, and marked "New group" for VIZ and MANGA Plus.
+Amends ADR 0006. Amended by ADR 0008: when nothing is readable in my languages, the Chapter List names the Official Platforms of my languages even while official links are hidden. At my request, the app is for reading here, not for links to official websites: on licensed MangaDex series (Ruri Dragon), the Chapter List chose "Read on VIZ ↗" and "Read on MANGA Plus ↗" Releases, with Download disabled, for Chapters that had readable scanlation Releases too, and marked "New group" for VIZ and MANGA Plus.
 
 The newest-date rule was not the cause (a readable Release already beat a newer External one). The only way the rule chose an External Release over a readable Release in my languages was ADR 0006's exception: the preferred Scanlation Group's Release won even when it was the external one. A preferred group can be an official one (Other Releases offered "Choose MangaPlus"), and the group-change marker then followed the official Releases.
 

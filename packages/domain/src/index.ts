@@ -434,7 +434,15 @@ export interface ReadingPosition {
   /** ISO 8601 date-time of the reading that set it, as the reading device saw it. */
   updatedAt: string;
 }
-export { buildChapterList, chapterKey, nextChapter, rowOf, type ChapterListOptions } from "./chapter-list";
+export {
+  buildChapterList,
+  chapterKey,
+  chaptersByLanguage,
+  nextChapter,
+  rowOf,
+  type ChapterListOptions,
+  type LanguageChapters,
+} from "./chapter-list";
 export { inLanguages, languageCode } from "./language";
 export { pageToResume } from "./resume";
 export { formatTextLocator, parseTextLocator, type TextLocator } from "./text-locator";
