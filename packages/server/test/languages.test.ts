@@ -34,8 +34,9 @@ function edition(sourceId: string, language: string): Connector {
   return createStandInConnector({ catalogue });
 }
 
-const editionsOf = (answer: { chapters: { chosen: { sourceId: string }; alternatives: { sourceId: string }[] }[] }) =>
-  answer.chapters.flatMap((row) => [row.chosen, ...row.alternatives].map((r) => r.sourceId)).sort();
+type Answer = { chapters: { chosen: { sourceId: string }; alternatives: { sourceId: string }[] }[] };
+const editionsOf = (body: unknown) =>
+  (body as Answer).chapters.flatMap((row) => [row.chosen, ...row.alternatives].map((r) => r.sourceId)).sort();
 
 describe("Release languages", () => {
   it("shows every Source's Release when my language is English, however each Source writes it", async () => {
