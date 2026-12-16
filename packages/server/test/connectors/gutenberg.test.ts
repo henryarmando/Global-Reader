@@ -35,6 +35,13 @@ describe("Project Gutenberg Connector", () => {
     expect(eyre!.authors).toEqual(["Charlotte Brontë"]);
   });
 
+  it("names each book's language in search, as its one Release will be in it", async () => {
+    const [quijote] = await connector().search({ text: "quijote" });
+    expect(quijote!.languages).toEqual(["es"]);
+    const [eyre] = await connector().search({ text: "jane eyre" });
+    expect(eyre!.languages).toEqual(["en"]);
+  });
+
   it("maps the catalogue's subjects and categories onto Genres", async () => {
     expect((await connector().getListingDetails("84")).genres).toEqual(["Science Fiction", "Horror"]);
     expect((await connector().getListingDetails("1342")).genres).toEqual(["Romance"]);

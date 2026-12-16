@@ -2,7 +2,7 @@
 // it is read on in each: what the Chapter List says when nothing is readable in my
 // languages. See GLOSSARY.md (Chapter List, External Release, Official Platform).
 import { describe, expect, it } from "vitest";
-import { chaptersByLanguage, type Chapter, type Release } from "../src/index";
+import { chaptersByLanguage, readableIn, type Chapter, type Release } from "../src/index";
 
 const SCANS = { id: "scans", name: "Scans" };
 const MANGA_PLUS = { id: "mangaplus", name: "MangaPlus" };
@@ -74,5 +74,18 @@ describe("Chapters by language", () => {
       release({ title: "Side story" }, "fr"),
     ]);
     expect(byLanguage).toEqual([{ language: "fr", chapters: 2, officialPlatforms: [] }]);
+  });
+});
+
+describe("readableIn", () => {
+  it("is false for my languages when they have only official Releases and official links are hidden", () => {
+    expect(readableIn(ruri(), ["en"])).toBe(false);
+    expect(readableIn(ruri(), ["en"], { showExternal: true })).toBe(true);
+  });
+
+  it("is true when one of my languages has a Release readable here, in any region of it", () => {
+    expect(readableIn(ruri(), ["en", "vi"])).toBe(true);
+    expect(readableIn([release({ number: 1 }, "pt-BR")], ["pt"])).toBe(true);
+    expect(readableIn([release({ number: 1 }, "pt")], ["pt-br"])).toBe(false);
   });
 });
