@@ -430,14 +430,28 @@ describe("asking Sources for a Title's Releases", () => {
   /** Source "a" with listing "hl", counting its Release requests; `fail` makes the next ones throw. */
   function counted(releases: RawRelease[]) {
     const a = source("a", [manga("hl")], releases);
-    const calls = { count: 0, fail: false };
+    const calls = {
+      count: 0,
+      fail: false,
+      /** While set, the Source answers only once it resolves. */
+      held: undefined as Promise<void> | undefined,
+      /** Settles once the latest request has been answered and the server has taken the answer. */
+      answered: Promise.resolve(),
+    };
     const connector = {
       ...a,
       getReleases: (id: string, options?: { languages?: string[] }, signal?: AbortSignal) => {
         calls.count++;
         // Answers a little later, as a Source over the network does.
-        const answer = new Promise((resolve) => setTimeout(resolve, 20));
-        return answer.then(() => (calls.fail ? Promise.reject(new Error("MangaDex took too long")) : a.getReleases(id, options, signal)));
+        const answer = calls.held ?? new Promise((resolve) => setTimeout(resolve, 20));
+        const releases = answer.then(() =>
+          calls.fail ? Promise.reject(new Error("MangaDex took too long")) : a.getReleases(id, options, signal),
+        );
+        calls.answered = releases.then(
+          () => new Promise((resolve) => setImmediate(resolve)),
+          () => new Promise((resolve) => setImmediate(resolve)),
+        );
+        return releases;
       },
     };
     return { connector, calls };
@@ -459,7 +473,7 @@ describe("asking Sources for a Title's Releases", () => {
     return { now: () => now, sleep: async () => {}, pass: (ms: number) => (now += ms) };
   }
 
-  it("asks again after a few minutes, so new Chapters show up", async () => {
+  it("shows the Chapter List it has at once after a few minutes, and new Chapters once the Source has answered again", async () => {
     const releases = [rel(1, "x", 1)];
     const { connector, calls } = counted(releases);
     const clock = handClock();
@@ -469,7 +483,30 @@ describe("asking Sources for a Title's Releases", () => {
     releases.push(rel(2, "x", 2));
     clock.pass(60_000);
     expect(summary(await chapterList("language=en"))).toEqual(["1 x"]);
+    expect(calls.count).toBe(1);
+
     clock.pass(10 * 60_000);
+    let answer!: () => void;
+    calls.held = new Promise((resolve) => (answer = resolve));
+    // The Source hasn't answered yet, and the old Chapter List comes anyway.
+    expect(summary(await chapterList("language=en"))).toEqual(["1 x"]);
+    expect(calls.count).toBe(2);
+
+    answer();
+    await calls.answered;
+    expect(summary(await chapterList("language=en"))).toEqual(["1 x", "2 x"]);
+    expect(calls.count).toBe(2);
+  });
+
+  it("waits for the Source when the Chapter List it has is a day old", async () => {
+    const releases = [rel(1, "x", 1)];
+    const { connector, calls } = counted(releases);
+    const clock = handClock();
+    server = await startTestServer({ connectors: [connector], clock });
+    await chapterList("language=en");
+
+    releases.push(rel(2, "x", 2));
+    clock.pass(25 * 60 * 60_000);
     expect(summary(await chapterList("language=en"))).toEqual(["1 x", "2 x"]);
     expect(calls.count).toBe(2);
   });
